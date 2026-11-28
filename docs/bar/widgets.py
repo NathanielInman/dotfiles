@@ -228,6 +228,23 @@ WIDGETS: dict[str, Widget] = {
         },
         default="armed",
     ),
+    "custom/daypress": Widget(
+        "Daypress",
+        "The leaf for [Daypress](https://github.com/NathanielInman/daypress), the daily vector botanical wallpaper "
+        "engine: dim while active, amber while pinned or low on unseen plates, red on error. Traces curated specimens "
+        "into semantic SVG plates graded in OKLCH across Nord, Gruvbox, Catppuccin, or Warm Paper with an optional "
+        "Species Info Card. Click opens the Daypress drawer (Today preview, 12-month themed Calendar, and Catalog "
+        "with representation bias weights); right-click advances to the next plate, middle-click pins.",
+        "packages/waybar/.config/waybar/config.jsonc",
+        needs='[Daypress](https://github.com/NathanielInman/daypress), `awww`, `potrace`',
+        states={
+            "armed": State("\U000f032a", "armed"),
+            "pinned": State("\U000f032a", "pinned"),
+            "low": State("\U000f032a ?", "low"),
+            "error": State("\U000f032a !", "error"),
+        },
+        default="armed",
+    ),
     "custom/silence-notifications": Widget(
         "Do not disturb",
         "Silences notifications (swaync). It waits in the desk drawer and steps out of it while it is on, which also "

@@ -24,8 +24,8 @@
 My Arch Linux desktop: Hyprland, waybar, kitty, zsh and Neovim, and the programs I wrote to run the bar. Each tool is its own [GNU Stow](https://www.gnu.org/software/stow/) package, so you can take the bar or the editor and leave the rest. The configs stay compact and commented; the bar is where the effort went.
 
 - **Hyprland in Lua.** There is no `hyprland.conf`. Binds, rules, monitors and autostart are all [Lua files](packages/hyprland/.config/hypr). <!-- suite-summary:start -->
-- **A bar of real programs.** Nine of the bar's fifteen widgets are apps with their own repos: a `bar` command that waybar runs, and a drawer or board that opens from the lamp. Eight are Rust and credential-broker (Signal Box) is Go, over 110,000 lines and 850 tests between them. The rest are five shell scripts and do not disturb, small enough to drop into your own waybar, and the table says what each one needs.
-- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/NathanielInman/tannoy) for what's playing, [Roundhouse](https://github.com/NathanielInman/roundhouse) for the machine's health, [Switchyard](https://github.com/NathanielInman/switchyard) for builds and deploys, [Waybill](https://github.com/NathanielInman/waybill) for the task list my agents work from, [Signal Box](https://github.com/NathanielInman/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/NathanielInman/tablet) for the work VPN, [Logbook](https://github.com/NathanielInman/logbook) for the mic, [Layover](https://github.com/NathanielInman/layover) for the screensaver and idle and [Timetable](https://github.com/NathanielInman/timetable) for the day. The tour above opens each one. <!-- suite-summary:end -->
+- **A bar of real programs.** Ten of the bar's sixteen widgets are apps with their own repos: a `bar` command that waybar runs, and a drawer or board that opens from the lamp. Nine are Rust and credential-broker (Signal Box) is Go, over 120,000 lines and 850 tests between them. The rest are five shell scripts and do not disturb, small enough to drop into your own waybar, and the table says what each one needs.
+- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/NathanielInman/tannoy) for what's playing, [Roundhouse](https://github.com/NathanielInman/roundhouse) for the machine's health, [Switchyard](https://github.com/NathanielInman/switchyard) for builds and deploys, [Waybill](https://github.com/NathanielInman/waybill) for the task list my agents work from, [Signal Box](https://github.com/NathanielInman/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/NathanielInman/tablet) for the work VPN, [Logbook](https://github.com/NathanielInman/logbook) for the mic, [Layover](https://github.com/NathanielInman/layover) for the screensaver and idle, [Daypress](https://github.com/NathanielInman/daypress) for the daily botanical wallpaper and [Timetable](https://github.com/NathanielInman/timetable) for the day. The tour above opens each one. <!-- suite-summary:end -->
 - **The apps talk to each other.** Opening any app's drawer closes whichever one was open, by a lamp, a key or the command line ([bar-anchor](https://github.com/NathanielInman/bar-anchor)'s one-drawer rule). A stopped meeting in Logbook queues its transcript in Switchyard, behind any build. Layover won't start the saver while Logbook is on air or a meeting is minutes away, and draws at half rate while Switchyard builds. Timetable reads its calendar address from broker, and agents ask Tablet for the VPN and Waybill for my decisions instead of guessing.
 - **Pictures that can't go stale.** The animation above and the widget strips are drawn from the real config and stylesheet by [`docs/bar/build.py`](docs/bar/README.md), not screenshotted, so they change when the bar does. Each app's panel comes from that app's own README animation, so it changes when the app does.
 - **A one-reboot rebuild.** [`rebuild/`](rebuild/README.md) takes a blank machine from the Arch ISO to a working Hyprland session with every package installed.
@@ -65,6 +65,7 @@ Every widget in [`packages/waybar`](packages/waybar/.config/waybar), as it looks
 | <img src="Pictures/bar/widgets/tablet.svg" height="36" alt="Tablet"> | [Tablet](https://github.com/NathanielInman/tablet) | The lamp for [Tablet](https://github.com/NathanielInman/tablet), the work VPN through openvpn3: frost only while the tunnel is up and its probes answer, amber while it connects or waits on the web sign-in or an agent's request, orange when openvpn3 says connected but nothing gets through, red when it failed or dropped. Click connects, right-click opens the drawer, middle-click checks now. | [Tablet](https://github.com/NathanielInman/tablet), `openvpn3` |
 | <img src="Pictures/bar/widgets/logbook.svg" height="36" alt="Logbook"> | [Logbook](https://github.com/NathanielInman/logbook) | One On Air lamp for the mic: dim while nothing listens, frost while another app has the mic, red with a running clock while a meeting or the screen records, red while dictating, amber while a transcript is made. Click for the [Logbook](https://github.com/NathanielInman/logbook) drawer: the live recording with Stop and Mark, who else has the mic, every recording and its transcript with Copy. Right-click stops, middle-click dictates. | [Logbook](https://github.com/NathanielInman/logbook), [voxtype](https://voxtype.io), `wf-recorder`, `slurp`, `ffmpeg` |
 | <img src="Pictures/bar/widgets/layover.svg" height="36" alt="Layover"> | [Layover](https://github.com/NathanielInman/layover) | The moon for [Layover](https://github.com/NathanielInman/layover), the screensaver that replaced hypridle: dim while armed, amber while a video, a call, playing audio (for the dark) or a hold keeps the screen on, and the tooltip says which. After 15 minutes idle a hack runs; after an hour the session locks and the screens turn off. Click for the Layover drawer: the idle line now with Start and Hold, every hack with its wear numbers and a preview, and the history of what the line did and why. Middle-click starts the saver now, right-click holds everything for an hour. | [Layover](https://github.com/NathanielInman/layover), `hyprlock`, `pactl` |
+| <img src="Pictures/bar/widgets/daypress.svg" height="36" alt="Daypress"> | [Daypress](https://github.com/NathanielInman/daypress) | The leaf for [Daypress](https://github.com/NathanielInman/daypress), the daily vector botanical wallpaper engine: dim while active, amber while pinned or low on unseen plates, red on error. Traces curated specimens into semantic SVG plates graded in OKLCH across Nord, Gruvbox, Catppuccin, or Warm Paper with an optional Species Info Card. Click opens the Daypress drawer (Today preview, 12-month themed Calendar, and Catalog with representation bias weights); right-click advances to the next plate, middle-click pins. | [Daypress](https://github.com/NathanielInman/daypress), `awww`, `potrace` |
 | <img src="Pictures/bar/widgets/pulseaudio.svg" height="36" alt="Volume"> | [Volume](packages/waybar/.config/waybar/scripts/audio-switch.sh) | Volume and output. Click to switch the output, right-click to switch the input, middle-click for the mixer. | PipeWire (`wpctl`), `walker`, `pavucontrol` |
 | <img src="Pictures/bar/widgets/mouse-battery.svg" height="36" alt="Mouse battery"> | [Mouse battery](packages/waybar/.config/waybar/scripts/mouse-battery.sh) | The Logitech mouse's charge, amber when low, red when nearly empty. | A Logitech mouse (kernel `hidpp` driver) |
 | <img src="Pictures/bar/widgets/silence-notifications.svg" height="36" alt="Do not disturb"> | [Do not disturb](packages/waybar/.config/waybar/config.jsonc) | Silences notifications (swaync). It waits in the desk drawer and steps out of it while it is on, which also hides the song title. | `swaync` |
@@ -89,7 +90,7 @@ To use one widget without the rest, copy its script into `~/.config/waybar/scrip
 ## The suite
 
 <!-- suite:start -->
-Nine of the widgets are front ends for apps that live in their own repos. Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this section from those files, so it changes when an app does.
+Ten of the widgets are front ends for apps that live in their own repos. Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this section from those files, so it changes when an app does.
 
 | App | In the bar | Replaced | Built in | Runs on | Stow here |
 |---|---|---|---|---|---|
@@ -101,6 +102,7 @@ Nine of the widgets are front ends for apps that live in their own repos. Each a
 | [Tablet](https://github.com/NathanielInman/tablet) | Frost only while the VPN's probes answer through it | `vpn.sh` | Rust | Linux (Windows, macOS planned) | `tablet` |
 | [Logbook](https://github.com/NathanielInman/logbook) | On Air for meetings, captures, dictation and any app with the mic | `meeting-record.sh`, `screen-record.sh`, `voxtype-status.sh` | Rust | Linux (Windows, macOS planned) |  |
 | [Layover](https://github.com/NathanielInman/layover) | The moon: dim while armed, amber while something holds the screen on | `hypridle` | Rust | Linux (Windows, macOS planned) |  |
+| [Daypress](https://github.com/NathanielInman/daypress) | The leaf: dim while active, amber while pinned or low stock, red on error | `wallpaper.sh` | Rust | Linux (Windows, macOS planned) |  |
 | [Timetable](https://github.com/NathanielInman/timetable) | The clock, with the next meeting beside it | `timezone.sh`, `pomodoro.sh` | Rust | Linux (Windows, macOS planned) | `timetable` |
 
 Install an app, then stow its package here if it has one. Each block runs from a clean Arch install:
@@ -206,6 +208,19 @@ install -Dm644 packaging/systemd/layover.service -t ~/.config/systemd/user/
 sed -i 's|^ExecStart=.*|ExecStart=%h/.local/bin/layover daemon|' ~/.config/systemd/user/layover.service
 systemctl --user enable --now layover.service
 layover doctor
+```
+
+</details>
+
+<details><summary>Daypress</summary>
+
+```bash
+sudo pacman -S --needed gtk4 gtk4-layer-shell potrace awww
+git clone https://github.com/NathanielInman/daypress.git ~/Sites/daypress
+cd ~/Sites/daypress && cargo build --release --locked
+install -Dm755 target/release/daypress target/release/daypress-board -t ~/.local/bin/
+install -Dm644 plates/* -t ~/.local/share/daypress/plates/
+daypress doctor
 ```
 
 </details>

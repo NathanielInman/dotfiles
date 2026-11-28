@@ -35,6 +35,7 @@ ANCHORS = {
     "tablet": "custom/tablet",
     "waybill": "custom/waybill",
     "layover": "custom/layover",
+    "daypress": "custom/daypress",
 }
 
 # The states the tour shows, by panel. Each is a function so an app is
@@ -66,6 +67,7 @@ LOOKS = {
     "tablet": {k: (lambda k=k: apps.tablet(k)) for k in ("held", "stale", "reconnected", "checks")},
     "waybill": {k: (lambda k=k: apps.waybill(k)) for k in ("asked", "ruled")},
     "layover": {k: (lambda k=k: apps.layover(k)) for k in ("now", "hacks", "history")},
+    "daypress": {k: (lambda k=k: apps.daypress(k)) for k in ("today", "calendar", "catalog")},
     "timetable": {
         "next": lambda: apps.timetable(14, 33),
         "focus": lambda: apps.timetable(14, 33, 25),
