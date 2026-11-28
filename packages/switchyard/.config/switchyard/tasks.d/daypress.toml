@@ -1,0 +1,20 @@
+# Daily botanical wallpaper press and seasonal plate stock alerts.
+
+[defaults]
+tags = ["desk"]
+dir = "~"
+notify = "failure"
+
+[task.daypress-apply]
+label = "daily botanical plate"
+description = "render and apply today's vector botanical wallpaper via awww"
+steps = ["daypress apply"]
+schedule = "05:00"
+catch_up = true
+
+[task.daypress-stock]
+label = "daypress plate stock check"
+description = "warn when unseen plates drop below min_stock_days"
+steps = ["daypress stock-check"]
+schedule = "sun 09:00"
+catch_up = true

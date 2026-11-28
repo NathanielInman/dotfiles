@@ -45,7 +45,8 @@
       "custom/broker",
       "custom/tablet",
       "custom/logbook",
-      "custom/layover"
+      "custom/layover",
+      "custom/daypress"
     ]
   },
   "group/pill-audio": {
@@ -325,6 +326,19 @@
     "on-click": "~/.local/bin/layover toggle",
     "on-click-middle": "~/.local/bin/layover now",
     "on-click-right": "~/.local/bin/layover hold 1h",
+    "tooltip": true
+  },
+  // Daypress (~/Sites/daypress): daily vector botanical wallpaper engine. The
+  // leaf lamp is dim while active, amber while pinned or low stock, red on
+  // apply error. Click opens the Daypress drawer (Today, Calendar, Catalog),
+  // right-click skips to the next in-season plate, middle-click toggles pin.
+  "custom/daypress": {
+    "exec": "~/.local/bin/daypress bar",
+    "restart-interval": 5,
+    "return-type": "json",
+    "on-click": "~/.local/bin/daypress toggle",
+    "on-click-right": "~/.local/bin/daypress next",
+    "on-click-middle": "~/.local/bin/daypress pin",
     "tooltip": true
   },
   // Switchyard (~/Sites/switchyard, tasks in packages/switchyard): the board of

@@ -116,10 +116,11 @@ window#waybar.empty #window {
 #custom-mouse-battery,
 #custom-logbook,
 #custom-layover,
+#custom-daypress,
 #custom-desk-handle,
 #custom-keylights,
 #custom-power-menu {
-  padding: 0 8px;
+  padding: 0 6px;
   border-radius: 7px;
   margin: 3px 0;
 }
@@ -131,6 +132,7 @@ window#waybar.empty #window {
 #custom-tablet:hover,
 #custom-logbook:hover,
 #custom-layover:hover,
+#custom-daypress:hover,
 #custom-silence-notifications:hover,
 #custom-switchyard:hover,
 #custom-waybill:hover,
@@ -420,6 +422,22 @@ window#waybar.empty #window {
 
 #custom-layover.saver {
   color: @frost;
+}
+
+/* Daypress: daily botanical wallpaper engine. Dim while active, amber
+   when pinned or running low on unseen plates, red on apply error. */
+#custom-daypress,
+#custom-daypress.armed {
+  color: @dim;
+}
+
+#custom-daypress.pinned,
+#custom-daypress.low {
+  color: @yellow;
+}
+
+#custom-daypress.error {
+  color: @red;
 }
 
 #custom-desk-handle {

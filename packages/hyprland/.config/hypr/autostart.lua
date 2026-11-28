@@ -20,7 +20,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("nm-applet --indicator")
   hl.exec_cmd("blueman-applet")
   hl.exec_cmd("awww-daemon")
-  hl.exec_cmd("sleep 1 && ~/.config/hypr/scripts/wallpaper.sh")
+  hl.exec_cmd("sleep 1 && daypress apply")
   -- Idle (the saver at 15 minutes, lock and screens off at an hour) is
   -- Layover's: layover.service under graphical-session.target.
   -- swayosd-server occasionally segfaults; relaunch it so volume/mute keys keep working

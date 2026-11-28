@@ -7,14 +7,13 @@ notify = "failure"
 # Rarely clicked: on the Shelf rather than a tab of their own.
 shelf = true
 
-# [w] keeps pkill from matching the bash -c running it.
 [task.wallpaper]
 label = "rotate wallpaper"
-description = "next random wallpaper"
-steps = ["pkill -USR1 -f '[w]allpaper.sh'"]
+description = "next botanical wallpaper plate"
+steps = ["daypress next"]
 
 [[task.wallpaper.variants]]
 name = "ban"
-label = "Ban the current wallpaper"
-steps = ["pkill -USR2 -f '[w]allpaper.sh'"]
+label = "Ban the current plate"
+steps = ["daypress ban --reason \"banned via switchyard\""]
 
