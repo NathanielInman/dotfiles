@@ -1,0 +1,36 @@
+# Where each game's builds go. A task's `target` names the place; its last good
+# run (or a `yard mark` from a deploy done by hand) is what that place has, and
+# the game's tiles show it against the repo's head: `yard where` prints the
+# same. "Catch up the Deck" means running each deck task that is behind.
+#
+# The deck tasks refuse while the game is open on the Deck, and fail (red chip)
+# while the Deck is asleep or off the network.
+
+[defaults]
+tags = ["deploy"]
+heavy = true
+errors = ["godot", "generic"]
+notify = "failure"
+
+[task.kepler-web]
+label = "kepler → web"
+description = "kepler452b.twinspear.com"
+dir = "~/Sites/kepler452b-code"
+# Tests, a web export and the upload; make deploy marks itself when run by hand.
+steps = ["make deploy"]
+target = "web"
+confirm = "hold"
+
+[task.kepler-deck]
+label = "kepler → deck"
+description = "Steam Deck"
+dir = "~/Sites/kepler452b-code"
+steps = ["tools/deck-deploy.sh"]
+target = "deck"
+
+[task.detour33-deck]
+label = "detour 33 → deck"
+description = "Steam Deck"
+dir = "~/Sites/detour-33"
+steps = ["tools/deck_deploy.sh"]
+target = "deck"
