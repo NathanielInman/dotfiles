@@ -1,9 +1,22 @@
 #!/usr/bin/env bash
 # Run a heavy job (builds, test suites, batch sims) so it can't starve the
-# desktop or audio. CPUWeight=idle puts the whole cgroup in the kernel's idle
-# class (cpu.idle=1), so it only gets CPU nobody else wants, which nice 19
-# alone doesn't guarantee. MemoryMax/MemorySwapMax make the kernel OOM-kill
-# the job instead of thrashing the machine.
+# desktop or audio, or other heavy jobs.
+#
+# With Switchyard running, the job takes a turn on its main line (`yard exec`):
+# queued behind any other heavy build, held until enough memory is free, run
+# capped and at idle priority, and kept in Switchyard's History with its log.
+# Its output and exit code come back here as if it ran in place; Ctrl-C or a
+# timeout stops it.
+#
+# It runs here instead, in a capped idle-priority scope, when:
+#   - it is already inside a Switchyard run (YARD_TASK is set): queuing again
+#     would wait behind its own task;
+#   - stdin carries data (a pipe or a file), which a Switchyard unit can't read;
+#   - Switchyard isn't running, or LOWPRIO_HERE=1.
+# There, CPUWeight=idle puts the whole cgroup in the kernel's idle class
+# (cpu.idle=1), so it only gets CPU nobody else wants, which nice 19 alone
+# doesn't guarantee, and MemoryMax/MemorySwapMax make the kernel OOM-kill the
+# job instead of thrashing the machine.
 #
 #   lowprio ./gradlew build
 #   LOWPRIO_MEM=24G lowprio cargo build --release
@@ -13,9 +26,15 @@ if [[ $# -eq 0 ]]; then
   echo "usage: lowprio <command> [args...]  (LOWPRIO_MEM=16G by default)" >&2
   exit 2
 fi
+mem=${LOWPRIO_MEM:-16G}
+
+if [[ -z ${YARD_TASK:-} && -z ${LOWPRIO_HERE:-} && ! -p /dev/stdin && ! -f /dev/stdin ]] &&
+  command -v yard > /dev/null 2>&1 && yard __request '{"cmd":"ping"}' > /dev/null 2>&1; then
+  exec yard exec --mem "$mem" -- "$@"
+fi
 
 exec systemd-run --user --scope -q \
   -p CPUWeight=idle \
-  -p MemoryMax="${LOWPRIO_MEM:-16G}" \
+  -p MemoryMax="$mem" \
   -p MemorySwapMax=0 \
   nice -n 19 "$@"
