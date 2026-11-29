@@ -12,6 +12,14 @@ news.version=3.5.0
 uda.ref.type=string
 uda.ref.label=Ref
 
+# Why a task was closed without being done: `waybill drop` deletes it with
+# resolution:wont|invalid|duplicate, and dupof names the task a duplicate
+# gives way to. Without these, Taskwarrior reads resolution:wont as a title.
+uda.resolution.type=string
+uda.resolution.label=Resolution
+uda.dupof.type=string
+uda.dupof.label=Dup of
+
 # Keep the list glanceable: annotations (the per-visit log) collapse to a
 # [N] count; Enter in vit shows them in full.
 # Alarms (something broke; Switchyard's on-finish hook files them in ops)
