@@ -36,6 +36,7 @@ HEROES = {
     "waybill": "waybill/docs/assets/hero.py",
     "layover": "layover/docs/assets/hero.py",
     "daypress": "daypress/docs/assets/hero.py",
+    "tender": "tender/docs/assets/hero.py",
 }
 
 # The apps' heroes use the system's monospace (an <img> loads no fonts),
@@ -281,3 +282,12 @@ def daypress(tab: str) -> Look:
     dp = app("daypress")
     svg, h, spots = dp["draw_drawer"]({"today": "Today", "calendar": "Calendar", "catalog": "Catalog"}[tab])
     return Look(svg, dp["DRAWER_W"], h, {k: dp["center"](v) for k, v in spots.items()})
+
+
+# ------------------------------------------------------------ Tender
+
+def tender(state: str) -> Look:
+    """The Tender drawer on "cooldown", "api", "locked" or "ledger"."""
+    td = app("tender")
+    svg, h, spots = td["draw_drawer"](state)
+    return Look(svg, td["DRAWER_W"], h, {k: td["center"](v) for k, v in spots.items()})

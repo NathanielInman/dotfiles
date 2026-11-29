@@ -117,6 +117,7 @@ window#waybar.empty #window {
 #custom-logbook,
 #custom-layover,
 #custom-daypress,
+#custom-tender,
 #custom-desk-handle,
 #custom-keylights,
 #custom-power-menu {
@@ -133,6 +134,7 @@ window#waybar.empty #window {
 #custom-logbook:hover,
 #custom-layover:hover,
 #custom-daypress:hover,
+#custom-tender:hover,
 #custom-silence-notifications:hover,
 #custom-switchyard:hover,
 #custom-waybill:hover,
@@ -438,6 +440,53 @@ window#waybar.empty #window {
 
 #custom-daypress.error {
   color: @red;
+}
+
+/* Tender: Antigravity Nano Banana 5h quota + Gemini API Prepay monitor. */
+#custom-tender {
+  border: 1px solid transparent;
+}
+
+#custom-tender.idle {
+  color: @dim;
+}
+
+#custom-tender.ok {
+  color: @frost;
+}
+
+#custom-tender.low {
+  color: @yellow;
+}
+
+#custom-tender.cooldown {
+  color: @yellow;
+  background: rgba(235, 203, 139, 0.08);
+}
+
+#custom-tender.locked {
+  color: @blue;
+}
+
+#custom-tender.api-active {
+  color: @orange;
+  background: rgba(208, 135, 112, 0.18);
+  border: 1px solid rgba(208, 135, 112, 0.58);
+  font-weight: 700;
+}
+
+#custom-tender.api-critical {
+  color: @red;
+  background: rgba(191, 97, 106, 0.22);
+  border: 1px solid rgba(191, 97, 106, 0.70);
+  font-weight: 700;
+  animation: tender-warn 1s ease-in-out infinite alternate;
+}
+
+@keyframes tender-warn {
+  to {
+    color: #6e3b40;
+  }
 }
 
 #custom-desk-handle {

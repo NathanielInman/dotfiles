@@ -153,7 +153,7 @@ CSS = Css(WAYBAR / "style.css")
 
 # The hero's canvas: a desktop at the bar's real size, so the bar's font
 # and padding are waybar's own and the camera zooms in to read it.
-W, H = 1792, 1008
+W, H = 1920, 1080
 FS = float(CSS.get("*", "font-size").rstrip("px"))
 BAR_H = CONFIG.get("height", 34)
 BAR_X = CONFIG.get("margin-left", 6)

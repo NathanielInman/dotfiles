@@ -32,7 +32,7 @@ Chrome or Chromium. Set `BAR_FONT` to use another font file.
 | [`scenes.py`](scenes.py) | Which states of each panel the tour shows, which module each springs out of, and the swaync notification. |
 | [`svgkit.py`](svgkit.py) | The embedded font, the SVG builder and its keyframes. |
 
-The desktop is 1792x1008, so the bar is drawn at waybar's real 15px on a
+The desktop is 1920x1080, so the bar is drawn at waybar's real 15px on a
 screen it fits; the camera zooms in to a module or frames an open panel.
 
 ## Keeping the README honest

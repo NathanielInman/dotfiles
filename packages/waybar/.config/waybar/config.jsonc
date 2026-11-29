@@ -46,7 +46,8 @@
       "custom/tablet",
       "custom/logbook",
       "custom/layover",
-      "custom/daypress"
+      "custom/daypress",
+      "custom/tender"
     ]
   },
   "group/pill-audio": {
@@ -339,6 +340,21 @@
     "on-click": "~/.local/bin/daypress toggle",
     "on-click-right": "~/.local/bin/daypress next",
     "on-click-middle": "~/.local/bin/daypress pin",
+    "tooltip": true
+  },
+
+  // Tender (~/Sites/tender): Antigravity Nano Banana 5h quota + Gemini API
+  // Prepay wallet monitor. Shows remaining free generations or reset time,
+  // switches to API warning styling when paid calls occur or Antigravity is
+  // on cooldown. Click toggles the drawer, middle-click locks/unlocks paid
+  // API calls, right-click opens AI Studio billing.
+  "custom/tender": {
+    "exec": "~/.local/bin/tender bar",
+    "restart-interval": 5,
+    "return-type": "json",
+    "on-click": "~/.local/bin/tender toggle",
+    "on-click-middle": "~/.local/bin/tender lock-toggle",
+    "on-click-right": "~/.local/bin/tender open-billing",
     "tooltip": true
   },
   // Switchyard (~/Sites/switchyard, tasks in packages/switchyard): the board of

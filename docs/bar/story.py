@@ -36,7 +36,7 @@ desktop only for what happens out on it: dictation and the notification.
 
 from dataclasses import dataclass, field
 
-LOOP = 83.0  # seconds
+LOOP = 89.0  # seconds
 MOVE = 0.7  # camera travel time
 ZOOM = 2.3
 
@@ -176,45 +176,56 @@ BEATS: list[Beat] = [
          caption=("Daypress", "pin holds the specimen in place and turns the leaf amber")),
     Beat(63.6, click="outside", close="daypress"),
 
+    # Tender: the spark shows Antigravity 5h quota, Prepay API spend and Lock API.
+    Beat(64.0, camera="panel:tender"),
+    Beat(64.5, click="custom/tender", open=("tender", "api"), set={"custom/tender": "api-active"},
+         caption=("Tender", "orange when spending Gemini API Prepay while Antigravity resets")),
+    Beat(66.3, click="tender:tab:ledger", look=("tender", "ledger"),
+         caption=("Tender", "exact token cost of every paid image call in the ledger")),
+    Beat(67.9, click="tender:tab:overview", look=("tender", "api")),
+    Beat(68.5, click="tender:action:lock", look=("tender", "locked"), set={"custom/tender": "locked"},
+         caption=("Tender", "Lock API cuts off paid calls in one click")),
+    Beat(69.6, click="outside", close="tender"),
+
     # Audio.
-    Beat(64.0, camera=(ZOOM, "pulseaudio")),
-    Beat(64.6, click="pulseaudio", set={"pulseaudio": "headset"},
+    Beat(70.0, camera=(ZOOM, "pulseaudio")),
+    Beat(70.6, click="pulseaudio", set={"pulseaudio": "headset"},
          caption=("Volume", "click to switch to the headset")),
-    Beat(65.6, camera=(ZOOM, "custom/mouse-battery")),
-    Beat(66.0, set={"custom/mouse-battery": "low"},
+    Beat(71.6, camera=(ZOOM, "custom/mouse-battery")),
+    Beat(72.0, set={"custom/mouse-battery": "low"},
          caption=("Mouse battery", "amber when it needs charging")),
 
     # The desk: plain toggles wait behind the arrow, and what is on stays
     # in view when it closes.
-    Beat(67.0, camera=(ZOOM, "custom/desk-handle")),
-    Beat(67.5, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
+    Beat(73.0, camera=(ZOOM, "custom/desk-handle")),
+    Beat(73.5, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
          caption=("Desk", "do not disturb, the key lights and the power menu wait behind the arrow")),
-    Beat(68.6, click="custom/silence-notifications",
+    Beat(74.6, click="custom/silence-notifications",
          set={"custom/silence-notifications": "on", "custom/silence-notifications#on": "on"}, scene="toast-dismiss",
          caption=("Do not disturb", "silences notifications, and hides the song title for screen shares")),
-    Beat(69.1, set={"custom/tannoy": "hidden"}),
-    Beat(70.0, click="custom/keylights", set={"custom/keylights": "on", "custom/keylights#lit": "on"}, scene="lights-on",
+    Beat(75.1, set={"custom/tannoy": "hidden"}),
+    Beat(76.0, click="custom/keylights", set={"custom/keylights": "on", "custom/keylights#lit": "on"}, scene="lights-on",
          caption=("Key lights", "both Elgato lights in one click")),
-    Beat(71.2, hover="custom/timetable", set={"group/desk-drawer": "closed"},
+    Beat(77.2, hover="custom/timetable", set={"group/desk-drawer": "closed"},
          caption=("Desk", "whatever is on stays in view when the drawer closes")),
 
     # Timetable: the clock says what's next.
-    Beat(72.2, camera="panel:timetable", set={"custom/timetable": "next"},
+    Beat(78.2, camera="panel:timetable", set={"custom/timetable": "next"},
          caption=("Timetable", "the clock names the next meeting")),
-    Beat(73.6, click="custom/timetable", open=("timetable", "next"),
+    Beat(79.6, click="custom/timetable", open=("timetable", "next"),
          caption=("Timetable", "three zones, Join, and the day with its free gaps")),
-    Beat(75.4, click="timetable:focus", look=("timetable", "focus"), set={"custom/timetable": "focus"},
+    Beat(81.4, click="timetable:focus", look=("timetable", "focus"), set={"custom/timetable": "focus"},
          caption=("Timetable", "a focus block that ends before the next meeting")),
-    Beat(77.2, click="outside", close="timetable"),
-    Beat(77.6, camera=(ZOOM, "custom/timetable")),
-    Beat(78.2, set={"custom/timetable": "soon"},
+    Beat(83.2, click="outside", close="timetable"),
+    Beat(83.6, camera=(ZOOM, "custom/timetable")),
+    Beat(84.2, set={"custom/timetable": "soon"},
          caption=("Timetable", "amber 10 minutes out")),
-    Beat(79.3, set={"custom/timetable": "now"},
+    Beat(85.3, set={"custom/timetable": "now"},
          caption=("Timetable", "red at start time; middle-click joins on workspace 2")),
-    Beat(80.6, camera=(1.0, None)),
+    Beat(86.6, camera=(1.0, None)),
 
     # Back to rest.
-    Beat(81.4, scene="lights-off",
+    Beat(87.4, scene="lights-off",
          set={
              "custom/timetable": "free",
              "custom/keylights": "off",
@@ -228,6 +239,7 @@ BEATS: list[Beat] = [
              "custom/waybill": "calm",
              "custom/layover": "armed",
              "custom/daypress": "armed",
+             "custom/tender": "idle",
              "custom/switchyard": "idle",
              "pulseaudio": "speakers",
              "custom/mouse-battery": "ok",

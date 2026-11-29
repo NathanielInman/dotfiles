@@ -245,6 +245,26 @@ WIDGETS: dict[str, Widget] = {
         },
         default="armed",
     ),
+    "custom/tender": Widget(
+        "Tender",
+        "The spark for [Tender](https://github.com/NathanielInman/tender), tracking Antigravity's 5h Nano Banana "
+        "image quota from local transcripts and Gemini API Prepay wallet saturation: frost while using included "
+        "quota, amber when low or waiting on reset, orange pill while actively spending paid API, pulsing red "
+        "near cap, and blue when locked. Click opens Overview and the token Ledger; middle-click locks or "
+        "unlocks paid API calls, right-click opens AI Studio billing.",
+        "packages/waybar/.config/waybar/config.jsonc",
+        needs='[Tender](https://github.com/NathanielInman/tender), [broker](https://github.com/NathanielInman/credential-broker)',
+        states={
+            "idle": State("\U000f0ae2", "idle"),
+            "ok": State("\U000f0ae2 64", "ok"),
+            "low": State("\U000f0ae2 14 \u00b7 13:16", "low"),
+            "cooldown": State("\U000f0ae2 \U000f045013:16", "cooldown"),
+            "locked": State("\U000f0ae2 LOCK", "locked"),
+            "api-active": State("API $14/$100 \u00b7 \U000f045013:16", "api-active"),
+            "api-critical": State("API $92/$100", "api-critical"),
+        },
+        default="idle",
+    ),
     "custom/silence-notifications": Widget(
         "Do not disturb",
         "Silences notifications (swaync). It waits in the desk drawer and steps out of it while it is on, which also "
