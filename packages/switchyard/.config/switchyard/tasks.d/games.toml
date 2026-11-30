@@ -125,3 +125,60 @@ run = "godot-mono --path . res://Scenes/Main/FloorScene.tscn -- seed:{seed}"
 [task.etb.params.seed]
 default = "random:u30"
 history = 10
+
+# The Merciful Thing is a blockout for now: the town and every interior built
+# from maps/ at load. Pick a place with the variants menu, or type any
+# town:chN / plan:<name> (the in-game Tab menu lists them all).
+[task.merciful]
+label = "merciful"
+description = "blockout · {place}"
+dir = "~/Sites/the-merciful-thing"
+pin = 9
+log = "~/Downloads/game-merciful.log"
+run = "godot-mono --path . -- {place}"
+
+[task.merciful.params.place]
+default = "town:ch1"
+history = 10
+
+[[task.merciful.variants]]
+name = "ch2"
+label = "Town, chapter 2"
+params = { place = "town:ch2" }
+
+[[task.merciful.variants]]
+name = "ch3"
+label = "Town, chapter 3"
+params = { place = "town:ch3" }
+
+[[task.merciful.variants]]
+name = "ch4"
+label = "Town, chapter 4"
+params = { place = "town:ch4" }
+
+[[task.merciful.variants]]
+name = "ch5"
+label = "Town, chapter 5"
+params = { place = "town:ch5" }
+
+[[task.merciful.variants]]
+name = "harrow"
+label = "Harrow House"
+params = { place = "plan:harrow_house" }
+
+# Builds all twenty places headless and fails when a route can't be walked
+# in 3D (no floor at its start, through a wall, between corners). Run after
+# editing anything under maps/.
+[task.merciful-check]
+label = "merciful check"
+description = "every route walkable"
+dir = "~/Sites/the-merciful-thing"
+notify = "always"
+notify_tail = 2
+watch = []
+errors = ["csharp", "godot", "generic"]
+steps = [
+  "dotnet build",
+  { name = "import", cmd = "godot-mono --headless --import" },
+  { name = "check", cmd = "godot-mono --headless --path . -- check" },
+]
