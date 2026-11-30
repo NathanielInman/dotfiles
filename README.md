@@ -153,7 +153,8 @@ sudo pacman -S --needed gtk4 gtk4-layer-shell task
 git clone https://github.com/NathanielInman/waybill.git ~/Sites/waybill
 cd ~/Sites/waybill && cargo build --release
 install -Dm755 target/release/waybill target/release/waybill-board -t ~/.local/bin/
-install -Dm644 packaging/io.github.nathanielinman.Waybill.desktop -t ~/.local/share/applications
+mkdir -p ~/.local/share/applications
+sed "s|^Exec=|Exec=$HOME/.local/bin/|" packaging/io.github.nathanielinman.Waybill.desktop > ~/.local/share/applications/io.github.nathanielinman.Waybill.desktop
 cd ~/Sites/dot-files && ./install.sh waybill
 waybill doctor
 ```
