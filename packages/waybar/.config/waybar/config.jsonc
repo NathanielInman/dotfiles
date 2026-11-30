@@ -243,13 +243,13 @@
   // with the next event beside it, from the Google Calendar feed in broker.
   // Amber 10 minutes out, red with Join at start time, a countdown during a
   // focus block. Click opens the drawer (zones, Join, the day strip, focus
-  // blocks), right-click opens gnome-calendar, middle-click joins the
+  // blocks), right-click opens it on the month, middle-click joins the
   // current or next meeting on workspace 2.
   "custom/timetable": {
     "exec": "~/.local/bin/timetable bar",
     "return-type": "json",
     "on-click": "~/.local/bin/timetable toggle",
-    "on-click-right": "gnome-calendar",
+    "on-click-right": "~/.local/bin/timetable toggle --month",
     "on-click-middle": "~/.local/bin/timetable join",
     "tooltip": true
   },
