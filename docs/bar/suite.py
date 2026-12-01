@@ -123,7 +123,7 @@ def summary(apps: list[App], widgets: int, scripts: int, others: list[str], tour
     return (
         f"- **A bar of real programs.** {words(len(apps)).capitalize()} of the bar's {words(widgets)} widgets are apps "
         "with their own repos: a `bar` command that waybar runs, and a drawer or board that opens from the lamp. "
-        f"{built}, over {lines // 10000 * 10000:,} lines and {tests // 50 * 50} tests between them. "
+        f"{built}, over {lines // 10000 * 10000:,} lines and {tests // 100 * 100} tests between them. "
         f"The rest are {listing(others)}, small enough to drop into your own waybar, and the table says what each one needs.\n"
         f"- **[A suite behind the bar](#the-suite).** {suite}. "
         + ("The tour above opens each one." if toured else "The tour above opens most of them.")
