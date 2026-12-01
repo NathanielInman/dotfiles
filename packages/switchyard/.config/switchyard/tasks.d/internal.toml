@@ -1,0 +1,16 @@
+# internal.twinspear.com (~/Sites/twinspear-internal).
+#
+# The daily Steam sales and wishlist pull (scripts/steam-pull.ts, README "Steam sales and
+# wishlists"). Runs here, not in the Worker, because the financial key is whitelisted to this
+# desktop's address. The script itself refuses a second Steam call in the same UTC day. Both
+# secrets are public-tier in broker, so the run needs no touch.
+
+[task.steam-pull]
+label = "Steam daily pull"
+description = "DET-33 sales and wishlists into the dashboard, once a day"
+tags = ["scheduled"]
+dir = "~/Sites/twinspear-internal"
+steps = ["broker exec STEAM_FINANCIAL_API_KEY CLOUDFLARE_D1_TOKEN CLOUDFLARE_ACCOUNT_ID -- node scripts/steam-pull.ts"]
+# schedule = "09:00"   # turned on after the first manual run succeeds
+# catch_up = true
+errors = ["typescript", "generic"]
