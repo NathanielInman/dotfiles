@@ -50,7 +50,7 @@ snapper-timeline.timer snapper-cleanup.timer btrfs-scrub@-.timer btrfs-scrub@dat
 
 # Backup set that 40-first-boot.sh restores from (made by its
 # refresh-before-switch.sh on the old machine). Missing: restore is skipped.
-: "${RESTORE_DIR:=/home/$RB_USER/Rime/frostyarch-migration-2026-11-04}"
+: "${RESTORE_DIR:=/home/$RB_USER/Rime/backups/frostyarch-migration-2026-11-04}"
 
 # Where the chroot and first-boot phases log (on the installed system).
 : "${RB_LOG_DIR:=/var/log/rebuild}"
