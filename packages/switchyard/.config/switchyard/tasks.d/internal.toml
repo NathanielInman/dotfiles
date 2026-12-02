@@ -14,3 +14,48 @@ steps = ["broker exec STEAM_FINANCIAL_API_KEY CLOUDFLARE_D1_TOKEN CLOUDFLARE_ACC
 schedule = "09:00"
 catch_up = true
 errors = ["typescript", "generic"]
+
+# The edge guard (guard/, README "Edge guard"): a Worker watches the account's Workers Free limits
+# every five minutes and switches each site's paused page and Under Attack mode. The check reads
+# what it last saw; red at half of any limit, while anything is switched on, or when the guard goes
+# quiet. The other two tell it what to do; it acts within five minutes.
+[task.cf-limits]
+label = "Cloudflare limits"
+description = "Today's use of the Workers Free limits, and whether the edge guard has anything switched on"
+tags = ["scheduled"]
+dir = "~/Sites/twinspear-internal"
+steps = ["broker exec CLOUDFLARE_D1_TOKEN CLOUDFLARE_ACCOUNT_ID -- node guard/desk.ts check"]
+schedule = "every 15m"
+errors = ["generic"]
+
+[task.cf-shield]
+label = "Under Attack mode"
+description = "Visitors to a site pass a browser check first. Breaks link previews and scripts while on."
+tags = ["desk"]
+dir = "~/Sites/twinspear-internal"
+confirm = "hold"
+steps = ["broker exec CLOUDFLARE_D1_TOKEN CLOUDFLARE_ACCOUNT_ID -- node guard/desk.ts {mode} {scope} {minutes}"]
+[task.cf-shield.params.mode]
+default = "attack"
+choices = ["attack", "clear", "auto"]
+[task.cf-shield.params.scope]
+default = "twinspear.com"
+choices = ["all", "twinspear.com", "det-33.com", "cardsdown.com", "theoestudio.com", "plainsofsedia.com", "nathanielinman.com", "poeticsickness.com", "exploringthebleak.com"]
+[task.cf-shield.params.minutes]
+default = "60"
+
+[task.cf-pause]
+label = "Paused page"
+description = "Send page visits to the page that says the site is paused, and why"
+tags = ["desk"]
+dir = "~/Sites/twinspear-internal"
+confirm = "hold"
+steps = ["broker exec CLOUDFLARE_D1_TOKEN CLOUDFLARE_ACCOUNT_ID -- node guard/desk.ts {mode} {scope} {minutes}"]
+[task.cf-pause.params.mode]
+default = "pause"
+choices = ["pause", "clear", "auto"]
+[task.cf-pause.params.scope]
+default = "all"
+choices = ["all", "twinspear.com", "det-33.com", "cardsdown.com", "theoestudio.com", "plainsofsedia.com"]
+[task.cf-pause.params.minutes]
+default = "60"
