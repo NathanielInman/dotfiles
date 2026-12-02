@@ -37,12 +37,28 @@ restic_password() {
     mv "$RUN/password.new" "$RESTIC_PASSWORD_FILE"
 }
 
-# restore <restic restore args...>: home from the newest snapshot. Patterns are
-# relative to $HOME, so /.ssh is ~/.ssh. (Restoring at / would try to set the
-# owner and times of /home itself, which only root may.)
+# The snapshot this rebuild restores, picked once by restore_ready and kept in
+# a file. Picking "latest" again later could find a backup made of this
+# machine half-restored.
+snapshot() {
+    local id
+    id="$(cat "$RB_DIR/restore-snapshot" 2>/dev/null)"
+    [[ -n "$id" ]] || { echo "no snapshot was picked; rerun with REBUILD_REDO=restore_ready" >&2; return 1; }
+    printf '%s' "$id"
+}
+
+# restore <subdirectory of home, or ''> <target> <restic restore args...>:
+# patterns are relative to that subdirectory. (Restoring at / would try to set
+# the owner and times of /home itself, which only root may.) Always the default
+# --overwrite: restic makes each file full size before filling it in, so a run
+# that was cut short leaves files of the right size with the wrong contents,
+# and every other mode would skip those on the next try.
 restore() {
+    local sub="$1" target="$2" id
+    shift 2
     restic_password
-    restic restore "latest:$HOME" --target "${RESTORE_TARGET:-$HOME}" "$@"
+    id="$(snapshot)"
+    restic restore "$id:$HOME${sub:+/$sub}" --target "$target" "$@"
 }
 
 do_session() {
@@ -79,7 +95,7 @@ do_snapshot_menu() {
 # ---- restore
 
 do_restore_ready() {
-    local age
+    local age id
     command -v restic >/dev/null || { echo "restic is not installed"; return 1; }
     timeout 45 ls "$RESTORE_MOUNT" >/dev/null 2>&1 || true
     if [[ ! -e "$RESTORE_REPO/config" || ! -s "$RESTORE_REPO.password.age" ]]; then
@@ -91,15 +107,21 @@ do_restore_ready() {
         return 1
     fi
     restic_password
-    restic snapshots --latest 1
-    age=$(( ($(date +%s) - $(date -d "$(restic snapshots --latest 1 --json | jq -r '.[-1].time')" +%s)) / 86400 ))
-    (( age <= 3 )) || followup "The newest backup is $age days old; anything since then is not in it."
+    # Newest of those that looked whole when they were made.
+    id="${RESTORE_SNAPSHOT:-$(restic snapshots --tag nightly --json | jq -r 'max_by(.time) | .id // empty')}"
+    [[ -n "$id" ]] || { echo "the repository has no nightly snapshot"; return 1; }
+    restic snapshots "$id"
+    age=$(( ($(date +%s) - $(date -d "$(restic snapshots --json "$id" | jq -r '.[0].time')" +%s)) / 86400 ))
+    if (( age > 3 )); then
+        followup "Restored from a backup $age days old; anything since then is not in it. If newer ones should exist, someone may have deleted them from the share."
+    fi
     # Everything the next steps rely on is really in there.
     local p missing=()
-    for p in .ssh .git-credentials .gnupg .config/broker .local/share/broker .claude Sites/tasks .local/state/home-backup/sqlite/.t3; do
-        [[ -n "$(restic ls -q latest "$HOME/$p" 2>/dev/null)" ]] || missing+=("$p")
+    for p in "${CANARIES[@]}" .local/state/home-backup/sqlite/.t3; do
+        [[ -n "$(restic ls -q "$id" "$HOME/$p")" ]] || missing+=("$p")
     done
-    (( ${#missing[@]} == 0 )) || { echo "missing from the newest backup: ${missing[*]}"; return 1; }
+    (( ${#missing[@]} == 0 )) || { echo "missing from that backup: ${missing[*]}. Pick another with RESTORE_SNAPSHOT=<id>."; return 1; }
+    printf '%s' "$id" > "$RB_DIR/restore-snapshot"
 }
 
 do_secrets() {
@@ -109,33 +131,49 @@ do_secrets() {
              .local/share/broker .local/share/keyrings .local/share/lego .local/state/broker; do
         args+=(--include "/$p")
     done
-    restore "${args[@]}"
+    restore '' "$HOME" "${args[@]}"
     install -Dm600 "$RESTIC_PASSWORD_FILE" "$HOME/.config/home-backup/password"
     chmod 700 "$HOME/.ssh" "$HOME/.gnupg" "$HOME/.config/home-backup"
     chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.git-credentials"
 }
 
 do_sites() {
-    # Only what the data disk does not already have, so a kept disk loses
-    # nothing. dot-files was cloned fresh by phase 1.
-    local args=() p
-    # restic takes includes or excludes, not both.
+    # Whole top-level folders that the data disk does not have, through a
+    # staging folder on the same disk. Never into a folder that exists: that
+    # would bring back old refs over newer packed ones, and deleted files with
+    # them. dot-files was cloned fresh by phase 1.
+    local id stage args=() p name have=()
+    restic_password
+    id="$(snapshot)"
+    stage="$HOME/Sites/.restore-${id:0:8}"
     while IFS= read -r p; do
-        [[ "$p" == "$HOME/Sites/dot-files" ]] || args+=(--include "/Sites/${p##*/}")
-    done < <(restic ls -q latest "$HOME/Sites" | grep -E "^$HOME/Sites/[^/]+$")
-    (( ${#args[@]} )) || { echo "the backup lists nothing in ~/Sites"; return 1; }
-    restore "${args[@]}" --overwrite never
-    local n="${RESTORE_MOUNT}/backups/sites-nightly"
-    if compgen -G "$n/bundles/*.bundle" >/dev/null; then
-        followup "Commits that were on no remote are also in \`$n/bundles\` (docs/sites-nightly-backup.md), should a restored repo look short."
-    fi
+        name="${p##*/}"
+        if [[ -e "$HOME/Sites/$name" || -L "$HOME/Sites/$name" ]]; then
+            have+=("$name")
+        else
+            args+=(--include "/$(sed 's/[][*?\\]/\\&/g' <<<"$name")")
+        fi
+    done < <(restic ls -q "$id" "$HOME/Sites" | awk -v d="$HOME/Sites/" 'index($0, d) == 1 && index(substr($0, length(d) + 1), "/") == 0')
+    (( ${#args[@]} + ${#have[@]} )) || { echo "the backup lists nothing in ~/Sites"; return 1; }
+    echo "already here, left alone: ${have[*]:-nothing}"
+    (( ${#args[@]} )) || return 0
+    mkdir -p "$stage"
+    restore Sites "$stage" "${args[@]}"
+    # Only now that all of it is whole. A rename, so there is no half-moved.
+    for p in "$stage"/* "$stage"/.[!.]*; do
+        [[ -e "$p" || -L "$p" ]] || continue
+        mv -n -- "$p" "$HOME/Sites/"
+    done
+    rmdir "$stage" || followup "\`$stage\` is not empty: something in it already existed in ~/Sites. Compare by hand."
+    (( ${#have[@]} < 2 )) || followup "These were on the data disk and were not touched; pull or compare with the backup if they look old: ${have[*]}"
 }
 
 do_git_access() {
     # GitLab goes through `glab auth git-credential`, and a restored glab token
     # can sit in a GNOME keyring still locked with the old machine's password.
     local url
-    git ls-remote -q https://github.com/NathanielInman/dotfiles.git HEAD >/dev/null
+    # A private repo: the public ones answer without any credentials.
+    GIT_TERMINAL_PROMPT=0 timeout 30 git -C "$HOME/Sites/tasks" ls-remote -q origin HEAD >/dev/null
     url=$(grep -hoE 'https://gitlab\.com/[^[:space:]]+' "$HOME"/Sites/*/.git/config | head -1 || true)
     if [[ -n "$url" ]] && ! GIT_TERMINAL_PROMPT=0 timeout 30 git ls-remote -q "$url" HEAD >/dev/null; then
         followup "GitLab access fails for $url. Unlock the restored keyring in Seahorse (or blank its password), or run \`glab auth login\`."
@@ -147,7 +185,7 @@ do_home() {
     # survives; the stowed links in the backup are the same links as here.
     local cur="$RB_DIR/claude.json.current"
     if [[ -s "$HOME/.claude.json" ]]; then cp "$HOME/.claude.json" "$cur"; fi
-    restore --exclude "/Sites" --exclude "/.claude/.credentials.json" --exclude "/.local/bin/claude" --exclude "/.config/home-backup"
+    restore '' "$HOME" --exclude "/Sites" --exclude "/.claude/.credentials.json" --exclude "/.local/bin/claude" --exclude "/.config/home-backup"
     if [[ -s "$cur" ]]; then
         # The backup's projects, MCP servers and settings; this machine's account fields.
         jq -s '.[0] * (.[1] | {oauthAccount, userID} | with_entries(select(.value != null)))' \
@@ -162,9 +200,11 @@ do_databases() {
     # first start left behind.
     local from="$HOME/.local/state/home-backup/sqlite" f
     while IFS= read -r f; do
+        # ~/Sites has its own, newer on a kept disk.
+        [[ "$f" == ./Sites/* && -s "$HOME/$f" ]] && sqlite3 "$HOME/$f" 'pragma quick_check' | grep -qx ok && continue
         mkdir -p "$(dirname "$HOME/$f")"
         sqlite3 "$HOME/$f" ".restore '$from/$f'"
-    done < <(cd "$from" && find . -type f \( -name '*.sqlite' -o -name '*.db' \))
+    done < <(cd "$from" && find . -type f \( -name '*.sqlite' -o -name '*.db' -o -name '*.sqlite3' \))
     ln -sfn "$HOME/Sites/tasks/skills/tasks" "$HOME/.claude/skills/tasks"
     "$SRC/scripts/sync-agent-skills.sh"
 }
@@ -224,6 +264,9 @@ do_switchyard() {
 
 # ---------------------------------------------------------------- main
 
+# Sourced by tests/rebuild-restore.sh for the functions above.
+[[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
+
 rb_init first-boot "$RB_LOG_DIR"
 step critical session "Running as $RB_USER inside the desktop session" do_session
 step minor user_units "Enable waybar, elephant and the desktop helpers" do_user_units
@@ -237,7 +280,7 @@ if [[ "${REBUILD_RESTORE:-1}" == 1 ]]; then
     step critical secrets "Restore credentials" do_secrets
     step critical sites "Restore ~/Sites" do_sites
     step critical git_access "GitHub and GitLab reachable with the restored credentials" do_git_access
-    step minor home "Restore the rest of home" do_home
+    step critical home "Restore the rest of home" do_home
     step minor databases "Restore T3 and atuin databases" do_databases
     step minor broker "Build and check broker" do_broker
 fi

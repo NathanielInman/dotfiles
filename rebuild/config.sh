@@ -65,5 +65,11 @@ snapper-timeline.timer snapper-cleanup.timer btrfs-scrub@-.timer btrfs-scrub@dat
 : "${RESTORE_REPO:=$RESTORE_MOUNT/backups/frostyarch-restic}"
 : "${RESTORE_PASSWORD_SHA256:=9480dd02ba1f5e93e6f42fdbfdc6a00f485c988b4fee69598409396add769d42}"
 
+# What a whole home has (relative to it). home-backup.sh refuses to back up one
+# without them, and 40-first-boot.sh a backup without them.
+# shellcheck disable=SC2034  # for the scripts that source this
+CANARIES=(.ssh .gnupg .git-credentials .gitconfig .config/broker .local/share/broker .claude/projects
+          Sites/dot-files Sites/tasks/notes)
+
 # Where the chroot and first-boot phases log (on the installed system).
 : "${RB_LOG_DIR:=/var/log/rebuild}"

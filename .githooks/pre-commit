@@ -8,12 +8,16 @@
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
 
-# The tests of whatever changed. They take two seconds each.
-for t in nightly-backup:cron-sites-nightly-backup git-sync:git-sync; do
-  if git diff --cached --name-only | grep -qE "^(tests/${t%%:*}|scripts/${t##*:})\.sh$"; then
-    env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX "$root/tests/${t%%:*}.sh" >&2
-  fi
-done
+# The tests of whatever changed: seconds, or a minute and a half for the home
+# backup (restic derives its key anew for every command).
+changed="$(git diff --cached --name-only)"
+test_if() { # <test> <regex of what it covers>
+  grep -qE "^($2|tests/$1\.sh)$" <<<"$changed" || return 0
+  env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX "$root/tests/$1.sh" >&2
+}
+test_if nightly-backup 'scripts/cron-sites-nightly-backup\.sh'
+test_if git-sync 'scripts/git-sync\.sh'
+test_if home-backup 'rebuild/(home-backup\.(sh|exclude)|40-first-boot\.sh|config\.sh|lib\.sh)'
 
 export BAR_APPS="${BAR_APPS:-$HOME/Sites}"
 compgen -G "$BAR_APPS/*/docs/assets/suite.toml" >/dev/null || exit 0
