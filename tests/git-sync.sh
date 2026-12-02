@@ -39,4 +39,6 @@ fresh; git -C "$T/a" checkout -q --detach; check "a detached head fails" red; do
 fresh; theirs two; echo x >"$T/a/g"; git -C "$T/a" add g; git -C "$T/a" commit -qm x; check "diverged fails" red; done_
 fresh; mv "$T/r.git" "$T/x.git"; check "no remote fails" red; done_
 fresh; printf '<<<<<<< a\nx\n=======\ny\n>>>>>>> b\n' >"$T/a/f"; check "leftover markers fail" red; done_
+fresh; git -C "$T/a" remote set-head origin -d; echo two >"$T/a/g"; check "no origin/HEAD still syncs" sync; done_
+fresh; printf 'Heading\n=======\n' >"$T/a/f"; check "a Markdown heading is not a marker" sync; done_
 exit $bad

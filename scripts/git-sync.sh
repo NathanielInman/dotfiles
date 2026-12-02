@@ -20,7 +20,7 @@ unmerged && fail "unresolved conflicts; resolve them by hand"
 branch="$(git symbolic-ref --quiet --short HEAD)" || fail "HEAD is detached"
 upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)" \
   || fail "branch $branch has no upstream"
-main="$(git rev-parse --abbrev-ref origin/HEAD 2>/dev/null || echo origin/master)"
+main="$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD)" || main=origin/master
 [[ $upstream == "$main" ]] || fail "on branch $branch, which syncs to $upstream rather than $main"
 push() { git push origin "HEAD:${upstream#origin/}" || fail "push failed"; }
 
@@ -47,8 +47,11 @@ fi
 
 if [[ -n "$(git status --porcelain)" ]]; then
   git add -A || fail "git add failed"
-  marks="$(git diff --cached --check)" # exits non-zero for whitespace too
-  [[ $marks == *"conflict marker"* ]] && fail "a file has conflict markers in it"
+  # All three markers in one file: a lone ======= is a Markdown heading.
+  while IFS= read -r -d '' f; do
+    grep -qE '^<{7} ' -- "$f" 2>/dev/null && grep -qE '^={7}$' -- "$f" && grep -qE '^>{7} ' -- "$f" \
+      && fail "$f has conflict markers in it"
+  done < <(git diff --cached --name-only --diff-filter=AM -z)
   git commit -qm "cron auto-update $(date)" || fail "commit failed"
   push
 fi
