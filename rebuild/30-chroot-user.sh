@@ -64,6 +64,7 @@ do_paru() {
     local d
     d=$(mktemp -d)
     git clone -q https://aur.archlinux.org/paru-bin.git "$d/paru-bin"
+    git -C "$d/paru-bin" checkout -q "$(awk '$1 == "paru-bin" { print $3 }' "$SRC/pkglist/aur.lock")"
     (cd "$d/paru-bin" && makepkg -si --noconfirm)
     rm -rf "$d"
 }
@@ -72,7 +73,9 @@ do_aur() {
     command -v paru >/dev/null || { echo "paru is missing"; return 1; }
     local p base commit dir flags failed=() unpinned=()
     dir=$(mktemp -d)
-    for p in $(grep -v '^#' "$SRC/pkglist/aur.txt"); do
+    # Dependencies that are themselves from the AUR come first in the lock, or
+    # paru would fetch today's version of them.
+    for p in $(awk '!/^#/ { print $1 }' "$SRC/pkglist/aur.lock"); do
         [[ $p == paru-bin ]] && continue
         pacman -Q "$p" &>/dev/null && continue
         # --removemake: --noconfirm answers paru's "remove make dependencies?"
@@ -80,8 +83,9 @@ do_aur() {
         flags=(--needed --noconfirm --skipreview --removemake)
         # openvpn3's dbus test aborts in makepkg's sandbox; the build is fine.
         [[ $p == openvpn3 ]] && flags+=(--mflags --nocheck)
-        # Nobody reviews a PKGBUILD here, so build the commit that was reviewed
-        # on the old machine.
+        grep -qx "$p" "$SRC/pkglist/aur.txt" || flags+=(--asdeps)
+        # Nobody reads a PKGBUILD here, so build the commit the old machine was
+        # running rather than whatever the AUR serves today.
         read -r base commit < <(awk -v p="$p" '$1 == p { print $2, $3 }' "$SRC/pkglist/aur.lock") || true
         echo "--- AUR: $p ${commit:-}"
         if [[ -z "${commit:-}" || $commit == - ]]; then
@@ -94,7 +98,7 @@ do_aur() {
         fi
     done
     if (( ${#unpinned[@]} )); then
-        followup "AUR packages built from today's unreviewed PKGBUILD, because pkglist/aur.lock has no commit for them: ${unpinned[*]}."
+        followup "AUR packages built from whatever the AUR served, because pkglist/aur.lock has no commit for them: ${unpinned[*]}."
     fi
     if (( ${#failed[@]} )); then
         followup "AUR packages that failed at the commit in pkglist/aur.lock (often a source that has moved on): ${failed[*]}. Retry each with \`paru -S <pkg>\`, reading the PKGBUILD diff it shows (heavy ones under lowprio)."
@@ -102,7 +106,7 @@ do_aur() {
 }
 
 do_cargo() {
-    cargo install --locked rusti-cal melt tidy-viewer pueue cargo-update cargo-cache
+    cargo install --locked rusti-cal melt tidy-viewer pueue cargo-update cargo-cache cargo-xwin wasm-bindgen-cli
 }
 
 do_pnpm() {
