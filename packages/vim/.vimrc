@@ -22,6 +22,7 @@ set rtp+=~/.vim/bundle/Vundle.vim/ " set runtime path to use vundle for plugins
 "----------------------------------------
 " Start Vundle and loading plugins
 "----------------------------------------
+if isdirectory(expand('~/.vim/bundle/Vundle.vim'))
 call vundle#begin()
 Plugin 'VundleVim/Vundle.vim' "Best plugin management for vim
 Plugin 'moll/vim-node' "Allows gf/gF on relative node paths
@@ -41,6 +42,7 @@ Plugin 'pangloss/vim-javascript' "Better tabbing in javascript
 Plugin 'posva/vim-vue' "vue file syntax support
 Plugin 'junegunn/goyo.vim' "distraction-free centering of file
 call vundle#end()
+endif
 
 filetype plugin indent on " Plugins default to indent
 
