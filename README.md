@@ -218,7 +218,7 @@ layover doctor
 <details><summary>Daypress</summary>
 
 ```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell potrace awww
+sudo pacman -S --needed gtk4 gtk4-layer-shell potrace awww ttf-liberation
 git clone https://github.com/NathanielInman/daypress.git ~/Sites/daypress
 cd ~/Sites/daypress && cargo build --release --locked
 install -Dm755 target/release/daypress target/release/daypress-board -t ~/.local/bin/
