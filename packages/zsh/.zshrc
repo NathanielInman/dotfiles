@@ -3,7 +3,10 @@
 # Auto-start Hyprland on tty1 login
 if [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ] &&
   command -v hypr-launch >/dev/null; then # from ./install.sh -s; without it, stay at a prompt
-  exec hypr-launch
+  # Not exec: if Hyprland can't start, autologin would loop. A clean exit still
+  # logs out, and autologin starts it again.
+  hypr-launch && exit
+  echo "Hyprland ended with an error; type hypr-launch to try again."
 fi
 
 # User configuration
@@ -25,16 +28,17 @@ plugins=(git history zsh-syntax-highlighting zsh-autosuggestions fzf)
 # Start by inheriting default os oh-my-zsh (git aliases, etc)
 [ -f "$ZSH/oh-my-zsh.sh" ] && source "$ZSH/oh-my-zsh.sh"
 
-# My aliases
-alias vim='nvim' # old habits die hard
-alias vi='nvim' # older habits die even harder
+# My aliases. The ones that replace a standard tool only when theirs is here.
+have() { command -v "$1" >/dev/null; }
+have nvim && alias vim='nvim' # old habits die hard
+have nvim && alias vi='nvim' # older habits die even harder
 alias p='pnpm' # pnpm is so difficult for the fingers
 alias yay='paru' # paru is rust, yay is go. alias due to muscle memory
 alias yeet='paru -Rcs' # always forget remove flags
 alias ssh='TERM=xterm-color ssh' # some terminals need this set explicitly
 alias icat='chafa'
 alias gbclean=$'git branch --merged master | grep -v \'^[ *]*master$\' | xargs git branch -d'
-alias ls='eza' # 1:1 ls replacement
+have eza && alias ls='eza' # 1:1 ls replacement
 alias l='ls -lbF' # list, size, type
 alias ll='ls -al' # long, list
 alias llm='ll --sort=modified' # list, long, sort by modification date
@@ -42,28 +46,28 @@ alias lsm='ls --sort=age' # newest modified first
 alias lsmr='ls --sort=modified' # oldest modified first
 alias lsc='ls -U --sort=created -r' # newest created first
 alias lscr='ls -U --sort=created' # oldest created first
-alias la='ls -lbhHigUmuSa' # all list
+have eza && alias la='ls -lbhHigUmuSa' # all list
 alias lx='ls -lbhHigUmuSa@' # all list and extended
 alias lS='eza -1' # just names
 alias search='rg -F --hidden --max-columns=120'
 alias searchAround='rg --hidden --max-columns=120 -C'
-alias tree='broot -c :pt "$@" -sdp'
-alias cat='bat'
+have broot && alias tree='broot -c :pt "$@" -sdp'
+have bat && alias cat='bat'
 alias rvimtmp='rm -i `find . | grep .swp$`'
 alias searchFiles='fd'
-alias du='ncdu --color dark -rr -x --exclude .git --exclude node_modules'
-alias top='glances'
+have ncdu && alias du='ncdu --color dark -rr -x --exclude .git --exclude node_modules'
+have glances && alias top='glances'
 alias pbcopy='wl-copy' # pbcopy < ./filename.txt (pb stands for pasteboard, see osx pbcopy man)
 alias pbpaste='wl-paste' # pbpaste > ./filename.txt
 alias calendar='rusti-cal'
-alias cal='calendar'
+have rusti-cal && alias cal='calendar'
 alias weather='curl https://v2d.wttr.in/~oak+grove+missouri'
-alias ps="procs"
+have procs && alias ps="procs"
 alias dict="sdcv"
 alias nnn="yazi" # yazi is faster with better controls and everything built-in
 alias tv="tidy-viewer" # an easy way to preview csv files
 alias disk="duf" # better version of df (disk free)
-alias history="atuin search -i" # have search be interactive search
+have atuin && alias history="atuin search -i" # have search be interactive search
 
 # Vim mode (default mode is insert)
 bindkey -v
