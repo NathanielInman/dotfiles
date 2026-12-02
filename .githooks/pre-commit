@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the backup's tests when the backup changed, and refuses a commit while
-# the README has drifted from the bar or the apps
+# Runs the tests of the scripts that changed, and refuses a commit while the
+# README has drifted from the bar or the apps
 # (docs/bar/build.py --check says what and where). Turned on per clone with
 #   git config core.hooksPath .githooks
 # The suite checks need the apps checked out beside dot-files; without them
@@ -8,10 +8,12 @@
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
 
-# The backup's tests, when it changed. They take two seconds.
-if git diff --cached --name-only | grep -qE '^(scripts/cron-sites-nightly-backup|tests/nightly-backup)\.sh$'; then
-  env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX "$root/tests/nightly-backup.sh" >&2
-fi
+# The tests of whatever changed. They take two seconds each.
+for t in nightly-backup:cron-sites-nightly-backup git-sync:git-sync; do
+  if git diff --cached --name-only | grep -qE "^(tests/${t%%:*}|scripts/${t##*:})\.sh$"; then
+    env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX "$root/tests/${t%%:*}.sh" >&2
+  fi
+done
 
 export BAR_APPS="${BAR_APPS:-$HOME/Sites}"
 compgen -G "$BAR_APPS/*/docs/assets/suite.toml" >/dev/null || exit 0

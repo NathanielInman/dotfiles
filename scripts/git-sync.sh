@@ -47,8 +47,8 @@ fi
 
 if [[ -n "$(git status --porcelain)" ]]; then
   git add -A || fail "git add failed"
-  git diff --cached --check >/dev/null 2>&1 || ! git diff --cached --check 2>/dev/null | grep -q 'conflict marker' \
-    || fail "a file has conflict markers in it"
+  marks="$(git diff --cached --check)" # exits non-zero for whitespace too
+  [[ $marks == *"conflict marker"* ]] && fail "a file has conflict markers in it"
   git commit -qm "cron auto-update $(date)" || fail "commit failed"
   push
 fi
