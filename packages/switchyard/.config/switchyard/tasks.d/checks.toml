@@ -47,3 +47,14 @@ schedule = "08:00"
 catch_up = true
 notify_tail = 4
 errors = ["generic"]
+
+# broker's modules against the Go vulnerability database, with the Go its
+# releases are built with.
+[task.broker-vulncheck]
+label = "broker govulncheck"
+description = "known vulnerabilities in credential-broker's releases"
+dir = "~/Sites/credential-broker"
+steps = ["scripts/vulncheck.sh"]
+schedule = "mon 09:30"
+catch_up = true
+errors = ["go", "generic"]
