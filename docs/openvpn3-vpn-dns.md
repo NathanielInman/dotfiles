@@ -2,12 +2,12 @@
 
 ## The problem
 
-The DigitalTurbine VPN is **OpenVPN CloudConnexa** (gateway `us-mci.gw.openvpn.com`),
+The DigitalTurbine VPN is **OpenVPN CloudConnexa**,
 connected via `openvpn3` on Linux from `~/dt.ovpn`. The tunnel and routing work,
 but `openvpn3-service-netcfg` does **not** attach the VPN-pushed DNS server +
 search domain to the `tun0` link in `systemd-resolved`.
 
-Result: internal hosts like `grafana.internal.ss-prod.digitalturbine.com` fail to
+Result: internal hosts like `<host>.internal.digitalturbine.com` fail to
 resolve. The query falls through to the LAN router (`192.168.1.1`), which knows
 nothing about DT's private zones. Browser shows the host as unreachable.
 
@@ -29,8 +29,8 @@ resolvectl status tun0
 
 # Is the in-tunnel resolver actually working? (this should resolve even when the
 # system resolver can't - proves it's purely a "DNS not applied to tun0" issue)
-dig @100.127.255.250 grafana.internal.ss-prod.digitalturbine.com
-# -> 10.242.16.28
+dig @100.127.255.250 <host>.internal.digitalturbine.com
+# -> a private address
 ```
 
 The CloudConnexa internal resolvers are `100.127.255.250` (anycast) and the

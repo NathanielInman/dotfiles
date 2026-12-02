@@ -578,7 +578,7 @@ git -C ~/Sites/dot-files clean -ffdX packages/zsh/.local && ~/Sites/dot-files/in
 
 Afterwards, fix anything that recorded the old real path. Find it with `find ~/.local ~/.steam -lname "$P*"` and `grep -rIl "$P" ~/.local ~/.steam`, skipping logs. On 2026-11-06 that was: Steam's runtime symlinks, `~/.steam/*` links, `libraryfolders.vdf` and `registry.vdf`, Steam's Vulkan layer JSONs, and pipx (`rm -rf ~/.local/share/pipx/shared && pipx reinstall trcli`).
 
-Install the stow packages for the Wayland setup (the full list is in the [README](../README.md#available-packages); `./install.sh -a` installs all of them):
+Install the stow packages for the Wayland setup (the full list is in the [README](../README.md#packages); `./install.sh -a` installs all of them):
 
 ```
 ./install.sh hyprland waybar swaync walker kitty zsh git nvim starship vim topgrade task chrome
@@ -655,7 +655,7 @@ We start by using our package manager `pacman` to get all necessary binaries. Th
 - `tree-sitter-cli` is required by nvim-treesitter's `main` branch to generate and compile parsers (it uses the already-installed `nodejs` for the `generate` step). Without it, treesitter cannot build parsers and opening files fails with parser/query mismatch errors such as `Query error: Invalid field name "operator"`. After install, parsers are built with `:TSUpdate` (or automatically via `require('nvim-treesitter').install(...)` in the nvim config)
 - `google-cloud-cli` provides the `gcloud` command for managing Google Cloud from the terminal (the `gsutil` and `bq` tools are split into the optional `google-cloud-cli-gsutil` and `google-cloud-cli-bq` packages)
 - `aws-cli-v2` provides the `aws` command for managing Amazon Web Services from the terminal (`~/.aws/` is not stowed; it holds the SSO profiles and is set up locally)
-- `kubectl` is the Kubernetes CLI for talking to clusters (the DT GKE clusters behind `app-agent-events.<ns>.gcp-*.digitalturbine.io`, etc.); it is in the official `extra` repo. Our clusters are GKE, so authenticating also needs the `gke-gcloud-auth-plugin` (AUR `google-cloud-cli-component-gke-gcloud-auth-plugin`, installed on the `paru` line below); without it `kubectl` errors with `gke-gcloud-auth-plugin ... not found`
+- `kubectl` is the Kubernetes CLI for talking to clusters; it is in the official `extra` repo. Our clusters are GKE, so authenticating also needs the `gke-gcloud-auth-plugin` (AUR `google-cloud-cli-component-gke-gcloud-auth-plugin`, installed on the `paru` line below); without it `kubectl` errors with `gke-gcloud-auth-plugin ... not found`
 - `jira-cli` is the AUR package providing the `jira` command for Atlassian Jira from the terminal (issues, sprints, boards); authenticate with `jira init`
 - `maven` provides the `mvn` command for building and testing the Java/Maven microservices (e.g. `apk-fetch-service`); it depends on a JDK and will pull one in if none is present, though `jdk-openjdk` (see the Neovim language toolchains section below) already satisfies that
 - `scrcpy` mirrors and controls an Android device from the desktop over ADB (USB or wireless), with no root and nothing to install on the phone: it pushes a short-lived server, runs it with the shell UID via `app_process`, and streams a hardware-encoded H.264 feed back over the ADB socket while injecting mouse/keyboard events as real touches. It pulls in `android-tools` (which provides `adb`/`fastboot`) as a dependency. Enable USB debugging on the device, accept the RSA prompt, then just run `scrcpy`; `paru -S android-udev` adds the vendor udev rules if a device shows as `unauthorized`/`no permissions` in `adb devices`
@@ -1252,7 +1252,7 @@ lua configs load plugins via `hl.plugin`.
 
 ## Stow Packages
 
-The package list and descriptions live in the [README](../README.md#available-packages).
+The package list and descriptions live in the [README](../README.md#packages).
 `./install.sh -l` shows which ones are currently stowed.
 
 ## Default Applications

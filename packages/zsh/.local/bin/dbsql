@@ -4,10 +4,13 @@ set -euo pipefail
 if [[ -z ${DATABRICKS_QA_TOKEN:-} ]]; then
   exec broker exec --request --reason "Run a Databricks SQL statement with dbsql." DATABRICKS_QA_TOKEN -- "$0" "$@"
 fi
-H=6917424514478359.9.gcp.databricks.com
-WH=${2:-${DBSQL_WAREHOUSE:-a764e988bad09470}}
+# DBSQL_HOST and DBSQL_WAREHOUSE: the workspace is work's, not this repo's.
+# shellcheck source=/dev/null
+[[ -f ~/.config/work/env ]] && source ~/.config/work/env
+H=${DBSQL_HOST:?set it in ~/.config/work/env}
+WH=${2:-${DBSQL_WAREHOUSE:?set it in ~/.config/work/env}}
 body=$(python3 -c 'import json,sys;print(json.dumps({"statement":sys.argv[1],"warehouse_id":sys.argv[2],"wait_timeout":"50s","format":"JSON_ARRAY","disposition":"INLINE"}))' "$1" "$WH")
-curl -s -H "Authorization: Bearer $DATABRICKS_QA_TOKEN" -H "Content-Type: application/json" -X POST "https://$H/api/2.0/sql/statements" -d "$body" | python3 -c '
+curl -s -H @<(printf 'Authorization: Bearer %s\n' "$DATABRICKS_QA_TOKEN") -H "Content-Type: application/json" -X POST "https://$H/api/2.0/sql/statements" -d "$body" | python3 -c '
 import json,sys
 d=json.load(sys.stdin); st=d.get("status",{})
 if st.get("state")!="SUCCEEDED": print(st.get("state"), st.get("error",d)); sys.exit(1)

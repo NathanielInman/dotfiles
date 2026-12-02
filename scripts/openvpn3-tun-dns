@@ -5,7 +5,7 @@
 # openvpn3-service-netcfg on this machine does NOT push the VPN's DNS settings
 # into systemd-resolved (it launches with no resolver backend, and even with
 # `systemd-resolved true` the rebuilt client doesn't forward the pushed DNS).
-# Without this, internal names like grafana.internal.ss-prod.digitalturbine.com
+# Without this, internal names like *.internal.digitalturbine.com
 # never resolve: the query falls through to the LAN router, which returns
 # nothing. The in-tunnel CloudConnexa resolver answers them fine, so we just
 # have to point tun0 at it.
@@ -22,7 +22,7 @@ DNS_SERVERS=(100.127.255.250 100.96.0.1)
 # Route only DT lookups into the tunnel ('~' = routing-only domain, so other
 # traffic keeps using the normal resolvers). Add more '~zone' entries here if
 # other internal suffixes need the tunnel. '.io' covers the GCP dev estate
-# (e.g. *.internal.gcp-dev.digitalturbine.io).
+#.
 ROUTE_DOMAINS=('~digitalturbine.com' '~digitalturbine.io')
 
 # systemd-resolved learns the freshly created link over rtnetlink; it may not be

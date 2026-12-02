@@ -7,17 +7,13 @@
 
 set -euo pipefail
 
-# Slug → numeric project ID. Add or remove entries here as you gain access
-# to repos. The slug is the last path segment before /-/merge_requests/.
-get_project_id() {
-    case "$1" in
-        appmanagement)         echo "31025090" ;;
-        OneAdminUI)            echo "67946870" ;;
-        partner-portal-basics) echo "31024835" ;;
-        inventory-ui)          echo "53878100" ;;
-        *)                     echo ""         ;;
-    esac
-}
+# Work's own values: REVIEW_PROJECTS (slug to numeric project ID, the slug being
+# the last path segment before /-/merge_requests/) and REVIEW_VERTEX_PROJECT.
+declare -A REVIEW_PROJECTS
+# shellcheck source=/dev/null
+[[ -f ~/.config/work/env ]] && source ~/.config/work/env
+
+get_project_id() { echo "${REVIEW_PROJECTS[${1:-none}]:-}"; }
 
 if [[ -z "${GL_TOKEN:-}" ]]; then
     exec broker exec --request --reason "Fetch a GitLab MR for review." GL_TOKEN -- "$0" "$@"
@@ -35,7 +31,7 @@ echo "🔍 Slug:  [$PROJECT_SLUG]"
 echo "🔢 MR ID: [$MR_ID]"
 
 if [[ -z "$PROJECT_ID" ]]; then
-    echo "❌ Slug '$PROJECT_SLUG' not in mapping. Edit get_project_id() in $0."
+    echo "❌ Slug '$PROJECT_SLUG' not in mapping. Add it to REVIEW_PROJECTS in ~/.config/work/env."
     exit 1
 fi
 if [[ -z "$MR_ID" ]]; then
@@ -47,7 +43,7 @@ echo "🎯 Project ID: $PROJECT_ID"
 echo "------------------------------------------"
 echo "🚀 Fetching changes..."
 
-RESPONSE=$(curl --silent --header "PRIVATE-TOKEN: ${GL_TOKEN}" \
+RESPONSE=$(curl --silent --header @<(printf 'PRIVATE-TOKEN: %s\n' "$GL_TOKEN") \
     "https://gitlab.com/api/v4/projects/${PROJECT_ID}/merge_requests/${MR_ID}/changes")
 
 ERROR_MSG=$(echo "$RESPONSE" | jq -r '.message // empty')
@@ -101,7 +97,7 @@ LAST="$OUT_DIR/last.md"
 
 CLAUDE_CODE_USE_VERTEX=1 \
 CLOUD_ML_REGION=global \
-ANTHROPIC_VERTEX_PROJECT_ID=ss-shared-ai-code-assist \
+ANTHROPIC_VERTEX_PROJECT_ID="${REVIEW_VERTEX_PROJECT:?set it in ~/.config/work/env}" \
     claude -p "$SYSTEM_PROMPT
 
 $DIFF_DATA" > "$OUTPUT_FILE"

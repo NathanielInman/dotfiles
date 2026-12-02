@@ -4,7 +4,7 @@
 #
 # openvpn3-service-netcfg brings the tunnel up but never attaches the VPN-pushed
 # DNS to the link in systemd-resolved, so internal hosts (e.g.
-# grafana.internal.ss-prod.digitalturbine.com) don't resolve. This service fills
+# *.internal.digitalturbine.com) don't resolve. This service fills
 # that gap: it is WantedBy the tun device unit, so systemd starts it every time
 # the kernel creates the interface (each VPN connect), and BindsTo stops it when
 # the interface goes away.
