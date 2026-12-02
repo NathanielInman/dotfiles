@@ -35,3 +35,21 @@ label = "nightly backup"
 description = "back up any dirty ~/Sites repo to its remote"
 schedule = "03:00"
 steps = ["$HOME/Sites/dot-files/scripts/cron-sites-nightly-backup.sh"]
+
+# Everything else in $HOME, encrypted, to the restic repository on Rime that a
+# rebuild restores from (rebuild/home-backup.sh). Incremental, so a few minutes.
+[task.home-backup]
+label = "home backup"
+description = "encrypted backup of home and ~/Sites to Rime"
+schedule = "03:10"
+steps = ["$HOME/Sites/dot-files/rebuild/home-backup.sh"]
+heavy = true
+errors = ["generic"]
+
+# Can it be restored? A sample of files and the T3 databases, every Sunday.
+[task.home-backup-verify]
+label = "home backup verify"
+description = "restore a sample from the home backup and compare it"
+schedule = "sun 06:00"
+steps = ["$HOME/Sites/dot-files/rebuild/home-backup.sh verify"]
+errors = ["generic"]

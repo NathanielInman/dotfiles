@@ -6,18 +6,19 @@ The guide explains each piece. The scripts do it.
 
 | Script | Where it runs | What it does |
 |---|---|---|
+| `home-backup.sh` | this machine, nightly (Switchyard) | Encrypted backup of home and `~/Sites` to Rime, which `40-first-boot.sh` restores |
 | `save-claude-token.sh` | old machine, before wiping | Stores a one-year `claude setup-token` on Rime, encrypted to the YubiKey |
 | `bootstrap.sh` | live ISO, root | Installs live tools, mounts Rime, decrypts the Claude token (one touch), writes `claude-rebuild` |
 | `10-live.sh` | live ISO, root | Asks for the password and wipe confirmation, then runs unattended: disks, pacstrap, fstab, `20-chroot.sh` |
 | `20-chroot.sh` | chroot, root (started by 10) | Locale, Limine, NVIDIA initramfs, network, user, services, snapper, then `30-chroot-user.sh` |
 | `30-chroot-user.sh` | chroot, user (started by 20) | Stow, oh-my-zsh, rustup, paru, AUR list, cargo tools, Claude, `install.sh -y -s` |
-| `40-first-boot.sh` | Hyprland kitty, user | User services, theme, then restore from the backup set (YubiKey, `~/Sites`, home, Claude/T3) |
+| `40-first-boot.sh` | Hyprland kitty, user | User services, theme, then restore from the newest backup (one YubiKey touch), check the bar's apps and start Switchyard |
 
 `config.sh` holds the machine settings (disks, user, hostname, Rime). Every value can be overridden from the environment.
 
 ## Running it
 
-On the old machine, while it still works: refresh the backup set (its `refresh-before-switch.sh`). Run `save-claude-token.sh` if the token on Rime is missing or close to its expiry (`~/Rime/rebuild/claude-oauth-token.age.expires`).
+On the old machine, while it still works: `yard run home-backup` for a backup newer than 3am. If it doesn't, last night's is on Rime. Run `save-claude-token.sh` if the token on Rime is missing or close to its expiry (`~/Rime/rebuild/claude-oauth-token.age.expires`).
 
 On the new machine, boot the Arch ISO in UEFI mode, then:
 
@@ -31,6 +32,23 @@ bash /root/dot-files/rebuild/10-live.sh
 In a second tmux pane (`Ctrl-b %`), `claude-rebuild` starts Claude already signed in. `10-live.sh` asks its questions at the start and then needs nobody. When it finishes: `umount -R /mnt && reboot`. tty1 logs in and starts Hyprland. Close T3 Code if it opened, and in kitty run `bash ~/Sites/dot-files/rebuild/40-first-boot.sh`.
 
 The OS disk is always wiped. Scratch and data are kept unless `WIPE_SCRATCH=1` / `WIPE_DATA=1`, and a kept disk must already carry its `scratch` / `data` label.
+
+## The backup it restores
+
+`home-backup.sh` runs at 03:10 and keeps a [restic](https://restic.net) repository at `~/Rime/backups/frostyarch-restic`: all of home and `~/Sites` except what `home-backup.exclude` lists (caches, build output, things a rebuild reinstalls). Live databases go in as consistent copies. It keeps 7 daily, 5 weekly and 12 monthly snapshots, checks 2% of the data every Sunday, and the Sunday `home-backup-verify` task restores a sample and compares it. A failed run turns the Switchyard lamp red.
+
+```
+rebuild/home-backup.sh snapshots
+rebuild/home-backup.sh find id_ed25519
+rebuild/home-backup.sh restore latest:/home/nate --include /.config/kitty --target /tmp/restored
+```
+
+The password is random. It sits in `~/.config/home-backup/password` and, encrypted to the YubiKey, beside the repository. `config.sh` pins its SHA-256, so a repository someone else put on the share is refused before anything is restored.
+
+> [!IMPORTANT]
+> Without the YubiKey or a copy of that password the backup can't be opened. Keep a copy of the password in a password manager.
+
+`REBUILD_RESTORE=0` skips the restore. The apps and Switchyard are still checked, and what is missing is listed in the followups.
 
 ## Critical and minor steps
 

@@ -32,7 +32,16 @@
 : "${CORE_PACKAGES:=base base-devel linux linux-firmware amd-ucode btrfs-progs limine efibootmgr \
 nvidia-open nvidia-utils zram-generator snapper snap-pac sudo git stow zsh openssh cifs-utils}"
 
-: "${STOW_PACKAGES:=hyprland waybar swaync walker kitty zsh git nvim starship vim topgrade task chrome pipewire cargo paru}"
+# Every package in packages/ except these, which this machine does not use.
+: "${STOW_SKIP:=biome nushell}"
+if [[ -z "${STOW_PACKAGES:-}" ]]; then
+    STOW_PACKAGES=""
+    for _p in "$(dirname "${BASH_SOURCE[0]}")"/../packages/*/; do
+        _p="$(basename "$_p")"
+        [[ " $STOW_SKIP " == *" $_p "* ]] || STOW_PACKAGES+="$_p "
+    done
+    unset _p
+fi
 
 : "${SYSTEM_UNITS:=systemd-networkd systemd-resolved systemd-timesyncd sshd pcscd.socket bluetooth \
 cronie docker.socket fstrim.timer paccache.timer systemd-oomd \
@@ -48,9 +57,13 @@ snapper-timeline.timer snapper-cleanup.timer btrfs-scrub@-.timer btrfs-scrub@dat
 # Claude token are encrypted to. Public key, safe to commit.
 : "${AGE_RECIPIENT:=age1yubikey1q2yaj54k5tsgxpj453spf246ymrh0yqu72kgx4daakydy9y90qvjwxzdt8e}"
 
-# Backup set that 40-first-boot.sh restores from (made by its
-# refresh-before-switch.sh on the old machine). Missing: restore is skipped.
-: "${RESTORE_DIR:=/home/$RB_USER/Rime/backups/frostyarch-migration-2026-11-04}"
+# The restic repository home-backup.sh writes nightly and 40-first-boot.sh
+# restores from, the mount it needs, and the SHA-256 of its password. The
+# password is 32 random bytes, so its hash gives nothing away, and pinning it
+# here means a repository someone else put on the share is refused.
+: "${RESTORE_MOUNT:=/home/$RB_USER/Rime}"
+: "${RESTORE_REPO:=$RESTORE_MOUNT/backups/frostyarch-restic}"
+: "${RESTORE_PASSWORD_SHA256:=9480dd02ba1f5e93e6f42fdbfdc6a00f485c988b4fee69598409396add769d42}"
 
 # Where the chroot and first-boot phases log (on the installed system).
 : "${RB_LOG_DIR:=/var/log/rebuild}"

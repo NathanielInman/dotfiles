@@ -5,9 +5,9 @@
 #   bash ~/Sites/dot-files/rebuild/40-first-boot.sh
 #
 # Finishes what needs a running session (user services, D-Bus bits), then
-# restores from the backup set in $RESTORE_DIR: secrets (YubiKey), ~/Sites,
-# home files, Claude and T3 history, ~/.local and ~/.config state. Rerun after
-# a critical stop; finished steps are skipped.
+# restores from the restic repository home-backup.sh writes nightly: secrets
+# (one YubiKey touch), ~/Sites, then the rest of home with Claude and T3
+# history. Rerun after a critical stop; finished steps are skipped.
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,22 +17,32 @@ source "$HERE/lib.sh"
 # shellcheck source=config.sh
 source "$HERE/config.sh"
 
-M="$RESTORE_DIR"
-YK_ID="${XDG_RUNTIME_DIR:-/tmp}/yk-identity.txt"
-trap 'rm -f "$YK_ID"' EXIT
+export RESTIC_REPOSITORY="$RESTORE_REPO"
+# A runtime directory is memory, private, and gone at logout.
+RUN="${XDG_RUNTIME_DIR:?run this inside the desktop session}/rebuild-restore"
+export RESTIC_PASSWORD_FILE="$RUN/password"
 
-yk_identity() {
-    [[ -s "$YK_ID" ]] && return 0
-    echo "Plug in the YubiKey; touch it each time it blinks."
-    age-plugin-yubikey --identity > "$YK_ID"
+# The backup's password, decrypted with one touch and checked against the hash
+# in config.sh, so a repository someone else put on the share is refused.
+restic_password() {
+    [[ -s "$RESTIC_PASSWORD_FILE" ]] && return 0
+    install -d -m 700 "$RUN"
+    echo "Plug in the YubiKey; touch it when it blinks."
+    age-plugin-yubikey --identity > "$RUN/yk-identity.txt"
+    age -d -i "$RUN/yk-identity.txt" -o "$RUN/password.new" "$RESTORE_REPO.password.age"
+    if [[ "$(sha256sum < "$RUN/password.new" | cut -d' ' -f1)" != "$RESTORE_PASSWORD_SHA256" ]]; then
+        echo "The password in $RESTORE_REPO.password.age is not the one config.sh pins. Someone replaced the backup; nothing was restored."
+        return 1
+    fi
+    mv "$RUN/password.new" "$RESTIC_PASSWORD_FILE"
 }
 
-# decrypt <archive> <dir> [tar args...]
-decrypt_into() {
-    local archive="$1" dir="$2"
-    shift 2
-    yk_identity
-    (cd "$dir" && age -d -i "$YK_ID" "$archive" | tar -xf - "$@")
+# restore <restic restore args...>: home from the newest snapshot. Patterns are
+# relative to $HOME, so /.ssh is ~/.ssh. (Restoring at / would try to set the
+# owner and times of /home itself, which only root may.)
+restore() {
+    restic_password
+    restic restore "latest:$HOME" --target "${RESTORE_TARGET:-$HOME}" "$@"
 }
 
 do_session() {
@@ -46,7 +56,8 @@ do_user_units() {
     command -v elephant >/dev/null && elephant service enable
     systemctl --user enable --now waybar.service
     systemctl --user enable headset-autoswitch.service
-    systemctl --user enable workspace-mute.service
+    systemctl --user enable workspace-mute.service tray-activate.service
+    systemctl --user enable --now swaync-popup-watchdog.timer broker-cert-renew.timer
 }
 
 do_system_files() {
@@ -68,83 +79,94 @@ do_snapshot_menu() {
 # ---- restore
 
 do_restore_ready() {
-    [[ -d "$M" ]] || { echo "no backup set at $M (Rime not mounted?). Set RESTORE_DIR, or REBUILD_RESTORE=0 to skip the restore."; return 1; }
+    local age
+    command -v restic >/dev/null || { echo "restic is not installed"; return 1; }
+    timeout 45 ls "$RESTORE_MOUNT" >/dev/null 2>&1 || true
+    if [[ ! -e "$RESTORE_REPO/config" || ! -s "$RESTORE_REPO.password.age" ]]; then
+        echo "no backup at $RESTORE_REPO (Rime not mounted?). Set RESTORE_REPO, or REBUILD_RESTORE=0 to skip the restore."
+        return 1
+    fi
     if pgrep -f '[t]3code' >/dev/null; then
         echo "T3 Code is running. Quit it (the restore replaces its state) and run this from kitty."
         return 1
     fi
-    yk_identity
+    restic_password
+    restic snapshots --latest 1
+    age=$(( ($(date +%s) - $(date -d "$(restic snapshots --latest 1 --json | jq -r '.[-1].time')" +%s)) / 86400 ))
+    (( age <= 3 )) || followup "The newest backup is $age days old; anything since then is not in it."
+    # Everything the next steps rely on is really in there.
+    local p missing=()
+    for p in .ssh .git-credentials .gnupg .config/broker .local/share/broker .claude Sites/tasks .local/state/home-backup/sqlite/.t3; do
+        [[ -n "$(restic ls -q latest "$HOME/$p" 2>/dev/null)" ]] || missing+=("$p")
+    done
+    (( ${#missing[@]} == 0 )) || { echo "missing from the newest backup: ${missing[*]}"; return 1; }
 }
 
 do_secrets() {
-    local f
-    decrypt_into "$M/frostyarch-secrets.tar.age" "$HOME"
-    for f in frostyarch-secrets-extra frostyarch-secrets-extra2; do
-        if [[ -f "$M/$f.tar.age" ]]; then
-            decrypt_into "$M/$f.tar.age" "$HOME" --exclude=.claude.json
-        fi
+    local args=() p
+    for p in .ssh .gnupg .git-credentials .aws .kube .docker .cloudflared .npmrc .pki .atuin \
+             .config/broker .config/gcloud .config/glab-cli .config/gh .config/plos-auth \
+             .local/share/broker .local/share/keyrings .local/share/lego .local/state/broker; do
+        args+=(--include "/$p")
     done
-    chmod 700 "$HOME/.ssh" "$HOME/.gnupg"
+    restore "${args[@]}"
+    install -Dm600 "$RESTIC_PASSWORD_FILE" "$HOME/.config/home-backup/password"
+    chmod 700 "$HOME/.ssh" "$HOME/.gnupg" "$HOME/.config/home-backup"
     chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.git-credentials"
+}
+
+do_sites() {
+    # Only what the data disk does not already have, so a kept disk loses
+    # nothing. dot-files was cloned fresh by phase 1.
+    local args=() p
+    # restic takes includes or excludes, not both.
+    while IFS= read -r p; do
+        [[ "$p" == "$HOME/Sites/dot-files" ]] || args+=(--include "/Sites/${p##*/}")
+    done < <(restic ls -q latest "$HOME/Sites" | grep -E "^$HOME/Sites/[^/]+$")
+    (( ${#args[@]} )) || { echo "the backup lists nothing in ~/Sites"; return 1; }
+    restore "${args[@]}" --overwrite never
+    local n="${RESTORE_MOUNT}/backups/sites-nightly"
+    if compgen -G "$n/bundles/*.bundle" >/dev/null; then
+        followup "Commits that were on no remote are also in \`$n/bundles\` (docs/sites-nightly-backup.md), should a restored repo look short."
+    fi
 }
 
 do_git_access() {
     # GitLab goes through `glab auth git-credential`, and a restored glab token
     # can sit in a GNOME keyring still locked with the old machine's password.
     local url
-    url=$(awk -F'\t' '$1 == "repo" && $4 ~ /gitlab\.com/ { print $4; exit }' "$M/sites-manifest.tsv")
     git ls-remote -q https://github.com/NathanielInman/dotfiles.git HEAD >/dev/null
+    url=$(grep -hoE 'https://gitlab\.com/[^[:space:]]+' "$HOME"/Sites/*/.git/config | head -1 || true)
     if [[ -n "$url" ]] && ! GIT_TERMINAL_PROMPT=0 timeout 30 git ls-remote -q "$url" HEAD >/dev/null; then
-        echo "GitLab access fails for $url."
-        echo "Unlock the restored keyring in Seahorse (or blank its password), or run \`glab auth login\`, then rerun."
-        return 1
+        followup "GitLab access fails for $url. Unlock the restored keyring in Seahorse (or blank its password), or run \`glab auth login\`."
     fi
 }
 
-do_sites() {
-    bash "$M/restore-sites.sh" 2>&1 | tee "$RB_DIR/restore-sites.out"
-    if grep -qE '^(FAIL|WARN)' "$RB_DIR/restore-sites.out"; then
-        followup "restore-sites.sh reported problems: $(grep -cE '^(FAIL|WARN)' "$RB_DIR/restore-sites.out") FAIL/WARN lines in \`$RB_DIR/restore-sites.out\`. Missing branch commits can often be fetched from GitLab by SHA."
-    fi
-}
-
-do_dev_vars() {
-    decrypt_into "$M/repo-dev-vars.tar.age" "$HOME/Sites"
-}
-
-do_home_files() {
-    local d
-    for d in Videos Pictures Documents Downloads signet-589-discovery det-33-bucket-backup; do
-        [[ -d "$M/home/$d" ]] && rsync -rt "$M/home/$d" "$HOME/"
-    done
-    [[ -d "$M/home/Sites-loose" ]] && rsync -rt "$M/home/Sites-loose/" "$HOME/Sites/"
-    return 0
-}
-
-do_claude_t3() {
-    (cd "$HOME" && zstd -dc "$M/home/claude-and-t3.tar.zst" | tar -xf -)
-    mkdir -p "$HOME/.t3/userdata"
-    zstd -dcf "$M/home/t3-statev2-snapshot.sqlite.zst" -o "$HOME/.t3/userdata/statev2.sqlite"
-    zstd -dcf "$M/home/t3-state-snapshot.sqlite.zst" -o "$HOME/.t3/userdata/state.sqlite"
-    ln -sfn "$HOME/Sites/tasks/skills/tasks" "$HOME/.claude/skills/tasks"
-    "$SRC/scripts/sync-agent-skills.sh"
-}
-
-do_extra_home() {
-    # ~/.local and ~/.config state, .zsh_history, .zshenv... The archive's
-    # .claude.json is merged with the current one, so the sign-in survives.
+do_home() {
+    # Everything else. .claude.json is merged after, so the new sign-in
+    # survives; the stowed links in the backup are the same links as here.
     local cur="$RB_DIR/claude.json.current"
-    [[ -s "$HOME/.claude.json" ]] && cp "$HOME/.claude.json" "$cur"
-    yk_identity
-    (cd "$HOME" && age -d -i "$YK_ID" "$M/home/frostyarch-extra-home.tar.zst.age" | zstd -dc | tar -xf -)
+    if [[ -s "$HOME/.claude.json" ]]; then cp "$HOME/.claude.json" "$cur"; fi
+    restore --exclude "/Sites" --exclude "/.claude/.credentials.json" --exclude "/.local/bin/claude" --exclude "/.config/home-backup"
     if [[ -s "$cur" ]]; then
         # The backup's projects, MCP servers and settings; this machine's account fields.
         jq -s '.[0] * (.[1] | {oauthAccount, userID} | with_entries(select(.value != null)))' \
             "$HOME/.claude.json" "$cur" > "$HOME/.claude.json.new"
         mv "$HOME/.claude.json.new" "$HOME/.claude.json"
-        rm -f "$cur"
     fi
     systemctl --user daemon-reload
+}
+
+do_databases() {
+    # The consistent copies. sqlite's own restore also settles any WAL that a
+    # first start left behind.
+    local from="$HOME/.local/state/home-backup/sqlite" f
+    while IFS= read -r f; do
+        mkdir -p "$(dirname "$HOME/$f")"
+        sqlite3 "$HOME/$f" ".restore '$from/$f'"
+    done < <(cd "$from" && find . -type f)
+    ln -sfn "$HOME/Sites/tasks/skills/tasks" "$HOME/.claude/skills/tasks"
+    "$SRC/scripts/sync-agent-skills.sh"
 }
 
 do_broker() {
@@ -154,34 +176,73 @@ do_broker() {
     broker ls >/dev/null
 }
 
-do_crontab_restore() {
-    [[ -f "$M/crontab.txt" ]] || return 0
-    crontab "$M/crontab.txt"
-    crontab -l
+# The apps behind the bar. Their binaries and units come back with ~/.local
+# and ~/.config; each app's own doctor says whether it works, and the ones that
+# don't are built from their suite.toml.
+do_suite() {
+    local f dir name lines bad=()
+    export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+    systemctl --user daemon-reload
+    for f in "$HOME"/Sites/*/docs/assets/suite.toml; do
+        [[ -e "$f" ]] || { echo "no suite apps in ~/Sites"; return 1; }
+        dir="${f%/docs/assets/suite.toml}"
+        name="$(basename "$dir")"
+        if suite_check "$f"; then echo "ok $name"; continue; fi
+        echo "--- building $name"
+        lines="$(suite_lines "$f" install | grep -vE '^(git clone|cd ~/Sites/dot-files|broker set)' \
+            | sed 's/pacman -S --needed/pacman -S --needed --noconfirm/')"
+        (cd "$dir" && bash -e -c "$lines" < /dev/null) || true
+        suite_check "$f" || bad+=("$name")
+    done
+    (( ${#bad[@]} == 0 )) || followup "Suite apps whose doctor still fails: ${bad[*]}. Run each \`<app> doctor\`; the install lines are in \`~/Sites/<app>/docs/assets/suite.toml\`."
+}
+
+suite_lines() {
+    python3 -c 'import sys, tomllib; print("\n".join(tomllib.load(open(sys.argv[1], "rb")).get(sys.argv[2], [])))' "$1" "$2"
+}
+
+suite_check() {
+    local line
+    while IFS= read -r line; do
+        [[ -z "$line" ]] || timeout 60 bash -c "$line" >/dev/null 2>&1 < /dev/null || return 1
+    done < <(suite_lines "$1" check)
+}
+
+# The nightly backups, the syncs and the drift checks are Switchyard tasks, so
+# a machine without Switchyard has no backup and nothing that says so.
+do_switchyard() {
+    export PATH="$HOME/.local/bin:$PATH"
+    local t list
+    systemctl --user enable --now switchyard.service
+    sleep 3
+    yard reload
+    list="$(yard ls --json)"
+    for t in sites-nightly-backup home-backup git-tasks-auto-update git-notes-auto-update pkglist-refresh links-drift; do
+        grep -q "\"$t\"" <<<"$list" || { echo "Switchyard does not list $t"; return 1; }
+    done
 }
 
 # ---------------------------------------------------------------- main
 
 rb_init first-boot "$RB_LOG_DIR"
 step critical session "Running as $RB_USER inside the desktop session" do_session
-step minor user_units "Enable waybar, elephant, headset-autoswitch, workspace-mute" do_user_units
+step minor user_units "Enable waybar, elephant and the desktop helpers" do_user_units
 step minor system_files "install.sh -y -s (deferred bits)" do_system_files
 step minor theme "GTK theme and dark mode" do_theme
 step minor snapshot_menu "First limine-snapper-sync run" do_snapshot_menu
 
-# REBUILD_RESTORE=0 for a machine with no backup set to restore.
+# REBUILD_RESTORE=0 for a machine with no backup to restore.
 if [[ "${REBUILD_RESTORE:-1}" == 1 ]]; then
-    step critical restore_ready "Backup set present, T3 closed, YubiKey present" do_restore_ready
-    step critical secrets "Decrypt the secrets archives" do_secrets
+    step critical restore_ready "Backup present and ours, T3 closed, YubiKey present" do_restore_ready
+    step critical secrets "Restore credentials" do_secrets
+    step critical sites "Restore ~/Sites" do_sites
     step critical git_access "GitHub and GitLab reachable with the restored credentials" do_git_access
-    step minor sites "Restore ~/Sites (restore-sites.sh)" do_sites
-    step minor dev_vars "Restore .dev.vars files" do_dev_vars
-    step minor home_files "Copy home folders" do_home_files
-    step minor claude_t3 "Restore Claude and T3 history" do_claude_t3
-    step minor extra_home "Restore ~/.local and ~/.config state" do_extra_home
+    step minor home "Restore the rest of home" do_home
+    step minor databases "Restore T3 and atuin databases" do_databases
     step minor broker "Build and check broker" do_broker
-    step minor crontab_restore "Restore the old crontab" do_crontab_restore
 fi
+step minor suite "The apps behind the bar" do_suite
+step critical switchyard "Switchyard is running the backups" do_switchyard
 
 rb_summary
 cat <<EOF

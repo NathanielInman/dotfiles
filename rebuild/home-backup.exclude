@@ -1,0 +1,77 @@
+# What home-backup.sh leaves out: caches, things a rebuild reinstalls, and
+# things with a better copy elsewhere. Patterns without a slash match at any
+# depth.
+
+# builds
+node_modules
+.godot
+.gradle
+.next
+.turbo
+.venv
+__pycache__
+/home/*/Sites/**/target/debug
+/home/*/Sites/**/target/release
+/home/*/.t3/worktrees/**/target/debug
+/home/*/.t3/worktrees/**/target/release
+
+# root's, and mounts
+/home/*/Sites/.snapshots
+/home/*/Rime
+
+# reinstalled or regenerated
+/home/*/.cache
+/home/*/.npm
+/home/*/.rustup
+/home/*/.m2
+/home/*/.nuget
+/home/*/.nv
+/home/*/.pyenv
+/home/*/.oh-my-zsh
+/home/*/.vim/bundle
+/home/*/.cargo/registry
+/home/*/.cargo/git
+/home/*/.cargo/bin
+/home/*/go/pkg
+/home/*/go/bin
+/home/*/Android/Sdk
+/home/*/.local/bin/claude
+/home/*/.local/share/Steam
+/home/*/.local/share/Trash
+/home/*/.local/share/claude
+/home/*/.local/share/nvim
+/home/*/.local/share/pnpm
+/home/*/.local/share/NuGet
+/home/*/.local/share/godot/export_templates
+/home/*/.local/share/containers
+/home/*/.steam
+
+# browsers and Electron: signed in again by hand, and Chrome syncs (its
+# bookmarks are copied apart)
+/home/*/.config/google-chrome-headless
+/home/*/.config/google-chrome
+/home/*/.config/discord
+/home/*/.config/Slack
+/home/*/.config/**/Cache
+/home/*/.config/**/CachedData
+/home/*/.config/**/Code Cache
+/home/*/.config/**/GPUCache
+/home/*/.config/**/DawnGraphiteCache
+/home/*/.config/**/DawnWebGPUCache
+/home/*/.config/**/Service Worker
+/home/*/.config/**/component_crx_cache
+
+# a copied refresh token knocks the live sign-in out
+/home/*/.claude/.credentials.json
+/home/*/.claude-work/.credentials.json
+
+# T3: copied through sqlite instead, or rebuilt
+/home/*/.t3/userdata/*.sqlite
+/home/*/.t3/userdata/*.sqlite-*
+/home/*/.t3/userdata/logs
+/home/*/.t3/userdata/server-browser
+/home/*/.t3/runtime
+/home/*/.t3/tools
+/home/*/.t3/caches
+/home/*/.local/share/atuin/*.db
+/home/*/.local/share/atuin/*.db-*
