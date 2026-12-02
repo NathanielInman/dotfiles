@@ -9,4 +9,4 @@ tags = ["logbook"]
 heavy = true
 shelf = true
 notify = "failure"
-steps = ["/home/nate/.local/bin/logbook transcribe '{dir}'"]
+steps = ["$HOME/.local/bin/logbook transcribe '{dir}'"]
