@@ -94,6 +94,27 @@ do_snapshot_menu() {
 
 # ---- restore
 
+t3_closed() {
+    if pgrep -f '[t]3code' >/dev/null; then
+        echo "T3 Code is running. Quit it (the restore replaces its state) and run this from kitty."
+        return 1
+    fi
+}
+
+check_pinned_snapshot() {
+    [[ -n "${RESTORE_SNAPSHOT:-}" ]] || return 0
+    rb_done restore_ready || return 0
+    rb_listed restore_ready "${REBUILD_REDO:-}" && return 0
+    local pinned
+    pinned="$(cat "$RB_DIR/restore-snapshot" 2>/dev/null || true)"
+    [[ -n "$pinned" ]] || return 0
+    if [[ "$RESTORE_SNAPSHOT" == latest || ( "$RESTORE_SNAPSHOT" != "$pinned" && "$pinned" != "$RESTORE_SNAPSHOT"* ) ]]; then
+        echo "RESTORE_SNAPSHOT=$RESTORE_SNAPSHOT differs from the pinned snapshot $pinned." >&2
+        echo "Rerun with REBUILD_REDO=restore_ready,secrets,sites,home,databases to switch snapshots." >&2
+        return 1
+    fi
+}
+
 do_restore_ready() {
     local age id
     command -v restic >/dev/null || { echo "restic is not installed"; return 1; }
@@ -102,14 +123,13 @@ do_restore_ready() {
         echo "no backup at $RESTORE_REPO (Rime not mounted?). Set RESTORE_REPO, or REBUILD_RESTORE=0 to skip the restore."
         return 1
     fi
-    if pgrep -f '[t]3code' >/dev/null; then
-        echo "T3 Code is running. Quit it (the restore replaces its state) and run this from kitty."
-        return 1
-    fi
-    restic_password
-    # Newest of those that looked whole when they were made.
+    t3_closed || return 1
+    restic_password || return 1
+    # Newest of those that looked whole when they were made; resolve to the full ID.
     id="${RESTORE_SNAPSHOT:-$(restic snapshots --tag nightly --json | jq -r 'max_by(.time) | .id // empty')}"
     [[ -n "$id" ]] || { echo "the repository has no nightly snapshot"; return 1; }
+    id="$(restic snapshots --json "$id" 2>/dev/null | jq -r '.[0].id // empty')" || true
+    [[ -n "$id" ]] || { echo "snapshot not found: ${RESTORE_SNAPSHOT:-nightly}"; return 1; }
     restic snapshots "$id"
     age=$(( ($(date +%s) - $(date -d "$(restic snapshots --json "$id" | jq -r '.[0].time')" +%s)) / 86400 ))
     if (( age > 3 )); then
@@ -131,7 +151,7 @@ do_secrets() {
              .local/share/broker .local/share/keyrings .local/share/lego .local/state/broker; do
         args+=(--include "/$p")
     done
-    restore '' "$HOME" "${args[@]}"
+    restore '' "$HOME" "${args[@]}" || return 1
     install -Dm600 "$RESTIC_PASSWORD_FILE" "$HOME/.config/home-backup/password"
     chmod 700 "$HOME/.ssh" "$HOME/.gnupg" "$HOME/.config/home-backup"
     chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.git-credentials"
@@ -142,12 +162,13 @@ do_sites() {
     # staging folder on the same disk. Never into a folder that exists: that
     # would bring back old refs over newer packed ones, and deleted files with
     # them. dot-files was cloned fresh by phase 1.
-    local id stage args=() p name have=()
-    restic_password
-    id="$(snapshot)"
+    local id stage args=() p name have=() has_dotfiles_in_snap=0 fresh_dotfiles=0
+    restic_password || return 1
+    id="$(snapshot)" || return 1
     stage="$HOME/Sites/.restore-${id:0:8}"
     while IFS= read -r p; do
         name="${p##*/}"
+        [[ "$name" == "dot-files" ]] && has_dotfiles_in_snap=1
         if [[ -e "$HOME/Sites/$name" || -L "$HOME/Sites/$name" ]]; then
             have+=("$name")
         else
@@ -156,15 +177,42 @@ do_sites() {
     done < <(restic ls -q "$id" "$HOME/Sites" | awk -v d="$HOME/Sites/" 'index($0, d) == 1 && index(substr($0, length(d) + 1), "/") == 0')
     (( ${#args[@]} + ${#have[@]} )) || { echo "the backup lists nothing in ~/Sites"; return 1; }
     echo "already here, left alone: ${have[*]:-nothing}"
-    (( ${#args[@]} )) || return 0
-    mkdir -p "$stage"
-    restore Sites "$stage" "${args[@]}"
-    # Only now that all of it is whole. A rename, so there is no half-moved.
-    for p in "$stage"/* "$stage"/.[!.]*; do
-        [[ -e "$p" || -L "$p" ]] || continue
-        mv -n -- "$p" "$HOME/Sites/"
-    done
-    rmdir "$stage" || followup "\`$stage\` is not empty: something in it already existed in ~/Sites. Compare by hand."
+    if (( ${#args[@]} )); then
+        mkdir -p "$stage"
+        restore Sites "$stage" "${args[@]}"
+        # Only now that all of it is whole. A rename, so there is no half-moved.
+        for p in "$stage"/* "$stage"/.[!.]*; do
+            [[ -e "$p" || -L "$p" ]] || continue
+            mv -n -- "$p" "$HOME/Sites/"
+        done
+        rmdir "$stage" || followup "\`$stage\` is not empty: something in it already existed in ~/Sites. Compare by hand."
+    fi
+    if [[ -e "$RB_DIR/fresh-dotfiles" ]] || { (( ${#have[@]} == 1 )) && [[ "${have[0]}" == "dot-files" ]]; }; then
+        fresh_dotfiles=1
+    fi
+    if (( has_dotfiles_in_snap && fresh_dotfiles )) && [[ ! -e "$HOME/Sites/dot-files.from-backup" ]]; then
+        mkdir -p "$stage"
+        restore Sites "$stage" --include "/dot-files"
+        mv -n -- "$stage/dot-files" "$HOME/Sites/dot-files.from-backup"
+        rmdir "$stage" 2>/dev/null || true
+        followup "The rebuild cloned a fresh ~/Sites/dot-files, so the backup's copy was restored to ~/Sites/dot-files.from-backup. Check it for local edits, stashes, or branches, merge what you want, then delete it."
+    fi
+    local wt wt_stage wt_dst restored_wts=()
+    wt_stage="$HOME/restored-worktrees/.restore-${id:0:8}"
+    while IFS= read -r wt; do
+        [[ -n "$wt" ]] || continue
+        wt_dst="$HOME/restored-worktrees/${wt#/}"
+        if [[ ! -e "$wt_dst" ]]; then
+            mkdir -p "$wt_stage" "$(dirname "$wt_dst")"
+            restic restore "$id:$wt" --target "$wt_stage"
+            mv -n -- "$wt_stage" "$wt_dst"
+            restored_wts+=("$wt_dst")
+        fi
+    done < <(restic snapshots --json "$id" | jq -r --arg h "$HOME" '.[0].paths[] | select(. != $h)')
+    rmdir "$HOME/restored-worktrees/.restore-${id:0:8}" 2>/dev/null || true
+    if (( ${#restored_wts[@]} )); then
+        followup "Dirty worktrees that lived outside home were restored under ~/restored-worktrees/: ${restored_wts[*]}. Recover what you want, then delete them."
+    fi
     (( ${#have[@]} < 2 )) || followup "These were on the data disk and were not touched; pull or compare with the backup if they look old: ${have[*]}"
 }
 
@@ -183,9 +231,10 @@ do_git_access() {
 do_home() {
     # Everything else. .claude.json is merged after, so the new sign-in
     # survives; the stowed links in the backup are the same links as here.
+    t3_closed || return 1
     local cur="$RB_DIR/claude.json.current"
     if [[ -s "$HOME/.claude.json" ]]; then cp "$HOME/.claude.json" "$cur"; fi
-    restore '' "$HOME" --exclude "/Sites" --exclude "/.claude/.credentials.json" --exclude "/.local/bin/claude" --exclude "/.config/home-backup"
+    restore '' "$HOME" --exclude "/Sites" --exclude "/.claude/.credentials.json" --exclude "/.local/bin/claude" --exclude "/.config/home-backup" || return 1
     if [[ -s "$cur" ]]; then
         # The backup's projects, MCP servers and settings; this machine's account fields.
         jq -s '.[0] * (.[1] | {oauthAccount, userID} | with_entries(select(.value != null)))' \
@@ -196,15 +245,39 @@ do_home() {
 }
 
 do_databases() {
-    # The consistent copies. sqlite's own restore also settles any WAL that a
-    # first start left behind.
-    local from="$HOME/.local/state/home-backup/sqlite" f
+    # Restore consistent copies from the pinned snapshot into a scratch dir
+    # (not ~/.local/state/home-backup/sqlite, which the nightly backup
+    # overwrites). sqlite's backup API settles any WAL that a first start left.
+    t3_closed || return 1
+    local from done_file="$RB_DIR/databases-done" f found=0
+    from="$(mktemp -d)"
+    # shellcheck disable=SC2064
+    trap "rm -rf '$from'" RETURN EXIT
+    restore ".local/state/home-backup/sqlite" "$from" || return 1
+    if rb_listed databases "${REBUILD_REDO:-}"; then : > "$done_file"; fi
+    touch "$done_file"
     while IFS= read -r f; do
+        found=$((found + 1))
+        grep -qxF "$f" "$done_file" && continue
         # ~/Sites has its own, newer on a kept disk.
-        [[ "$f" == ./Sites/* && -s "$HOME/$f" ]] && sqlite3 "$HOME/$f" 'pragma quick_check' | grep -qx ok && continue
+        if [[ "$f" == ./Sites/* && -s "$HOME/$f" ]] && sqlite3 "$HOME/$f" 'pragma quick_check' | grep -qx ok; then
+            printf '%s\n' "$f" >> "$done_file"
+            continue
+        fi
         mkdir -p "$(dirname "$HOME/$f")"
-        sqlite3 "$HOME/$f" ".restore '$from/$f'"
+        python3 -I - "$from/$f" "$HOME/$f" <<'PY'
+import sqlite3, sys
+src_path, dst_path = sys.argv[1:]
+src = sqlite3.connect(f"file:{src_path}?mode=ro", uri=True, timeout=60)
+dst = sqlite3.connect(dst_path, timeout=60)
+src.backup(dst, pages=-1)
+dst.close()
+src.close()
+PY
+        printf '%s\n' "$f" >> "$done_file"
     done < <(cd "$from" && find . -type f \( -name '*.sqlite' -o -name '*.db' -o -name '*.sqlite3' \))
+    (( found > 0 )) || { echo "no databases found in snapshot"; return 1; }
+    mkdir -p "$HOME/.claude/skills"
     ln -sfn "$HOME/Sites/tasks/skills/tasks" "$HOME/.claude/skills/tasks"
     "$SRC/scripts/sync-agent-skills.sh"
 }
@@ -238,7 +311,7 @@ do_suite() {
 }
 
 suite_lines() {
-    python3 -c 'import sys, tomllib; print("\n".join(tomllib.load(open(sys.argv[1], "rb")).get(sys.argv[2], [])))' "$1" "$2"
+    python3 -I -c 'import sys, tomllib; print("\n".join(tomllib.load(open(sys.argv[1], "rb")).get(sys.argv[2], [])))' "$1" "$2"
 }
 
 suite_check() {
@@ -264,7 +337,7 @@ do_switchyard() {
 
 # ---------------------------------------------------------------- main
 
-# Sourced by tests/rebuild-restore.sh for the functions above.
+# Sourced by tests/home-backup.sh for the functions above.
 [[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
 
 rb_init first-boot "$RB_LOG_DIR"
@@ -276,6 +349,7 @@ step minor snapshot_menu "First limine-snapper-sync run" do_snapshot_menu
 
 # REBUILD_RESTORE=0 for a machine with no backup to restore.
 if [[ "${REBUILD_RESTORE:-1}" == 1 ]]; then
+    check_pinned_snapshot || exit 1
     step critical restore_ready "Backup present and ours, T3 closed, YubiKey present" do_restore_ready
     step critical secrets "Restore credentials" do_secrets
     step critical sites "Restore ~/Sites" do_sites

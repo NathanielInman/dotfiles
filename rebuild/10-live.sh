@@ -181,6 +181,8 @@ do_dotfiles() {
     git -C "$dst" remote set-url origin "$DOTFILES_URL"
     git -C "$dst" config core.hooksPath .githooks
     chown -R "$RB_UID:$RB_UID" "$dst"
+    mkdir -p "$TARGET_LOG_DIR"
+    touch "$TARGET_LOG_DIR/fresh-dotfiles"
 }
 
 write_chroot_env() {

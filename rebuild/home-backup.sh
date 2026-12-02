@@ -24,6 +24,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=config.sh
 source "$HERE/config.sh"
+EXCLUDE_FILE="${HOME_BACKUP_EXCLUDE:-$HERE/home-backup.exclude}"
 
 # The sqlite copies carry secrets, and everything here is mine alone.
 umask 077
@@ -69,7 +70,7 @@ copy_databases() {
         [[ -s "$db" ]] || continue
         out="$STATE/sqlite/${db#"$HOME"/}"
         mkdir -p "$(dirname "$out")"
-        timeout 1800 python3 - "$db" "$out.new" <<'PY' && mv -f -- "$out.new" "$out" || err "could not copy $db"
+        timeout 1800 python3 -I - "$db" "$out.new" <<'PY' && mv -f -- "$out.new" "$out" || err "could not copy $db"
 import os, sqlite3, sys
 src, dst = sys.argv[1:]
 if os.path.exists(dst):
@@ -99,16 +100,15 @@ copy_bookmarks() {
 # commits are in the main repo, which is in ~/Sites.
 outside_worktrees() {
     local git wt
-    for git in "$HOME"/Sites/*/.git; do
-        [[ -d "$git" ]] || continue
+    while IFS= read -r -d '' git; do
         while IFS= read -r -d '' wt; do
             [[ "$wt" == worktree\ * ]] || continue
             wt="${wt#worktree }"
             [[ "$wt" == "$HOME"/* || ! -e "$wt/.git" ]] && continue
-            # Unreadable counts as dirty.
-            [[ -n "$(git -C "$wt" status --porcelain 2>&1)" ]] && printf '%s\0' "$wt"
+            # Unreadable counts as dirty; ignore repo-local showUntrackedFiles=no.
+            [[ -n "$(git -C "$wt" -c status.showUntrackedFiles=normal status --porcelain 2>&1)" ]] && printf '%s\0' "$wt"
         done < <(git -C "${git%/.git}" worktree list --porcelain -z 2>/dev/null)
-    done
+    done < <(find "$HOME/Sites" -maxdepth 4 \( -name node_modules -o -name target -o -name .snapshots -o -name .git \) -prune -name .git -type d -print0 2>/dev/null)
 }
 
 backup() {
@@ -143,7 +143,7 @@ backup() {
 
     # --group-by host: the list of worktrees changes nightly, and grouping by
     # path would find no parent snapshot and read every file again.
-    timeout -k 60 6h restic backup --exclude-file "$HERE/home-backup.exclude" --exclude-caches \
+    timeout -k 60 6h restic backup --exclude-file "$EXCLUDE_FILE" --exclude-caches \
         --exclude "$RESTIC_PASSWORD_FILE" --group-by host --no-scan --json "$HOME" "${wt[@]}" >"$log"
     rc=$?
     out="$(grep '"message_type":"summary"' "$log" | tail -1)"
@@ -190,7 +190,7 @@ verify() {
     (( age <= 48 )) || err "the newest snapshot is $age hours old"
     t="$(mktemp -d)" || die "no temp directory"
     # shellcheck disable=SC2064
-    trap "rm -rf '$t'" EXIT
+    trap "rm -rf '$t' '$t.sites'" EXIT
     local include=()
     for f in "${CANARIES[@]}"; do
         # Claude's transcripts are 10 GB; one project's are enough.
@@ -200,20 +200,112 @@ verify() {
     for f in "$HOME"/.t3/userdata/state*.sqlite; do
         [[ -s "$f" ]] && include+=(--include "/.local/state/home-backup/sqlite/.t3/userdata/$(basename "$f")")
     done
+    restic ls -q "$id" "$HOME/Sites" \
+        | awk -v d="$HOME/Sites/" 'index($0, d) == 1 && index(substr($0, length(d) + 1), "/") == 0 { print substr($0, length(d) + 1) }' \
+        > "$t.sites" || err "could not list ~/Sites in the backup"
     timeout -k 60 2h restic restore -q "$id:$HOME" --target "$t" "${include[@]}" || err "the restore failed"
-    python3 - "$HOME" "$t" "$(restic snapshots --json "$id" | jq -r '.[0].time')" "${CANARIES[@]}" <<'PY' || bad=1
-import datetime, os, sqlite3, sys
-home, got, when, canaries = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+    python3 -I - "$HOME" "$t" "$(restic snapshots --json "$id" | jq -r '.[0].time')" "$EXCLUDE_FILE" "$t.sites" "${CANARIES[@]}" <<'PY' || bad=1
+import datetime, fnmatch, os, re, sqlite3, sys
+home, got, when, exclude_path, sites_path, canaries = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6:]
 taken = datetime.datetime.fromisoformat(when).timestamp()
 bad = same = changed = dbs = 0
 def fail(msg):
     global bad
     bad += 1
     print("error:", msg, file=sys.stderr)
+
+def compile_glob(pat):
+    out = []
+    i, n = 0, len(pat)
+    while i < n:
+        if pat.startswith("**/", i):
+            out.append("(?:.*/)?")
+            i += 3
+        elif pat.startswith("**", i):
+            out.append(".*")
+            i += 2
+        elif pat[i] == "*":
+            out.append("[^/]*")
+            i += 1
+        elif pat[i] == "?":
+            out.append("[^/]")
+            i += 1
+        else:
+            out.append(re.escape(pat[i]))
+            i += 1
+    return re.compile("^" + "".join(out) + "$")
+
+ex_names, ex_paths = [], []
+with open(exclude_path, encoding="utf-8") as fh:
+    for line in fh:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "/" in line:
+            ex_paths.append(compile_glob(line))
+        else:
+            ex_names.append(line)
+
+def is_excluded(abs_path, name):
+    if any(fnmatch.fnmatchcase(name, p) for p in ex_names):
+        return True
+    return any(rx.match(abs_path) for rx in ex_paths)
+
+def has_cachedir_tag(dirpath):
+    tag = os.path.join(dirpath, "CACHEDIR.TAG")
+    try:
+        with open(tag, "rb") as fh:
+            return fh.read(43) == b"Signature: 8a477f597d28d172789f06886806bc55"
+    except OSError:
+        return False
+
 for c in canaries:
     c = ".claude/settings.json" if c == ".claude/projects" else c
     if not os.path.lexists(os.path.join(got, c)):
         fail(f"~/{c} is not in the backup")
+        continue
+    live_c = os.path.join(home, c)
+    if not os.path.lexists(live_c) or os.path.islink(live_c):
+        continue
+    if os.path.isfile(live_c):
+        if is_excluded(live_c, os.path.basename(live_c)):
+            continue
+        st = os.lstat(live_c)
+        if st.st_mtime < taken and st.st_ctime < taken and not os.path.lexists(os.path.join(got, c)):
+            fail(f"~/{c} is missing from the backup")
+        continue
+    for root, dirs, files in os.walk(live_c, followlinks=False):
+        if has_cachedir_tag(root):
+            dirs[:] = []
+            continue
+        dirs[:] = [
+            d for d in dirs
+            if not os.path.islink(os.path.join(root, d)) and not is_excluded(os.path.join(root, d), d)
+        ]
+        for name in files:
+            live_p = os.path.join(root, name)
+            if os.path.islink(live_p) or is_excluded(live_p, name):
+                continue
+            st = os.lstat(live_p)
+            if st.st_mtime < taken and st.st_ctime < taken:
+                rel = os.path.relpath(live_p, home)
+                if not os.path.lexists(os.path.join(got, rel)):
+                    fail(f"~/{rel} is missing from the backup")
+
+with open(sites_path, encoding="utf-8") as fh:
+    sites_snap = {line.rstrip("\n") for line in fh if line.strip()}
+sites_dir = os.path.join(home, "Sites")
+if os.path.isdir(sites_dir):
+    with os.scandir(sites_dir) as it:
+        for entry in it:
+            if entry.name == ".snapshots" or entry.name.startswith(".restore-"):
+                continue
+            if is_excluded(entry.path, entry.name):
+                continue
+            st = os.lstat(entry.path)
+            if st.st_mtime < taken and st.st_ctime < taken and entry.name not in sites_snap:
+                fail(f"~/Sites/{entry.name} is missing from the backup")
+
 for root, dirs, files in os.walk(got):
     for name in files:
         path = os.path.join(root, name)

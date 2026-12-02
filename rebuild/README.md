@@ -50,7 +50,7 @@ The password is random. It sits in `~/.config/home-backup/password` and, encrypt
 
 `REBUILD_RESTORE=0` skips the restore. The apps that can't be built are then listed in the followups, and the phase stops at the last step until Switchyard runs the backups (`REBUILD_SKIP=switchyard` to go on without).
 
-`RESTORE_SNAPSHOT=<id>` restores an older snapshot. The one picked is kept in `/var/log/rebuild/restore-snapshot` for the whole rebuild, so a backup of the half-restored machine is never what gets restored.
+`RESTORE_SNAPSHOT=<id>` restores an older snapshot. The one picked is resolved and kept in `/var/log/rebuild/restore-snapshot` for the whole rebuild, so a backup of the half-restored machine is never what gets restored. When `~/Sites/dot-files` was cloned fresh on a blank data disk, the backup's copy goes beside it at `~/Sites/dot-files.from-backup`, and dirty worktrees that lived outside home are restored under `~/restored-worktrees/`.
 
 ## Critical and minor steps
 
