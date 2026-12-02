@@ -11,3 +11,10 @@ packages/zsh/.oh-my-zsh/custom/example.zsh
 
 # wrangler writes a local cache (incl. wrangler-account.json) into the repo root
 .wrangler/
+
+# Secrets and state that apps write beside their stowed config
+*.token
+*token.json
+.dev.vars*
+
+__pycache__/
