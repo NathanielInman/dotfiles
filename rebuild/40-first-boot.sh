@@ -104,7 +104,7 @@ do_restore_ready() {
 
 do_secrets() {
     local args=() p
-    for p in .ssh .gnupg .git-credentials .aws .kube .docker .cloudflared .npmrc .pki .atuin \
+    for p in .ssh .gnupg .git-credentials .gitconfig.local .aws .kube .docker .cloudflared .npmrc .pki .atuin \
              .config/broker .config/gcloud .config/glab-cli .config/gh .config/plos-auth \
              .local/share/broker .local/share/keyrings .local/share/lego .local/state/broker; do
         args+=(--include "/$p")
@@ -164,7 +164,7 @@ do_databases() {
     while IFS= read -r f; do
         mkdir -p "$(dirname "$HOME/$f")"
         sqlite3 "$HOME/$f" ".restore '$from/$f'"
-    done < <(cd "$from" && find . -type f)
+    done < <(cd "$from" && find . -type f \( -name '*.sqlite' -o -name '*.db' \))
     ln -sfn "$HOME/Sites/tasks/skills/tasks" "$HOME/.claude/skills/tasks"
     "$SRC/scripts/sync-agent-skills.sh"
 }

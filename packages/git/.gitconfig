@@ -1,16 +1,14 @@
 [core]
 	excludesFile = ~/.gitignore
 	editor = vim
-  pager = delta
-[user]
-	email = nate@theoestudio.com
-	name = Nathaniel Inman
-[credential]
-	helper = store
-[credential "https://gitlab.com"]
-	helper =
-	helper = !glab auth git-credential
+	pager = delta
 [pull]
 	rebase = false
 [push]
 	autoSetupRemote = yes
+# Who you are and where your credentials live: yours, not this repo's.
+#   [user]
+#     name = ...
+#     email = ...
+[include]
+	path = ~/.gitconfig.local
