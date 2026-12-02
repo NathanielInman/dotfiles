@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # Auto-start Hyprland on tty1 login
-if [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
+if [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ] &&
+  command -v hypr-launch >/dev/null; then # from ./install.sh -s; without it, stay at a prompt
   exec hypr-launch
 fi
 
@@ -22,7 +23,7 @@ HIST_STAMPS="dd.mm.yyyy"
 plugins=(git history zsh-syntax-highlighting zsh-autosuggestions fzf)
 
 # Start by inheriting default os oh-my-zsh (git aliases, etc)
-source $HOME/.oh-my-zsh/oh-my-zsh.sh
+[ -f "$ZSH/oh-my-zsh.sh" ] && source "$ZSH/oh-my-zsh.sh"
 
 # My aliases
 alias vim='nvim' # old habits die hard
@@ -57,7 +58,6 @@ alias pbpaste='wl-paste' # pbpaste > ./filename.txt
 alias calendar='rusti-cal'
 alias cal='calendar'
 alias weather='curl https://v2d.wttr.in/~oak+grove+missouri'
-alias has="curl -sL https://git.io/_has | bash -s" # dependency checker to validate versions
 alias ps="procs"
 alias dict="sdcv"
 alias nnn="yazi" # yazi is faster with better controls and everything built-in
@@ -131,8 +131,8 @@ claude () {
 }
 
 # Plugin bootstraps
-eval "$(zoxide init zsh)"
-eval "$(pyenv init -)"
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+command -v pyenv >/dev/null && eval "$(pyenv init -)"
 
 # det33 godot
 alias compass='cd ~/Sites/det33-godot && dotnet build && godot-mono --headless --import && godot-mono --path . res://Scenes/Test/CompassTest.tscn'
@@ -188,25 +188,16 @@ fi
 # only present when atuin came from its curl installer; the pacman build needs nothing
 [ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
 
-eval "$(atuin init zsh --disable-up-arrow)"
-eval "$(starship init zsh)"
+command -v atuin >/dev/null && eval "$(atuin init zsh --disable-up-arrow)"
+command -v starship >/dev/null && eval "$(starship init zsh)"
 
 # bun completions
-[ -s "/home/nate/.bun/_bun" ] && source "/home/nate/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-alias claude-mem='/home/nate/.bun/bin/bun "/home/nate/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs"'
-
-# pnpm
-export PNPM_HOME="/home/nate/.local/share/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME/bin:"*) ;;
-  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
-esac
-# pnpm end
 # Credentials live in broker, not the environment. These tools read theirs
 # only from env vars, so run them through broker exec.
 jira() { broker exec --request --reason "Run jira-cli." JIRA_API_TOKEN -- jira "$@"; }
