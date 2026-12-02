@@ -42,6 +42,6 @@ def lightsoff [] {
 }
 
 # pnpm
-$env.PNPM_HOME = "/home/nate/.local/share/pnpm"
+$env.PNPM_HOME = ($env.HOME | path join ".local/share/pnpm")
 $env.PATH = ($env.PATH | split row (char esep) | prepend $env.PNPM_HOME )
 # pnpm end
