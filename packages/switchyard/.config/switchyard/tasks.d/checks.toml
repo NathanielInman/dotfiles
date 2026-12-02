@@ -15,6 +15,16 @@ schedule = "03:30"
 catch_up = true
 errors = ["python", "generic"]
 
+# Every stowed file linked, nothing folded into this public repo, and the
+# installed copies of etc/ and usr/ the same as here.
+[task.links-drift]
+label = "links drift"
+description = "this machine against what dot-files says it has"
+steps = ["scripts/check-links.sh"]
+schedule = "03:35"
+catch_up = true
+errors = ["generic"]
+
 # Each app's own pre-push check, for the builds that got past it.
 [task.platform-sweep]
 label = "platform sweep"
