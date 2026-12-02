@@ -2,26 +2,30 @@
 #
 # cron-sites-nightly-backup.sh
 #
-# Puts the uncommitted work in every checkout directly under ~/Sites on that
-# repo's own remote, every night:
+# Puts the uncommitted work in every private or work checkout directly under
+# ~/Sites on that repo's own remote, every night:
 #
-#   * owned repo (nathanielinman | theoestudio | ion-cloud | twinspear-games)
+#   * owned (nathanielinman | theoestudio | ion-cloud | twinspear-games) and private
 #       -> commit on the branch you're on, then push. A local commit alone
 #          wouldn't survive a dead disk.
 #
-#   * owned and public
-#       -> the same, with tracked files only: a new file may be an app's, or
-#          not meant for everyone. In dot-files, which stow points apps at,
-#          only the generated files in COMMIT_ONLY.
+#   * dotfiles (COMMIT_ONLY, public)
+#       -> commit only the generated paths in COMMIT_ONLY when nothing else is
+#          staged and no manual commits are unpushed, then push.
 #
-#   * everything else (e.g. work repos)
+#   * any other public repo
+#       -> left alone: the encrypted home backup (03:10) already keeps it,
+#          without risking a 3am commit or push to a public branch.
+#
+#   * everything else (e.g. private work repos)
 #       -> NON-DESTRUCTIVE snapshot: a commit of the dirty tree built in a
 #          throw-away index and pushed to backup/auto/<host>/<branch>, WITHOUT
 #          touching your checkout, index, HEAD or working tree.
 #
-# That is all it does. Unpushed commits, stashes, linked worktrees, nested
-# repos, submodules, ignored files and folders that are not repos are the home
-# backup's (rebuild/home-backup.sh, 03:10): everything in ~/Sites, encrypted.
+# That is all it does. Public repos, unpushed manual commits, stashes, linked
+# worktrees, nested repos, submodules, ignored files and folders that are not
+# repos are the home backup's (rebuild/home-backup.sh, 03:10): everything in
+# ~/Sites, encrypted.
 #
 # Every git command's exit status is checked, and whatever should have reached
 # a remote and did not is named on the last line and fails the run.
@@ -68,8 +72,9 @@ SECRET_WORDS='*@(secret|credential|password)*'
 SOURCE_EXT='*.@(c|cc|cpp|cs|css|def|gd|go|h|html|java|js|jsx|kt|lua|md|mdx|png|py|rs|scss|sh|svg|swift|tf|ts|tsx|webp)'
 SAMPLE='*.@(example|sample|template|dist)'
 ALLOW_RISKY="${ALLOW_RISKY:-0}"
+MAX_FILE_BYTES="${MAX_FILE_BYTES:-52428800}"
 # And lines like these, wherever they are added.
-SECRET_TEXT='glpat-[A-Za-z0-9_-]{20}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50}|AKIA[0-9A-Z]{16}|AIza[A-Za-z0-9_-]{35}|xox[abprs]-[A-Za-z0-9-]{20}|sk-ant-[A-Za-z0-9_-]{20}|sk_live_[A-Za-z0-9]{20}|npm_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----|//[^/ :@]+:[^/ @]{12,}@[a-z0-9.-]+\.[a-z]+'
+SECRET_TEXT='glpat-[A-Za-z0-9_-]{20}|glrt-[A-Za-z0-9_-]{20}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50}|AKIA[0-9A-Z]{16}|AIza[A-Za-z0-9_-]{35}|GOCSPX-[A-Za-z0-9_-]{20}|xox[abprs]-[A-Za-z0-9-]{20}|hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]+|sk-ant-[A-Za-z0-9_-]{20}|sk-proj-[A-Za-z0-9_-]{20}|[sr]k_live_[A-Za-z0-9]{20}|npm_[A-Za-z0-9]{36}|hf_[A-Za-z0-9]{30}|AGE-SECRET-KEY-1[A-Z0-9]{50,}|-----BEGIN [A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----|://[A-Za-z0-9._~%+-]+:[^[:cntrl:][:space:]/@:]{12,}@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 
 PUSH_TIMEOUT="${PUSH_TIMEOUT:-900}"
 DRY_RUN="${DRY_RUN:-0}"
@@ -99,24 +104,32 @@ flock -n 9 || { echo "error: another run is still going" >&2; exit 1; }
 # created at all (GitHub rejects push options).
 SKIP_CI_TAG='[skip ci]'
 push() {
-  local repo="$1" opts=()
+  local repo="$1" opts=() push_urls
   shift
-  [[ "${URL,,}" == *gitlab* ]] && opts=(-o ci.skip)
+  push_urls="$(git -C "$repo" remote get-url --push --all origin 2>/dev/null || printf '%s\n' "${URL:-}")"
+  [[ "${push_urls,,}" == *gitlab* ]] && opts=(-o ci.skip)
   # A remote that hangs must not hold up the rest of the night.
   timeout -k 10 "$PUSH_TIMEOUT" git -C "$repo" push --no-verify "${opts[@]}" "$@" >>"$LOG_FILE" 2>&1 9>&-
 }
 
 # Sets OWNER and REPO_NAME from a remote URL, lowercased: the first path
 # segment (the github org or gitlab top group) and the last. Handles https://,
-# ssh:// and scp-style git@host:owner/repo forms.
+# ssh:// (with ports), scp-style git@host:owner/repo, and local test paths.
 url_parts() {
   local url="${1,,}"
-  url="${url#*://}"
-  url="${url#*@}"
-  url="${url/://}"
   url="${url%/}"
   url="${url%.git}"
-  url="${url#*/}"
+  if [[ "$url" == *://* ]]; then
+    url="${url#*://}"
+    url="${url#*@}"
+    url="${url#*/}"
+  elif [[ "$url" != /* && "$url" == *:* ]]; then
+    url="${url#*@}"
+    url="${url/://}"
+    url="${url#*/}"
+  else
+    url="${url#/}"
+  fi
   OWNER="${url%%/*}"
   REPO_NAME="${url##*/}"
   : "${REPO_NAME:=unnamed}"
@@ -129,22 +142,63 @@ in_list() {
   return 1
 }
 
-# Can anyone read this repo? Asked without credentials, of the host it is
-# already on. Anything but a clear no counts as yes.
-is_public() {
-  local url="$1" path code
-  if [[ -n "${PUBLIC_REPOS+set}" ]]; then # the tests' answer
-    # shellcheck disable=SC2086
-    in_list "$2" $PUBLIC_REPOS
-    return
+# Can anyone read this push target? Asked without credentials of the host.
+# Fails closed: anything not proven private (404 on github.com; 302/404 on
+# gitlab.com) counts as public. PUBLIC_REPOS applies only to local test paths.
+is_public_url() {
+  local url="${1,,}" repo_name="$2" host rest code local_name
+  url="${url%/}"
+  url="${url%.git}"
+  if [[ "$url" == /* || "$url" == file://* ]]; then
+    if [[ -n "${PUBLIC_REPOS+set}" ]]; then
+      local_name="${url##*/}"
+      # shellcheck disable=SC2086
+      in_list "$repo_name" $PUBLIC_REPOS || in_list "$local_name" $PUBLIC_REPOS
+      return
+    fi
+    return 0
   fi
-  path="${url#*://}"; path="${path#*@}"; path="${path/://}"; path="${path%.git}"
-  [[ "$path" == @(github.com|gitlab.com)/* ]] || return 1
-  code="$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' "https://$path" </dev/null)"
-  case "$path" in
-    github.com/*) [[ "$code" != 404 ]] ;;
-    *) [[ "$code" != @(302|404) ]] ;; # GitLab sends a private one to its sign-in
+  if [[ "$url" == *://* ]]; then
+    url="${url#*://}"
+    url="${url#*@}"
+    host="${url%%/*}"
+    rest="${url#*/}"
+  elif [[ "$url" == *:* ]]; then
+    url="${url#*@}"
+    host="${url%%:*}"
+    rest="${url#*:}"
+  else
+    return 0
+  fi
+  [[ -n "$rest" && "$rest" != "$url" ]] || return 0
+  host="${host%%:*}"
+  host="${host#www.}"
+  [[ "$host" == "ssh.github.com" ]] && host="github.com"
+  case "$host" in
+    github.com|gitlab.com) ;;
+    *) return 0 ;;
   esac
+  code="$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' "https://$host/$rest" </dev/null)" || return 0
+  case "$host" in
+    github.com) [[ "$code" != 404 ]] ;;
+    gitlab.com) [[ "$code" != @(302|404) ]] ;; # GitLab sends a private one to its sign-in
+  esac
+}
+
+is_public() {
+  local repo="$1" repo_name="$2" u any=0
+  while IFS= read -r u; do
+    [[ -z "$u" ]] && continue
+    any=1
+    is_public_url "$u" "$repo_name" && return 0
+  done < <(git -C "$repo" remote get-url --push --all origin 2>/dev/null || git -C "$repo" remote get-url origin 2>/dev/null)
+  (( any )) || return 0
+  return 1
+}
+
+# True if the index holds unresolved conflict stages (e.g. a conflicted stash pop).
+has_conflicts() {
+  [[ -n "$(git -C "$1" ls-files -u 2>/dev/null)" ]]
 }
 
 # True if a merge/rebase/cherry-pick/revert is mid-flight: committing then
@@ -168,21 +222,27 @@ is_risky() {
 }
 
 # Looks at everything this run could newly publish: files that are not in
-# HEAD, staged or not, and added lines. Fills EXCLUDES with pathspecs to hold
-# out, and sets STAGED_NEW when something not in HEAD is already staged and
+# HEAD, staged or not, and added lines. Optional extra args narrow the scan to
+# specific pathspecs (used for COMMIT_ONLY). Fills EXCLUDES with pathspecs to
+# hold out, and sets STAGED_NEW when something not in HEAD is already staged and
 # STAGED_RISKY when that something must not go.
 scan() {
-  local repo="$1" name="$2" f staged
+  local repo="$1" name="$2" f staged size top
+  shift 2
+  local -a scope=("$@")
+  (( ${#scope[@]} )) || scope=(":/")
   EXCLUDES=() STAGED_NEW=0 STAGED_RISKY=0
+  top="$(git -C "$repo" rev-parse --show-toplevel 2>>"$LOG_FILE")" || {
+    fail "$name (cannot resolve repo root)"
+    return 1
+  }
   # Added in the index relative to HEAD, then files git does not know.
-  if ! git -C "$repo" diff --cached --no-renames --name-only --diff-filter=A -z HEAD >"$WORK/staged" 2>>"$LOG_FILE" \
-     || ! git -C "$repo" diff --no-renames --name-only --diff-filter=A -z >>"$WORK/staged" 2>>"$LOG_FILE" \
-     || ! git -C "$repo" ls-files -z --others --exclude-standard --full-name ":/" >"$WORK/others" 2>>"$LOG_FILE"; then
+  if ! git -C "$top" diff --cached --no-renames --name-only --diff-filter=A -z HEAD -- "${scope[@]}" >"$WORK/staged" 2>>"$LOG_FILE" \
+     || ! git -C "$top" diff --no-renames --name-only --diff-filter=A -z -- "${scope[@]}" >>"$WORK/staged" 2>>"$LOG_FILE" \
+     || ! git -C "$top" ls-files -z --others --exclude-standard --full-name -- "${scope[@]}" >"$WORK/others" 2>>"$LOG_FILE"; then
     fail "$name (cannot list its new files)"
     return 1
   fi
-  local top
-  top="$(git -C "$repo" rev-parse --show-toplevel)" || return 1
   for staged in 1 0; do
     while IFS= read -r -d '' f; do
       (( staged )) && STAGED_NEW=1
@@ -195,21 +255,30 @@ scan() {
       fi
       if is_risky "$f"; then
         hold "$name" "$f" "is named like a credential" || continue
-      elif [[ -f "$top/$f" && ! -L "$top/$f" ]] && grep -qIE -e "$SECRET_TEXT" -- "$top/$f" 2>/dev/null; then
-        hold "$name" "$f" "has a line that looks like a credential" || continue
+      elif [[ -f "$top/$f" && ! -L "$top/$f" ]]; then
+        size="$(stat -c%s -- "$top/$f" 2>/dev/null || echo 0)"
+        if (( size > MAX_FILE_BYTES )); then
+          hold "$name" "$f" "is larger than $(( MAX_FILE_BYTES / 1048576 )) MB" || continue
+        elif LC_ALL=C grep -qaE -e "$SECRET_TEXT" -- "$top/$f" 2>/dev/null; then
+          hold "$name" "$f" "has a line that looks like a credential" || continue
+        else
+          continue
+        fi
       else
         continue
       fi
       (( staged )) && STAGED_RISKY=1
     done < <(cat "$WORK/$([[ $staged == 1 ]] && echo staged || echo others)")
   done
-  # Lines added to files that are already tracked.
+  # Lines added to files that are already tracked (including type changes such
+  # as a symlink replaced by a file, and binary/-diff files).
   while IFS= read -r -d '' f; do
-    git -C "$top" diff HEAD -U0 --no-color --no-ext-diff --no-textconv -- ":(literal,top)$f" 2>/dev/null \
-      | grep -E '^\+' | grep -qIE -e "$SECRET_TEXT" || continue
+    git -C "$top" diff HEAD -U0 --text --no-color --no-ext-diff --no-textconv -- ":(literal,top)$f" >"$WORK/diff" 2>/dev/null
+    LC_ALL=C grep -aE '^\+' "$WORK/diff" >"$WORK/added" || true
+    LC_ALL=C grep -qaE -e "$SECRET_TEXT" "$WORK/added" || continue
     hold "$name" "$f" "adds a line that looks like a credential" || continue
-    git -C "$repo" diff --cached --quiet -- ":(literal,top)$f" 2>/dev/null || STAGED_RISKY=1
-  done < <(git -C "$repo" diff HEAD --no-renames --name-only --diff-filter=M -z 2>>"$LOG_FILE")
+    git -C "$top" diff --cached --quiet -- ":(literal,top)$f" 2>/dev/null || STAGED_RISKY=1
+  done < <(git -C "$top" diff HEAD --no-renames --name-only --diff-filter=MT -z -- "${scope[@]}" 2>>"$LOG_FILE")
   return 0
 }
 
@@ -230,11 +299,18 @@ hold() {
 # same commit every night. Returns 2 when the commit is missing files git
 # could not read.
 snapshot() {
-  local repo="$1" msg="$2" what="$3" idx="$WORK/index" tree when rc=0 top
+  local repo="$1" msg="$2" what="$3" idx="$WORK/index" tree when rc=0 top entry hidden=()
   rm -f "$idx" "$idx.lock"
   top="$(git -C "$repo" rev-parse --show-toplevel 2>>"$LOG_FILE")" || return 1
+  # Keep skip-worktree / assume-unchanged files at HEAD so local-only secrets
+  # hidden in tracked configs do not enter the throw-away index.
+  while IFS= read -r -d '' entry; do
+    case "${entry:0:2}" in
+      'S '|[[:lower:]]' ') hidden+=(":(exclude,literal,top)${entry:2}") ;;
+    esac
+  done < <(git -C "$top" ls-files -v -z 2>/dev/null)
   GIT_INDEX_FILE="$idx" git -C "$top" read-tree HEAD 2>>"$LOG_FILE" || return 1
-  GIT_INDEX_FILE="$idx" git -C "$top" add "$what" --ignore-errors -- . "${EXCLUDES[@]}" >>"$LOG_FILE" 2>&1 || rc=2
+  GIT_INDEX_FILE="$idx" git -C "$top" add "$what" --ignore-errors -- . "${EXCLUDES[@]}" "${hidden[@]}" >>"$LOG_FILE" 2>&1 || rc=2
   tree="$(GIT_INDEX_FILE="$idx" git -C "$top" write-tree 2>>"$LOG_FILE")" || return 1
   when="$(git -C "$top" show -s --format=%cI HEAD)" || return 1
   # An add that failed and staged nothing has captured nothing.
@@ -268,9 +344,64 @@ snapshot_and_push() {
   (( rc == 2 )) && fail "$name (some files could not be read, see the log)"
 }
 
+# Retries pushing an unpushed commit created by a previous nightly run when the
+# working tree is clean (or COMMIT_ONLY had nothing new to commit).
+retry_unpushed_backup() {
+  local repo="$1" name="$2" clean_msg="${3:-$2: clean}" branch subjects any_manual=0 line ref owner
+  branch="$(git -C "$repo" symbolic-ref --quiet --short HEAD 2>/dev/null)" || { log "$clean_msg"; return 0; }
+  subjects="$(git -C "$repo" log --format=%s HEAD --not --remotes=origin 2>/dev/null || true)"
+  if ! grep -q '^chore: nightly backup ' <<<"$subjects"; then
+    log "$clean_msg"
+    return 0
+  fi
+  URL="$(git -C "$repo" remote get-url --push origin 2>/dev/null || git -C "$repo" remote get-url origin 2>/dev/null)"
+  if [[ -z "$URL" ]]; then
+    fail "$name (unpushed nightly backup, and it has no origin to push to)"
+    return
+  fi
+  url_parts "$URL"
+  owner="$OWNER"
+  if ! in_list "$owner" "${OWNERS[@]}"; then
+    log "$clean_msg"
+    return 0
+  fi
+  if is_public "$repo" "$REPO_NAME"; then
+    if [[ -n "${COMMIT_ONLY[$REPO_NAME]:-}" ]]; then
+      if ! git -C "$repo" rev-parse -q --verify "refs/remotes/origin/$branch" >/dev/null 2>&1; then
+        log "$name: has unpushed commits, left to the home backup"
+        return 0
+      fi
+      while IFS= read -r line; do
+        [[ -z "$line" ]] && continue
+        [[ "$line" == "chore: nightly backup "* ]] || any_manual=1
+      done <<<"$subjects"
+      if (( any_manual )); then
+        log "$name: has unpushed commits, left to the home backup"
+        return 0
+      fi
+    else
+      log "$name: public, left to the home backup"
+      return 0
+    fi
+  fi
+  if [[ "$DRY_RUN" == 1 ]]; then
+    log "$name: stranded nightly backup on '$branch'"
+    log "  [dry-run] would retry pushing nightly backup on '$branch'"
+    return 0
+  fi
+  ref="refs/heads/backup/auto/$HOST/$branch"
+  if push "$repo" origin "HEAD:refs/heads/$branch"; then
+    log "$name: pushed stranded nightly backup on '$branch'"
+  elif [[ -z "${COMMIT_ONLY[$REPO_NAME]:-}" ]] && push "$repo" --force origin "HEAD:$ref"; then
+    log "$name: upstream push rejected; pushed stranded nightly backup -> $ref"
+  else
+    fail "$name (stranded nightly backup push failed)"
+  fi
+}
+
 # Owned repos: commit on the current branch and push it. If that push is
-# rejected (diverged), force-push a backup ref so the work still leaves the
-# disk.
+# rejected (diverged) on a private repo, force-push a backup ref so the work
+# still leaves the disk.
 commit_and_push() {
   local repo="$1" branch="$2" name="$3" what="$4" paths=(.) ref
   # A credential somebody already staged would ride along in a commit. A
@@ -294,7 +425,7 @@ commit_and_push() {
     # Pathspecs must exist, or git add refuses them all.
     local p have=()
     for p in "${paths[@]}"; do [[ -n "$(git -C "$repo" ls-files -- "$p" 2>/dev/null)" ]] && have+=("$p"); done
-    (( ${#have[@]} )) || { log "  nothing to commit"; return; }
+    (( ${#have[@]} )) || { retry_unpushed_backup "$repo" "$name" "  nothing to commit"; return; }
     paths=("${have[@]}")
   fi
   if [[ "$DRY_RUN" == 1 ]]; then log "  [dry-run] would commit on '$branch' and push"; return; fi
@@ -307,7 +438,7 @@ commit_and_push() {
   fi
   git -C "$repo" diff --cached --quiet 2>>"$LOG_FILE"
   case $? in
-    0) log "  nothing to commit"; return ;;
+    0) retry_unpushed_backup "$repo" "$name" "  nothing to commit"; return ;;
     1) ;;
     *) fail "$name (git diff failed)"; return ;;
   esac
@@ -318,8 +449,10 @@ commit_and_push() {
   ref="refs/heads/backup/auto/$HOST/$branch"
   if push "$repo" origin "HEAD:refs/heads/$branch"; then
     log "  committed + pushed on '$branch'"
-  elif push "$repo" --force origin "HEAD:$ref"; then
+  elif [[ -z "${COMMIT_ONLY[$REPO_NAME]:-}" ]] && push "$repo" --force origin "HEAD:$ref"; then
     log "  upstream push rejected; committed locally + pushed -> $ref"
+  elif [[ -n "${COMMIT_ONLY[$REPO_NAME]:-}" ]]; then
+    fail "$name (committed locally but push failed)"
   else
     fail "$name (committed locally but both pushes failed)"
   fi
@@ -327,7 +460,7 @@ commit_and_push() {
 
 # --- one repo ----------------------------------------------------------------
 backup_repo() {
-  local repo="$1" name="$2" branch owner state what=-A
+  local repo="$1" name="$2" branch owner state
   if ! git -C "$repo" rev-parse -q --verify 'HEAD^{commit}' >/dev/null 2>&1; then
     # A brand new repo has nothing to push only while it is empty.
     if [[ -z "$(find "$repo" -mindepth 1 -maxdepth 1 ! -name .git -print -quit)" ]] \
@@ -342,8 +475,11 @@ backup_repo() {
     fail "$name (git status failed)"
     return
   fi
-  if [[ -z "$state" ]]; then log "$name: clean"; return; fi
-  URL="$(git -C "$repo" remote get-url origin 2>/dev/null)"
+  if [[ -z "$state" ]]; then
+    retry_unpushed_backup "$repo" "$name"
+    return
+  fi
+  URL="$(git -C "$repo" remote get-url --push origin 2>/dev/null || git -C "$repo" remote get-url origin 2>/dev/null)"
   if [[ -z "$URL" ]]; then
     fail "$name (dirty, and it has no origin to push to)"
     return
@@ -351,16 +487,72 @@ backup_repo() {
   url_parts "$URL"
   owner="$OWNER"
   branch="$(git -C "$repo" symbolic-ref --quiet --short HEAD 2>/dev/null)"
-  if in_list "$owner" "${OWNERS[@]}" && is_public "$URL" "$REPO_NAME"; then what=-u; fi
-  log "$name: dirty (owner=$owner branch=${branch:-<detached>}$([[ $what == -u ]] && echo ' public'))"
-  scan "$repo" "$name" || return
+
+  if is_public "$repo" "$REPO_NAME"; then
+    if in_list "$owner" "${OWNERS[@]}" && [[ -n "${COMMIT_ONLY[$REPO_NAME]:-}" ]]; then
+      if has_conflicts "$repo"; then
+        fail "$name (unresolved conflicts; resolve them by hand)"
+        return
+      fi
+      if [[ -z "$branch" ]] || op_in_progress "$repo"; then
+        log "$name: public, left to the home backup"
+        return 0
+      fi
+      if ! git -C "$repo" diff --cached --quiet 2>>"$LOG_FILE"; then
+        log "$name: something is staged; left as it is for you to commit"
+        return 0
+      fi
+      if ! git -C "$repo" rev-parse -q --verify "refs/remotes/origin/$branch" >/dev/null 2>&1; then
+        log "$name: has unpushed commits; left to the home backup"
+        return 0
+      fi
+      local subjects line any_manual=0
+      subjects="$(git -C "$repo" log --format=%s "refs/remotes/origin/$branch..HEAD" 2>/dev/null || true)"
+      while IFS= read -r line; do
+        [[ -z "$line" ]] && continue
+        [[ "$line" == "chore: nightly backup "* ]] || any_manual=1
+      done <<<"$subjects"
+      if (( any_manual )); then
+        log "$name: has unpushed commits; left to the home backup"
+        return 0
+      fi
+      log "$name: dirty (owner=$owner branch=$branch public)"
+      local -a paths have=()
+      local p
+      read -ra paths <<< "${COMMIT_ONLY[$REPO_NAME]}"
+      for p in "${paths[@]}"; do [[ -n "$(git -C "$repo" ls-files -- "$p" 2>/dev/null)" ]] && have+=("$p"); done
+      (( ${#have[@]} )) || { retry_unpushed_backup "$repo" "$name" "  nothing to commit"; return 0; }
+      scan "$repo" "$name" "${have[@]}" || return
+      commit_and_push "$repo" "$branch" "$name" -u
+      return
+    fi
+    log "$name: public, left to the home backup"
+    return 0
+  fi
+
   if op_in_progress "$repo"; then
+    log "$name: dirty (owner=$owner branch=${branch:-<detached>})"
+    scan "$repo" "$name" || return
     log "  merge or rebase in progress -> snapshot"
-  elif in_list "$owner" "${OWNERS[@]}" && [[ -n "$branch" ]]; then
-    commit_and_push "$repo" "$branch" "$name" "$what"
+    snapshot_and_push "$repo" "$branch" "$name" -A
     return
   fi
-  snapshot_and_push "$repo" "$branch" "$name" "$what"
+
+  if has_conflicts "$repo"; then
+    log "$name: dirty with unresolved conflicts (owner=$owner branch=${branch:-<detached>})"
+    scan "$repo" "$name" || true
+    snapshot_and_push "$repo" "$branch" "$name" -A
+    fail "$name (unresolved conflicts; resolve them by hand)"
+    return
+  fi
+
+  log "$name: dirty (owner=$owner branch=${branch:-<detached>})"
+  scan "$repo" "$name" || return
+  if in_list "$owner" "${OWNERS[@]}" && [[ -n "$branch" ]]; then
+    commit_and_push "$repo" "$branch" "$name" -A
+    return
+  fi
+  snapshot_and_push "$repo" "$branch" "$name" -A
 }
 
 # --- main --------------------------------------------------------------------

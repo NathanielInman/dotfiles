@@ -1,33 +1,26 @@
 # Nightly `~/Sites` Backup
 
-Every night, the uncommitted work in each checkout directly under `~/Sites` goes to that
-repo's own remote, or the run goes red and says what did not.
+Every night, the uncommitted work in each private or work checkout directly under `~/Sites` goes to that repo's own remote, or the run goes red and says what did not. Public repos are left alone so uncommitted work never gets published to a public branch at 3am.
 
 Script: [`scripts/cron-sites-nightly-backup.sh`](../scripts/cron-sites-nightly-backup.sh).
 Tests: [`tests/nightly-backup.sh`](../tests/nightly-backup.sh), run by the pre-commit hook.
 
-That is one of two layers. Unpushed commits, stashes, linked worktrees, nested repos,
-submodules, ignored files and folders that are not repos are the
-[home backup](../rebuild/README.md#the-backup-it-restores)'s: at 03:10 it takes everything
-in `~/Sites`, and dirty worktrees outside home, encrypted to the NAS.
+That is one of two layers. Public repos, unpushed manual commits, stashes, linked worktrees, nested repos, submodules, ignored files and folders that are not repos are the [home backup](../rebuild/README.md#the-backup-it-restores)'s: at 03:10 it takes everything in `~/Sites`, and dirty worktrees outside home, encrypted to the NAS.
 
 ## What it does
 
 | Repo | Action | Result in the morning |
 | --- | --- | --- |
 | Owned (`nathanielinman`, `theoestudio`, `ion-cloud`, `twinspear-games`) and private | Commit on the branch you're on, then `git push` | Your changes are a real commit on your branch, on the remote |
-| Owned and public | The same, tracked files only | Your edits are on the remote; new files wait for you to add them |
-| This repo | The same, only the generated files in `COMMIT_ONLY` (`pkglist/`, `lazy-lock.json`) | Everything else waits for you |
-| Anything else (e.g. work repos) | **Non-destructive snapshot** pushed to `backup/auto/<host>/<branch>` | Working tree untouched, and a copy is on the remote |
+| This repo (`dotfiles`) | Commit only the generated files in `COMMIT_ONLY` (`pkglist/`, `lazy-lock.json`) when nothing is staged and no manual commits are unpushed | Generated files go up; everything else waits for you |
+| Any other public repo | Left alone | Your work stays local and encrypted in the home backup |
+| Anything else (e.g. private work repos) | **Non-destructive snapshot** pushed to `backup/auto/<host>/<branch>` | Working tree untouched, and a copy is on the remote |
 
-Owner is matched case-insensitively against the first path segment of the `origin` URL
-(the GitHub org or top-level GitLab group). Whether a repo is public is asked of its host
-without credentials, and no answer counts as public. A detached head, a merge or rebase in
-progress, and a failed `git add` (a stale `index.lock`, say) get the snapshot. A second
-clone of the same remote gets its own ref, `backup/auto/<host>/<branch>@<folder>`.
+Owner is matched case-insensitively against the first path segment of the push `origin` URL (the GitHub org or top-level GitLab group). Whether a repo is public is asked of its push host without credentials, and anything not proven private (404 on GitHub, 302 or 404 on GitLab) counts as public. A detached head, a merge or rebase in progress, and a failed `git add` (a stale `index.lock`, say) get the snapshot on private repos. A second clone of the same remote gets its own ref, `backup/auto/<host>/<branch>@<folder>`.
 
-This repo is the strictest because stow points apps' config at it: an edit to a tracked
-file here may be an app's, and it is public.
+If a previous nightly backup commit failed to push and the repo is clean the next night, the job retries pushing that stranded `chore: nightly backup` commit instead of reporting clean.
+
+This repo is the strictest because stow points apps' config at it: an edit to a tracked file here may be an app's, and it is public.
 
 ### The non-destructive snapshot
 
@@ -89,16 +82,11 @@ so it's recoverable the same way.
 - **Every git command is checked.** An unreadable file, a corrupt index or HEAD, or a
   failed `git add` fails the run instead of reading as "clean". A push that hangs is
   killed after 15 minutes, and only one run goes at a time.
-- **Credentials are held out.** A new file named like a credential (`SECRET_NAMES`), or
-  an added line that looks like a token or private key (`SECRET_TEXT`), is left out of
-  every push, whether or not it is staged, and fails the run until you ignore it
-  (`.gitignore`, or `.git/info/exclude` in a repo that is not yours) or commit it by hand.
-  `ALLOW_RISKY=1` lets it go. The lists are a net with holes, so a secret still belongs
-  in broker.
-- **A half-made commit in a public repo is left alone.** When new files are staged (a hook
-  refused the commit, say), nothing is committed for you.
-- **Nested repos are left out** of the parent's commit, which would push a bare commit id
-  without their files. The home backup has them.
+- **Credentials and oversized files are held out.** A new file named like a credential (`SECRET_NAMES`), a new file larger than 50 MB (`MAX_FILE_BYTES`), or an added line that looks like a token or private key (`SECRET_TEXT`, including type-changed and binary/`-diff` files) is left out of every push, whether or not it is staged, and fails the run until you ignore it (`.gitignore`, or `.git/info/exclude` in a repo that is not yours) or commit it by hand. `ALLOW_RISKY=1` overrides `SECRET_NAMES`/`SECRET_TEXT` and size holds. The lists are a net with holes, so a secret still belongs in broker.
+- **Unresolved index conflicts are never committed.** When a checkout has unmerged entries without a merge or rebase in progress (for example a conflicted `stash pop`), private repos take a non-destructive snapshot and fail the run so conflict markers never land on the branch.
+- **Public repos are left alone.** Other than `dot-files` (when nothing is staged and no manual commits are unpushed), dirty public repos are skipped and left to the encrypted home backup.
+- **`skip-worktree` and `assume-unchanged` files stay local.** Snapshots exclude paths flagged with either bit so local-only overrides are never pushed to a backup ref.
+- **Nested repos are left out** of the parent's commit, which would push a bare commit id without their files. The home backup has them.
 - **Per-repo isolation**: a failure in one repo is logged and the run continues. At the
   end the script prints `error: not backed up: ...` and exits 1, so the Switchyard task
   turns red.

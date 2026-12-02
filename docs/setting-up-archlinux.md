@@ -1146,7 +1146,7 @@ sudo systemctl enable cronie.service --now
 
 The user crontab stays empty. The scheduled jobs (hourly `notes` and `tasks` sync, the 2:55am `pkglist/` refresh, the 3am `~/Sites` backup, the 3:10am [home backup](../rebuild/README.md#the-backup-it-restores)) are Switchyard tasks in `packages/switchyard/.config/switchyard/tasks.d/cron.toml`, and the 3:30am README drift check, the 3:35am check that every file here is linked, and the 4am platform sweep of every app are in `tasks.d/checks.toml`; stow puts both in place. Switchyard runs them on their schedules while you are logged in, catches up a missed run at the next login, lights the bar when one fails and keeps every run on its History tab. They show on the board's Scheduled tab; `yard ls` lists them with their next run.
 
-The nightly backup is documented in full in [`docs/sites-nightly-backup.md`](./sites-nightly-backup.md): owned repos get a commit and push on the current branch (tracked files only in public ones), every other dirty repo is snapshotted non-destructively to a `backup/auto/<host>/<branch>` ref on its remote.
+The nightly backup is documented in full in [`docs/sites-nightly-backup.md`](./sites-nightly-backup.md): private owned repos get a commit and push on the current branch (`dot-files` gets only `pkglist/` and `lazy-lock.json` when clean of unpushed commits), other public repos are left to the home backup, and every other dirty repo is snapshotted non-destructively to a `backup/auto/<host>/<branch>` ref on its remote.
 
 ### Network storage: Rime (TrueNAS SMB share)
 

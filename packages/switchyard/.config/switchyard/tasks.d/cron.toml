@@ -32,7 +32,7 @@ steps = ["$HOME/Sites/dot-files/scripts/pkglist-refresh.sh"]
 
 [task.sites-nightly-backup]
 label = "nightly backup"
-description = "back up any dirty ~/Sites repo to its remote"
+description = "back up private and work ~/Sites repos to their remotes"
 schedule = "03:00"
 steps = ["$HOME/Sites/dot-files/scripts/cron-sites-nightly-backup.sh"]
 

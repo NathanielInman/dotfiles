@@ -171,17 +171,22 @@ fresh; repo r; echo s >"$R/phone.token"; check "ALLOW_RISKY overrides" green ALL
 check "  and it goes" has r master phone.token; done_
 
 fresh; PUB=r; repo r; echo new >"$R/new"; echo two >>"$R/a"
-check "public repo is committed" green
-check "  with its tracked changes" test "$(git -C "$T/remotes/r.git" show master:a | wc -l)" = 2
-hidden "  without untracked files" has r master new; done_
+check "public repo is left alone" green
+check "  without tracked edits pushed" test "$(git -C "$T/remotes/r.git" show master:a | wc -l)" = 1
+hidden "  and without untracked files" has r master new; done_
 
-fresh; PUB=r; repo r; echo new >"$R/new"; git -C "$R" add new
-check "public repo with a half-made commit" green
-hidden "  is left for me to finish" has r master new; done_
+fresh; PUB=r; repo r; echo new >"$R/new"; git -C "$R" add new; echo two >>"$R/a"
+check "public repo with staged files is left alone" green
+hidden "  and stays off the remote" has r master new
+check "  and keeps tracked edits local" test "$(git -C "$T/remotes/r.git" show master:a | wc -l)" = 1; done_
 
 fresh; PUB=r; repo r; git -C "$R" checkout -q --detach; echo new >"$R/new"; echo two >>"$R/a"
-check "public detached head" green
-hidden "  without untracked files" has r "backup/auto/$host/detached" new; done_
+check "public detached head is left alone" green
+hidden "  without pushing a backup ref" has r "backup/auto/$host/detached" a; done_
+
+fresh; work; PUB=r; repo r; echo new >"$R/new"; echo two >>"$R/a"
+check "non-owned public repo is left alone" green
+hidden "  without pushing a backup ref" has r "$snap" a; done_
 
 fresh; PUB=dotfiles; repo anything dotfiles; mkdir -p "$R/pkglist"; echo p >"$R/pkglist/l"; git -C "$R" add .; git -C "$R" commit -qm p
 git -C "$R" push -q; echo q >>"$R/pkglist/l"; echo edit >>"$R/a"; echo app >"$R/state.json"
@@ -191,9 +196,106 @@ check "  an edit stays" test "$(git -C "$T/remotes/dotfiles.git" show master:a)"
 hidden "  and so does a new file" has dotfiles master state.json
 check "  whatever the folder is called" says "anything: dirty"; done_
 
+fresh; PUB=dotfiles; repo dot-files dotfiles; mkdir -p "$R/pkglist"; echo p >"$R/pkglist/l"; git -C "$R" add .; git -C "$R" commit -qm p
+git -C "$R" push -q; echo local >"$R/local"; git -C "$R" add local; git -C "$R" commit -qm local; echo q >>"$R/pkglist/l"
+check "dot-files with unpushed commits skips committing" green
+check "  leaving pkglist unpushed" test "$(git -C "$T/remotes/dotfiles.git" show master:pkglist/l | wc -l)" = 1
+hidden "  and local commits unpushed" has dotfiles master local; done_
+
+fresh; PUB=dotfiles; repo dot-files dotfiles; mkdir -p "$R/pkglist"; echo p >"$R/pkglist/l"; git -C "$R" add .; git -C "$R" commit -qm p
+git -C "$R" push -q; git -C "$R" checkout -qb local-only; echo q >>"$R/pkglist/l"
+check "dot-files on a local branch skips committing" green
+hidden "  leaving branch local" git -C "$T/remotes/dotfiles.git" show-ref --verify --quiet refs/heads/local-only; done_
+
 fresh; PUB=dotfiles; repo dot-files dotfiles; echo edit >>"$R/a"; git -C "$R" checkout -q --detach
 check "dot-files on a detached head" green
 hidden "  pushes no snapshot" has dotfiles "backup/auto/$host/detached@dot-files" a; done_
+
+# --- regression guards -------------------------------------------------------
+fresh; repo r
+{ echo "token = $glpat"; python3 -c 'print("\n".join(f"line {i} padding padding padding" for i in range(6000)))'; } >>"$R/a"
+echo two >"$R/b"
+check "token before 200KB tracked diff fails the run" red
+check "  and does not push the token" test "$(git -C "$T/remotes/r.git" show master:a)" = one
+check "  while the rest goes" has r master b; done_
+
+fresh; repo r; echo line1 >"$R/a"; git -C "$R" commit -qam line1; git -C "$R" push -q
+echo stash-mine >"$R/a"; git -C "$R" stash push -q
+echo upstream >"$R/a"; git -C "$R" commit -qam upstream; git -C "$R" push -q
+git -C "$R" stash pop -q >/dev/null 2>&1 || true
+check "conflicted stash pop fails the run" red
+check "  without pushing conflict markers to master" test "$(git -C "$T/remotes/r.git" show master:a)" = upstream
+check "  still keeps index unmerged" test -n "$(git -C "$R" ls-files -u)"
+check "  and snapshots to backup ref" has r "$snap" a; done_
+
+fresh; repo r; echo two >"$R/b"
+mv "$T/remotes/r.git" "$T/remotes/gone"
+check "failed push leaves stranded nightly commit red" red
+mv "$T/remotes/gone" "$T/remotes/r.git"
+mv "$T/remotes/r.git" "$T/remotes/gone"
+check "  still red while remote is gone" red
+mv "$T/remotes/gone" "$T/remotes/r.git"
+check "  then retries and pushes when clean" green
+check "  and arrives on master" has r master b; done_
+
+fresh; repo r; ln -s target "$R/sym"; git -C "$R" add sym; git -C "$R" commit -qm sym; git -C "$R" push -q
+rm "$R/sym"; echo "token = $glpat" >"$R/sym"; echo two >"$R/b"
+check "symlink replaced by file with token fails" red
+check "  and symlink stays on remote" test "$(git -C "$T/remotes/r.git" show master:sym)" = target
+check "  while the rest goes" has r master b; done_
+
+fresh; repo r; printf 'bin -diff\n' >"$R/.gitattributes"; printf 'a\x00b\n' >"$R/bin"
+git -C "$R" add .gitattributes bin; git -C "$R" commit -qm bin; git -C "$R" push -q
+printf 'c\x00\ntoken = %s\n' "$glpat" >>"$R/bin"; echo two >"$R/b"
+check "token in -diff binary file fails" red
+hidden "  and stays off remote" grep -qa "$glpat" <(git -C "$T/remotes/r.git" show master:bin)
+check "  while the rest goes" has r master b; done_
+
+fresh; work; repo r; echo orig1 >"$R/skp"; echo orig2 >"$R/ass"
+git -C "$R" add skp ass; git -C "$R" commit -qm flags; git -C "$R" push -q
+git -C "$R" update-index --skip-worktree skp
+git -C "$R" update-index --assume-unchanged ass
+echo "token = $glpat" >"$R/skp"; echo "token = $glpat" >"$R/ass"; echo two >"$R/b"
+check "skip-worktree and assume-unchanged in snapshot" green
+check "  keep skp at HEAD" test "$(git -C "$T/remotes/r.git" show "$snap:skp")" = orig1
+check "  keep ass at HEAD" test "$(git -C "$T/remotes/r.git" show "$snap:ass")" = orig2
+check "  while other edits go" has r "$snap" b; done_
+
+pgp_hdr="-----BEGIN PGP ""PRIVATE KEY BLOCK-----"
+age_key="AGE-SECRET-KEY-""1ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+sk_proj="sk-proj-""abcdefghijklmnopqrstuvwxyz1234"
+gocspx="GOCSPX-""abcdefghijklmnopqrstuvwxyz"
+glrt="glrt-""abcdefghijklmnopqrst"
+rklive="rk_live_""abcdefghijklmnopqrst"
+hf_tok="hf_""abcdefghijklmnopqrstuvwxyz1234"
+slack_hook="https://hooks.slack.com/services/T""12345678/B12345678/abcdefghijklmnop"
+for pat in "$pgp_hdr" "$age_key" "$sk_proj" "$gocspx" "$glrt" "$rklive" "$hf_tok" "$slack_hook"; do
+  fresh; repo r; printf 'v = %s\n' "$pat" >"$R/c.txt"
+  check "widened secret pattern blocked (${pat:0:12})" red
+  hidden "  and stays off remote" has r master c.txt; done_
+done
+
+fresh; repo r; echo two >"$R/b"
+check "backup commit includes [skip ci]" green
+check "  in commit subject" grep -qF '[skip ci]' <(git -C "$T/remotes/r.git" log -1 --format=%s master); done_
+
+fresh
+parsed="$(bash -c "$(sed -n '/^url_parts()/,/^}/p' "$script"); url_parts 'ssh://git@ssh.github.com:443/MyOwner/MyRepo.git'; printf '%s/%s' \"\$OWNER\" \"\$REPO_NAME\"")"
+check "url_parts strips port on ssh:// URLs" test "$parsed" = "myowner/myrepo"; done_
+
+fresh; repo r; git -C "$R" remote set-url origin "https://git.unknown.example:8443/$OWN/r.git"; echo two >"$R/b"
+check "unknown host fails closed as public" green
+check "  and is left to home backup" says "public, left to the home backup"; done_
+
+fresh; PUB=pub; repo priv; git init -q --bare -b master "$T/remotes/pub.git"
+git -C "$R" remote set-url --push origin "$T/remotes/pub.git"; echo two >"$R/b"
+check "public pushurl overrides private fetch url" green
+hidden "  and pushes nothing" has pub master b; done_
+
+fresh; repo r; truncate -s 2048 "$R/big.bin"; echo ok >"$R/ok"
+check "oversized new file fails the run" red MAX_FILE_BYTES=1024
+hidden "  and stays off remote" has r master big.bin
+check "  while smaller files go" has r master ok; done_
 
 fresh; repo r; git init -q "$R/nested"; echo n >"$R/nested/n"; git -C "$R/nested" add n; git -C "$R/nested" commit -qm n; echo two >"$R/b"
 check "nested repo" green
