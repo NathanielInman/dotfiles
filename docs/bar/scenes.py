@@ -65,7 +65,7 @@ LOOKS = {
         "podcast": lambda: apps.tannoy("pod", picked=True),
     },
     "logbook": {k: (lambda k=k: apps.logbook(k)) for k in ("mic", "onair", "marked", "transcribing", "ready")},
-    "tablet": {k: (lambda k=k: apps.tablet(k)) for k in ("held", "stale", "reconnected", "checks")},
+    "tablet": {k: (lambda k=k: apps.tablet(k)) for k in ("off", "signin", "held", "stale", "reconnected", "checks")},
     "waybill": {k: (lambda k=k: apps.waybill(k)) for k in ("asked", "ruled")},
     "layover": {k: (lambda k=k: apps.layover(k)) for k in ("now", "hacks", "history")},
     "daypress": {k: (lambda k=k: apps.daypress(k)) for k in ("today", "calendar", "catalog")},

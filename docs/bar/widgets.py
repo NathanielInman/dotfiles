@@ -198,9 +198,9 @@ WIDGETS: dict[str, Widget] = {
     "custom/tablet": Widget(
         "Tablet",
         "The lamp for [Tablet](https://github.com/NathanielInman/tablet), the work VPN through openvpn3: frost only while "
-        "the tunnel is up and its probes answer, amber while it connects or waits on the web sign-in or an agent's "
-        "request, orange when openvpn3 says connected but nothing gets through, red when it failed or dropped. Click "
-        "connects, right-click opens the drawer, middle-click checks now.",
+        "the tunnel is up and a probe answers through it, plain until one has, amber while it connects or waits on "
+        "the web sign-in or an agent's request, orange when openvpn3 says connected but nothing gets through, red "
+        "when it failed or dropped. Click opens the drawer, right-click opens it on Checks, middle-click checks now.",
         "packages/tablet/.config/tablet/config.example.toml",
         needs='[Tablet](https://github.com/NathanielInman/tablet), `openvpn3`',
         states={

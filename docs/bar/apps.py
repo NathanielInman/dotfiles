@@ -234,13 +234,15 @@ def logbook_css() -> str:
 # ------------------------------------------------------------ Tablet
 
 def tablet(state: str) -> Look:
-    """The drawer at a moment of the tour: "held" (the work VPN up, both
-    probes answering), "stale" (connected, nothing gets through) or
+    """The drawer at a moment of the tour: "off" (Connect), "signin" (the web
+    sign-in waits), "held" (the work VPN up, both probes answering), "stale" (connected, nothing gets through) or
     "checks" (the Checks tab)."""
     tb = app("tablet")
     board = tb["Board"]
     s = {
-        "held": board("held", big="2m"),
+        "off": board("off", phase="off"),
+        "signin": board("signin", phase="signin", reason="waiting for the web sign-in"),
+        "held": board("held", big="4s"),
         "stale": board("stale", phase="stale", big="5m", probes=tb["PROBES_BAD"], reason=tb["STALE_REASON"],
                        graph=tb["STALE_GRAPH"]),
         "reconnected": board("held", big="1s", graph=tuple(reversed(tb["STALE_GRAPH"]))),

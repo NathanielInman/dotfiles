@@ -288,13 +288,18 @@ window#waybar.empty #window {
   }
 }
 
-/* Tablet: dim while off, frost while held and checked, amber while it
-   connects, waits on a sign-in or an agent asks (pulsing), orange when the
-   tunnel is stale, red when it failed, dropped or openvpn3 is broken */
+/* Tablet: dim while off, plain while held with nothing to prove it works,
+   frost while held and proven, amber while it connects, waits on a sign-in or
+   an agent asks (pulsing) or a check finds fault, orange when the tunnel is
+   stale, red when it failed, dropped or openvpn3 is broken */
 #custom-tablet,
 #custom-tablet.off,
 #custom-tablet.offline {
   color: @dim;
+}
+
+#custom-tablet.unchecked {
+  color: @fg;
 }
 
 #custom-tablet.held {
