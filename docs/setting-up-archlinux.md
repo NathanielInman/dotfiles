@@ -640,7 +640,7 @@ We start by using our package manager `pacman` to get all necessary binaries. Th
 - `git` is basic requirement for version control
 - `github-cli` provides the `gh` command for GitHub from the terminal (auth, PRs, issues)
 - `glab` is the GitLab CLI, the GitLab equivalent of `gh`
-- `git-delta` by dandavison is an amazing pager tool for git diffs. The stowed `packages/git/.gitconfig` sets `core.pager = delta`, so this is not optional: without the package installed, every `git log`/`git diff` fails with `cannot run delta: No such file or directory` / `fatal: unable to execute pager 'delta'`
+- `git-delta` by dandavison is an amazing pager tool for git diffs. The stowed `packages/git/.config/git/config` sets `core.pager = delta`, so this is not optional: without the package installed, every `git log`/`git diff` fails with `cannot run delta: No such file or directory` / `fatal: unable to execute pager 'delta'`
 - `zsh` will be our default shell
 - `python-pip` will give us pip for python package management
 - `pyenv` python version manager and virtual environment
@@ -910,7 +910,7 @@ broker exec --request TR_CLI_HOST TR_CLI_USERNAME TR_CLI_PASSWORD -- sh -c \
 3. Run `jira init` (the `jira()` wrapper in `.zshrc` supplies the token, which `init` needs): choose `cloud` or `local`, enter the server URL, login email, auth type (`basic` for Cloud, `bearer` for a Server/DC PAT), and a default project/board.
 4. Verify with `jira me` or `jira issue list`.
 
-Validate that under `core` of `.gitconfig` the `pager` value is set to `delta` to reflect `git-delta` package.
+Validate that under `core` of `~/.config/git/config` the `pager` value is set to `delta` to reflect `git-delta` package.
 
 Screen locking is handled by `hyprlock`, whose config lives in `~/.config/hypr/` (installed via the hyprland stow package) and still uses a hyprlang `.conf` file (only the compositor config moved to lua). Lock screen is triggered manually via SUPER+Escape. Idle is [Layover](https://github.com/NathanielInman/layover)'s: build it from `~/Sites/layover`, copy `packaging/systemd/layover.service` to `~/.config/systemd/user/` with `ExecStart=%h/.local/bin/layover daemon`, and `systemctl --user enable --now layover.service`. It starts a saver after 15 minutes idle, then locks with hyprlock and turns the screens off after an hour.
 

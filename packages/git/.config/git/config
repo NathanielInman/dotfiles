@@ -1,0 +1,11 @@
+# Read before ~/.gitconfig, which is a plain local file: your name, email and
+# credential helpers go there, and so does whatever `git config --global`
+# writes. Linking ~/.gitconfig here would put all of that in a public repo.
+[core]
+	excludesFile = ~/.gitignore
+	editor = vim
+	pager = delta
+[pull]
+	rebase = false
+[push]
+	autoSetupRemote = yes

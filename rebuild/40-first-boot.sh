@@ -104,7 +104,7 @@ do_restore_ready() {
 
 do_secrets() {
     local args=() p
-    for p in .ssh .gnupg .git-credentials .gitconfig.local .aws .kube .docker .cloudflared .npmrc .pki .atuin \
+    for p in .ssh .gnupg .git-credentials .gitconfig .aws .kube .docker .cloudflared .npmrc .pki .atuin \
              .config/broker .config/gcloud .config/glab-cli .config/gh .config/plos-auth \
              .local/share/broker .local/share/keyrings .local/share/lego .local/state/broker; do
         args+=(--include "/$p")
