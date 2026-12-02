@@ -7,10 +7,12 @@
 # binary at /usr/bin/start-hyprland (a crash watchdog). A same-named script in
 # /usr/local/bin shadows it on PATH, so Hyprland would warn that it was started
 # "without start-hyprland". We set the env, then exec the real watchdog by path.
-export LIBVA_DRIVER_NAME=nvidia
-export __GLX_VENDOR_LIBRARY_NAME=nvidia
-export NVD_BACKEND=direct
-export GBM_BACKEND=nvidia-drm
+if [[ -e /proc/driver/nvidia/version ]]; then
+    export LIBVA_DRIVER_NAME=nvidia
+    export __GLX_VENDOR_LIBRARY_NAME=nvidia
+    export NVD_BACKEND=direct
+    export GBM_BACKEND=nvidia-drm
+fi
 export ELECTRON_OZONE_PLATFORM_HINT=auto
 export MOZ_ENABLE_WAYLAND=1
 export QT_QPA_PLATFORM=wayland
