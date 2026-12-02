@@ -44,17 +44,6 @@ return {
 
       lint.linters_by_ft = opts.linters_by_ft
 
-      -- configure biome to use global config as fallback
-      local biomejs = lint.linters.biomejs
-      if biomejs then
-        biomejs.args = {
-          'lint',
-          '--config-path',
-          function()
-            return vim.fs.root(0, { 'biome.json', 'biome.jsonc' }) or (vim.env.HOME .. '/.config/biome')
-          end,
-        }
-      end
       function C.debounce(ms, fn)
         local timer = vim.uv.new_timer()
         return function(...)
@@ -100,6 +89,12 @@ return {
 
         -- run any linters that were found
         if #names > 0 then
+          if vim.tbl_contains(names, 'biomejs') and lint.linters.biomejs then
+            local fallback = vim.env.HOME .. '/.config/biome'
+            local cfg = vim.fs.root(0, { 'biome.json', 'biome.jsonc' })
+              or (vim.fn.isdirectory(fallback) == 1 and fallback or nil)
+            lint.linters.biomejs.args = cfg and { 'lint', '--config-path', cfg } or { 'lint' }
+          end
           lint.try_lint(names)
         end
       end

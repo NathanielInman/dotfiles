@@ -30,9 +30,16 @@ return {
         biome = {
           -- use umbrella config as fallback when no local biome.json exists
           require_cwd = false,
-          cwd = function()
-            local root = vim.fs.root(0, { 'biome.json', 'biome.jsonc' })
-            return root or vim.env.HOME .. '/.config/biome'
+          cwd = function(_, ctx)
+            local root = vim.fs.root(ctx.filename, { 'biome.json', 'biome.jsonc' })
+            if root then
+              return root
+            end
+            local fallback = vim.env.HOME .. '/.config/biome'
+            if vim.fn.isdirectory(fallback) == 1 then
+              return fallback
+            end
+            return nil
           end,
         },
       },

@@ -31,14 +31,24 @@ return {
           scss = { validate = true },
         },
       })
-      vim.lsp.config('ts_ls', {})
-      vim.lsp.config('vue_ls', {
-        init_options = {
-          vue = {
-            hybridMode = false,
+      local vue_ls_path = vim.fn.stdpath 'data' .. '/mason/packages/vue-language-server/node_modules/@vue/language-server'
+      local ts_plugins = {}
+      if vim.fn.isdirectory(vue_ls_path) == 1 then
+        ts_plugins = {
+          {
+            name = '@vue/typescript-plugin',
+            location = vue_ls_path,
+            languages = { 'vue' },
           },
+        }
+      end
+      vim.lsp.config('ts_ls', {
+        init_options = {
+          plugins = ts_plugins,
         },
+        filetypes = { 'typescript', 'javascript', 'javascriptreact', 'typescriptreact', 'vue' },
       })
+      vim.lsp.config('vue_ls', {})
       vim.lsp.config('gopls', {
         settings = {
           gopls = {

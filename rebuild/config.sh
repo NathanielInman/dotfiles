@@ -33,7 +33,7 @@
 nvidia-open nvidia-utils zram-generator snapper snap-pac sudo git stow zsh openssh cifs-utils}"
 
 # Every package in packages/ except these, which this machine does not use.
-: "${STOW_SKIP:=biome nushell}"
+: "${STOW_SKIP:=nushell}"
 if [[ -z "${STOW_PACKAGES:-}" ]]; then
     STOW_PACKAGES=""
     for _p in "$(dirname "${BASH_SOURCE[0]}")"/../packages/*/; do
