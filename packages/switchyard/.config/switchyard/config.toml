@@ -67,6 +67,7 @@ name = "duf"
 desc = "a nicer df (disk free)"
 [[shelf.tool]]
 name = "didyoumean"
+cmd = "dym"
 desc = "spell checker for the terminal"
 [[shelf.tool]]
 name = "trans"
@@ -84,7 +85,7 @@ desc = "split, join and analyze CSV files"
 name = "dog"
 desc = "DNS lookups"
 [[shelf.tool]]
-name = "neofetch"
+name = "fastfetch"
 desc = "system information splash"
 [[shelf.tool]]
 name = "inxi"
@@ -105,7 +106,7 @@ desc = "ping several hosts and compare them"
 name = "pueue"
 desc = "shell command queue"
 [[shelf.tool]]
-name = "feh"
+name = "gthumb"
 desc = "image viewer"
 [[shelf.tool]]
 name = "bandwhich"

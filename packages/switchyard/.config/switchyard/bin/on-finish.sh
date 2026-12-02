@@ -20,7 +20,7 @@ ref="yard:$YARD_TASK"
 # The open alarm for this job, found by its ref.
 open_task() {
   "$WAYBILL" find --project ops --json "$ref" |
-    python3 -c '
+    python3 -I -c '
 import json, sys
 for t in json.load(sys.stdin):
     if "ref" in t.get("matched", []) and t.get("status") != "done":

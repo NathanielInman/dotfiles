@@ -141,6 +141,7 @@
   "custom/tannoy": {
     "exec": "~/.local/bin/tannoy bar",
     "return-type": "json",
+    "restart-interval": 5,
     "on-click": "~/.local/bin/tannoy toggle",
     "on-click-right": "~/.local/bin/tannoy next",
     "on-click-middle": "~/.local/bin/tannoy play-pause",
@@ -170,6 +171,7 @@
   "custom/roundhouse": {
     "exec": "~/.local/bin/rh bar",
     "return-type": "json",
+    "restart-interval": 5,
     "on-click": "~/.local/bin/rh toggle",
     "on-click-right": "~/.local/bin/rh toggle --tab storage",
     "tooltip": true
@@ -205,6 +207,7 @@
   "custom/silence-notifications": {
     "exec": "swaync-client -swb",
     "return-type": "json",
+    "restart-interval": 5,
     "format": "{icon}",
     "format-icons": {
       "notification": "",
@@ -224,6 +227,7 @@
   "custom/silence-notifications#on": {
     "exec": "swaync-client -swb",
     "return-type": "json",
+    "restart-interval": 5,
     "format": "{icon}",
     "format-icons": {
       "notification": "",
@@ -248,6 +252,7 @@
   "custom/timetable": {
     "exec": "~/.local/bin/timetable bar",
     "return-type": "json",
+    "restart-interval": 5,
     "on-click": "~/.local/bin/timetable toggle",
     "on-click-right": "~/.local/bin/timetable toggle --month",
     "on-click-middle": "~/.local/bin/timetable join",
@@ -297,6 +302,7 @@
   "custom/tablet": {
     "exec": "~/.local/bin/tablet bar",
     "return-type": "json",
+    "restart-interval": 5,
     "on-click": "~/.local/bin/tablet toggle",
     "on-click-right": "~/.local/bin/tablet toggle --tab checks",
     "on-click-middle": "~/.local/bin/tablet check"
@@ -311,6 +317,7 @@
   "custom/logbook": {
     "exec": "~/.local/bin/logbook bar",
     "return-type": "json",
+    "restart-interval": 5,
     "on-click": "~/.local/bin/logbook toggle",
     "on-click-right": "~/.local/bin/logbook stop",
     "on-click-middle": "~/.local/bin/logbook dictate",
@@ -325,6 +332,7 @@
   "custom/layover": {
     "exec": "~/.local/bin/layover bar",
     "return-type": "json",
+    "restart-interval": 5,
     "on-click": "~/.local/bin/layover toggle",
     "on-click-middle": "~/.local/bin/layover now",
     "on-click-right": "~/.local/bin/layover hold 1h",
@@ -391,6 +399,7 @@
   "custom/broker": {
     "exec": "/usr/bin/broker bar",
     "return-type": "json",
+    "restart-interval": 5,
     "on-click": "/usr/bin/broker board",
     "on-click-right": "/usr/bin/broker board --tab asks",
     "on-click-middle": "/usr/bin/broker revoke --all",
