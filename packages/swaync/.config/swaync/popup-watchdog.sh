@@ -9,7 +9,7 @@
 # is mapped but no notification has arrived for STALE_AFTER seconds;
 # log-notification.sh touches the log on every notification.
 STALE_AFTER=120
-LOG=/tmp/swaync-notify.log
+LOG="$XDG_RUNTIME_DIR/swaync-notify.log"
 
 hyprctl layers 2>/dev/null | grep -q swaync-notification-window || exit 0
 
