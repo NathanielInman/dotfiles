@@ -75,3 +75,7 @@ __pycache__
 /home/*/.t3/caches
 /home/*/.local/share/atuin/*.db
 /home/*/.local/share/atuin/*.db-*
+
+# scratch files sqlite makes when something opens a copy
+/home/*/.local/state/home-backup/sqlite/**/*-shm
+/home/*/.local/state/home-backup/sqlite/**/*-wal
