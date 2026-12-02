@@ -125,6 +125,14 @@ verify() {
     (( bad == 0 ))
 }
 
+# Its own idle-priority scope on two cores, rather than the builds' queue: a
+# backup must not wait behind (or be starved by) whatever is building.
+if [[ -z "${HOME_BACKUP_SCOPED:-}" && "${1:-backup}" =~ ^(backup|verify)$ ]]; then
+    exec env HOME_BACKUP_SCOPED=1 GOMAXPROCS=2 systemd-run --user --scope --quiet --collect \
+        -p CPUWeight=idle -p IOWeight=1 -p MemoryMax=8G -p MemorySwapMax=0 \
+        nice -n 19 "$HERE/home-backup.sh" "$@"
+fi
+
 case "${1:-backup}" in
     init) mounted; init ;;
     backup) backup ;;
