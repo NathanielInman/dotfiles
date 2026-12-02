@@ -31,8 +31,10 @@ ignored_containers = [
 # Claude Code session's uvx wrapper holds a shared lock on ~/.cache/uv for
 # its whole lifetime, so cleanup's `uv cache prune` hung forever waiting
 # for them ("cache is currently in-use"). --allow-existing keeps the venv
-# and rebuilds against the new interpreter after a pacman python bump.
-"Blender MCP" = "uv venv -q --allow-existing --python /usr/bin/python3 ~/.local/share/blender-mcp && uv pip install -q --upgrade --python ~/.local/share/blender-mcp 'git+https://projects.blender.org/lab/blender_mcp.git#subdirectory=mcp'"
+# and rebuilds against the new interpreter after a pacman python bump. Pinned
+# to a commit: it runs code in Blender on an agent's word, so read what
+# changed before moving the pin.
+"Blender MCP" = "uv venv -q --allow-existing --python /usr/bin/python3 ~/.local/share/blender-mcp && uv pip install -q --upgrade --python ~/.local/share/blender-mcp 'git+https://projects.blender.org/lab/blender_mcp.git@dbbf836ad4b1025f14a2b3b504c43903f39e0b04#subdirectory=mcp'"
 
 [post_commands]
 # Upgrades can leave dependencies nothing needs any more. pacman lists them
