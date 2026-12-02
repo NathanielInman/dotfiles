@@ -945,9 +945,24 @@ def readme() -> str:
     return text
 
 
+def pictures() -> dict[Path, str]:
+    """Every generated picture, by path."""
+    out = {OUT / "hero.svg": hero()}
+    for m in own_widgets():
+        s = strip(m)
+        if s:
+            out[OUT / "widgets" / f"{m.name.split('/')[-1]}.svg"] = s
+    return out
+
+
 def check():
     """`build.py --check`: writes nothing, says what has drifted."""
     errors, warnings = suite.problems(SUITE, CONFIG, BEATS, parse_jsonc, readme())
+    drawn = pictures()
+    stale = [p for p, s in drawn.items() if not p.exists() or p.read_text(encoding="utf-8") != s]
+    stale += [p for p in (OUT / "widgets").glob("*.svg") if p not in drawn]
+    for p in sorted(stale):
+        errors.append(f"{p.relative_to(ROOT)} is not what the bar looks like now; run python3 docs/bar/build.py")
     for w in warnings:
         print(f"warning: {w}")
     for e in errors:
@@ -959,16 +974,12 @@ def main():
     if "--check" in sys.argv[1:]:
         check()
     (OUT / "widgets").mkdir(parents=True, exist_ok=True)
-    (OUT / "hero.svg").write_text(hero(), encoding="utf-8")
-    keep = set()
-    for m in own_widgets():
-        s = strip(m)
-        if s:
-            slug = m.name.split("/")[-1]
-            keep.add(f"{slug}.svg")
-            (OUT / "widgets" / f"{slug}.svg").write_text(s, encoding="utf-8")
+    drawn = pictures()
+    for path, svg in drawn.items():
+        path.write_text(svg, encoding="utf-8")
+    keep = {p for p in drawn if p.parent.name == "widgets"}
     for old in (OUT / "widgets").glob("*.svg"):
-        if old.name not in keep:
+        if old not in keep:
             old.unlink()
     README.write_text(readme(), encoding="utf-8")
     size = (OUT / "hero.svg").stat().st_size // 1024

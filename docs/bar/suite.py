@@ -15,7 +15,7 @@ docs have drifted from the bar and the apps before, as one sentence each.
 import re
 import subprocess
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 from apps import APPS, HEROES
@@ -48,6 +48,11 @@ class App:
     # targets Linux, Windows and macOS.
     platforms: list[str] = field(default_factory=list)
     planned: list[str] = field(default_factory=list)
+    # Where it must build, when that is more than where it works: the app's
+    # pre-push hook and CI hold it to this list.
+    checked: list[str] = field(default_factory=list)
+    # Keys in its suite.toml that nothing here reads.
+    unknown: list[str] = field(default_factory=list)
 
     @property
     def slug(self) -> str:
@@ -60,7 +65,10 @@ def load() -> list[App]:
     for place in PLACES:
         for path in sorted(APPS.glob(f"*/{place}/suite.toml")):
             data = tomllib.loads(path.read_text(encoding="utf-8"))
-            out.append(App(**data, root=path.parents[len(Path(place).parts)], hero=path.with_name("hero.py")))
+            unknown = sorted(set(data) - {f.name for f in fields(App)})
+            for key in unknown:
+                del data[key]
+            out.append(App(**data, unknown=unknown, root=path.parents[len(Path(place).parts)], hero=path.with_name("hero.py")))
     return out
 
 
@@ -261,6 +269,8 @@ def problems(apps, config, beats, parse, fresh: str) -> tuple[list[str], list[st
             errors.append(f"config.jsonc: {module} runs `{binary} bar`, but no app beside dot-files has a "
                           f"suite.toml for it; add one beside its hero.py")
     for a in apps:
+        for key in a.unknown:
+            errors.append(f"{a.root.name}/suite.toml has {key}, which docs/bar/suite.py does not read")
         if not a.platforms:
             errors.append(f"{a.root.name}/suite.toml has no platforms; list where it builds today")
         if a.module not in config:
