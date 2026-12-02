@@ -43,7 +43,7 @@ if [[ -z "${STOW_PACKAGES:-}" ]]; then
     unset _p
 fi
 
-: "${SYSTEM_UNITS:=systemd-networkd systemd-resolved systemd-timesyncd sshd pcscd.socket bluetooth \
+: "${SYSTEM_UNITS:=systemd-networkd systemd-resolved systemd-timesyncd pcscd.socket bluetooth \
 cronie docker.socket fstrim.timer paccache.timer systemd-oomd \
 snapper-timeline.timer snapper-cleanup.timer btrfs-scrub@-.timer btrfs-scrub@data.timer}"
 

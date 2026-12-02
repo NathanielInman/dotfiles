@@ -156,7 +156,7 @@ From `arch-chroot /mnt`. This is what the 2026-11-06 install did, minus its mist
 - Enable every system service in one go. `snapper-cleanup.timer` matters: without it, snap-pac's pre/post pairs pile up past `NUMBER_LIMIT` (99 root snapshots on day one). The scrub timers read every block monthly, which is the only way to find silent corruption on drives with no mirror:
 
   ```
-  systemctl enable systemd-networkd systemd-resolved systemd-timesyncd sshd pcscd.socket bluetooth \
+  systemctl enable systemd-networkd systemd-resolved systemd-timesyncd pcscd.socket bluetooth \
     cronie docker.socket fstrim.timer paccache.timer systemd-oomd \
     snapper-timeline.timer snapper-cleanup.timer btrfs-scrub@-.timer btrfs-scrub@data.timer
   ```
