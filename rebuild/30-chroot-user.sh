@@ -35,15 +35,8 @@ do_stow_rest() {
 }
 
 do_ohmyzsh() {
-    # Not the installer: it replaces the stowed .zshrc. ~/.oh-my-zsh is the
-    # stowed packages/zsh/.oh-my-zsh, which tracks only custom/.
-    if [[ ! -f "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]]; then
-        cd "$HOME/.oh-my-zsh"
-        [[ -d .git ]] || git init -q
-        git remote get-url origin &>/dev/null || git remote add origin https://github.com/ohmyzsh/ohmyzsh.git
-        git fetch -q --depth=1 origin master
-        git checkout -q -f -B master FETCH_HEAD
-    fi
+    # Not the installer: it replaces the stowed .zshrc.
+    clone_once https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
     clone_once https://github.com/zsh-users/zsh-syntax-highlighting.git "$HOME/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting"
     clone_once https://github.com/zsh-users/zsh-autosuggestions "$HOME/.oh-my-zsh/custom/plugins/zsh-autosuggestions"
 }

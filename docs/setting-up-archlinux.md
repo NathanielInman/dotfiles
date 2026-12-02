@@ -39,13 +39,12 @@ Do everything that doesn't need a running desktop from the archiso, so the first
    btrfs subvolume create /home/nate/.cache && chown nate:nate /home/nate/.cache
    ```
 
-3. **Still in the chroot, as nate** (`su - nate`). Clone dot-files and stow it. `install.sh` creates `~/.local/bin` as a real directory first, so stow links only the tracked scripts ([why](#why-local-is-a-real-directory)). Then install the shell plugins and the AUR side of the manifest:
+3. **Still in the chroot, as nate** (`su - nate`). Clone dot-files and stow it. `install.sh` stows with `--no-folding`, so every directory stays real and only tracked files are links ([why](#why-local-is-a-real-directory)). Then install the shell plugins and the AUR side of the manifest:
 
    ```
    git clone https://github.com/NathanielInman/dotfiles.git ~/Sites/dot-files && cd ~/Sites/dot-files
    ./install.sh hyprland waybar swaync walker kitty zsh git nvim starship vim topgrade task chrome pipewire cargo paru
-   (cd ~/.oh-my-zsh && git init -q && git remote add origin https://github.com/ohmyzsh/ohmyzsh.git \
-     && git fetch -q --depth=1 origin master && git checkout -q -f -B master FETCH_HEAD)   # not the installer: it replaces .zshrc
+   git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh   # not the installer: it replaces .zshrc
    git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
    git clone https://github.com/zsh-users/zsh-autosuggestions ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
    git clone https://github.com/VundleVim/Vundle.vim.git ~/.vim/bundle/Vundle.vim && vim +PluginInstall +qall
@@ -566,7 +565,7 @@ cd dot-files
 
 #### Why `~/.local` is a real directory
 
-`~/.local` must be a plain directory on `@home`, never a symlink into this repo. Until 2026-11-06 it was one (`~/.local -> Sites/dot-files/packages/zsh/.local`) so that stow could track the scripts in `~/.local/bin`. The side effect was that everything apps keep in `~/.local/share` and `~/.local/state` landed inside `~/Sites` too: 5.3 GB, including the 3.1 GB Steam client. That's on the data drive, and the `sites` snapper config snapshots it every hour. Now `install.sh` creates `~/.local/bin` before stowing `zsh`, so stow can't fold the directory and links each tracked script in `packages/zsh/.local/bin` individually. The `.gitignore` ignores everything else under `packages/zsh/.local`. A new script added to that `bin/` gets tracked like any other file; rerun `./install.sh -r zsh` to link it.
+`~/.local` must be a plain directory on `@home`, never a symlink into this repo. Until 2026-11-06 it was one (`~/.local -> Sites/dot-files/packages/zsh/.local`) so that stow could track the scripts in `~/.local/bin`. The side effect was that everything apps keep in `~/.local/share` and `~/.local/state` landed inside `~/Sites` too: 5.3 GB, including the 3.1 GB Steam client. That's on the data drive, and the `sites` snapper config snapshots it every hour. The same folding under `~/.config` put Waybill's phone token in this public repo on 2026-11-26. Now `install.sh` stows every package with `--no-folding`: directories are real and each tracked file is its own link. A new file in a package needs `./install.sh -r <package>` to be linked. The `.gitignore` ignores everything else under `packages/zsh/.local`. A new script added to that `bin/` gets tracked like any other file; rerun `./install.sh -r zsh` to link it.
 
 To undo a folded `~/.local` (as on 2026-11-06), close Steam and anything else writing there, then copy everything except the tracked scripts out, swap, and restow:
 
@@ -927,11 +926,10 @@ Now that Vundler is installed, we can install all the plugins.
 vim +PluginInstall +qall
 ```
 
-Now for configuring the shell. Don't use the oh-my-zsh installer script: it replaces the stowed `~/.zshrc`. `~/.oh-my-zsh` is a stow symlink into `packages/zsh/.oh-my-zsh`, which tracks only `custom/` (the `.gitignore` ignores the rest), so clone oh-my-zsh into it around the tracked files:
+Now for configuring the shell. Don't use the oh-my-zsh installer script: it replaces the stowed `~/.zshrc`.
 
 ```
-cd ~/.oh-my-zsh && git init -q && git remote add origin https://github.com/ohmyzsh/ohmyzsh.git \
-  && git fetch -q --depth=1 origin master && git checkout -q -f -B master FETCH_HEAD
+git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh
 broot --install    # the `br` launcher .zshrc sources
 ```
 
