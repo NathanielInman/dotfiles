@@ -100,7 +100,7 @@ Eleven of the widgets are front ends for apps that live in their own repos. Each
 | [Switchyard](https://github.com/NathanielInman/switchyard) | The build signal: blue at rest, amber building, green or red when it ends |  | Rust | Linux, Windows, macOS | `switchyard` |
 | [Waybill](https://github.com/NathanielInman/waybill) | Amber when a decision or a task of yours holds work up | `vit` | Rust | Linux, Windows, macOS | `waybill` |
 | [Signal Box](https://github.com/NathanielInman/credential-broker#signal-box) | A pie that drains with the soonest grant, a key while an agent asks |  | Go | Linux, Windows, macOS |  |
-| [Tablet](https://github.com/NathanielInman/tablet) | Frost only while the VPN's probes answer through it | `vpn.sh` | Rust | Linux (Windows, macOS planned) | `tablet` |
+| [Tablet](https://github.com/NathanielInman/tablet) | Frost only while the VPN's probes answer through it | `vpn.sh` | Rust | Linux, Windows, macOS | `tablet` |
 | [Logbook](https://github.com/NathanielInman/logbook) | On Air for meetings, captures, dictation and any app with the mic | `meeting-record.sh`, `screen-record.sh`, `voxtype-status.sh` | Rust | Linux, Windows, macOS |  |
 | [Layover](https://github.com/NathanielInman/layover) | The moon: dim while armed, amber while something holds the screen on | `hypridle` | Rust | Linux (Windows, macOS planned) |  |
 | [Daypress](https://github.com/NathanielInman/daypress) | The leaf: dim while active, amber while pinned or low stock, red on error | `wallpaper.sh` | Rust | Linux (Windows, macOS planned) |  |
