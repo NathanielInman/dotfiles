@@ -132,6 +132,7 @@ qrencode
 qt5-wayland
 qt6-multimedia-ffmpeg
 qt6-wayland
+restic
 ripgrep
 rsync
 rtkit
@@ -141,6 +142,7 @@ sd
 sdcv
 seahorse
 sentry-cli
+shellcheck
 slurp
 smartmontools
 smbclient
