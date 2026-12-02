@@ -27,6 +27,7 @@ do_stow_core() {
 
 do_stow_rest() {
     local p bad=()
+    [[ -e "$HOME/.gitconfig" ]] || : > "$HOME/.gitconfig"
     for p in $STOW_PACKAGES; do
         [[ $p == zsh || $p == hyprland ]] && continue
         "$SRC/install.sh" "$p" || bad+=("$p")

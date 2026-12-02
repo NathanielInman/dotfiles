@@ -9,8 +9,8 @@ fi
 [[ -f ~/.config/work/env ]] && source ~/.config/work/env
 H=${DBSQL_HOST:?set it in ~/.config/work/env}
 WH=${2:-${DBSQL_WAREHOUSE:?set it in ~/.config/work/env}}
-body=$(python3 -c 'import json,sys;print(json.dumps({"statement":sys.argv[1],"warehouse_id":sys.argv[2],"wait_timeout":"50s","format":"JSON_ARRAY","disposition":"INLINE"}))' "$1" "$WH")
-curl -s -H @<(printf 'Authorization: Bearer %s\n' "$DATABRICKS_QA_TOKEN") -H "Content-Type: application/json" -X POST "https://$H/api/2.0/sql/statements" -d "$body" | python3 -c '
+body=$(python3 -I -c 'import json,sys;print(json.dumps({"statement":sys.argv[1],"warehouse_id":sys.argv[2],"wait_timeout":"50s","format":"JSON_ARRAY","disposition":"INLINE"}))' "$1" "$WH")
+curl -s -H @<(printf 'Authorization: Bearer %s\n' "$DATABRICKS_QA_TOKEN") -H "Content-Type: application/json" -X POST "https://$H/api/2.0/sql/statements" -d "$body" | python3 -I -c '
 import json,sys
 d=json.load(sys.stdin); st=d.get("status",{})
 if st.get("state")!="SUCCEEDED": print(st.get("state"), st.get("error",d)); sys.exit(1)

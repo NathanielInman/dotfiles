@@ -399,6 +399,33 @@ setup_system() {
         fi
     fi
 
+    # Disable LLMNR in systemd-resolved so the host doesn't respond to
+    # link-local multicast name queries on untrusted networks.
+    local llmnr_src="$DOTFILES_DIR/etc/systemd/resolved.conf.d/10-no-llmnr.conf"
+    local llmnr_dst="/etc/systemd/resolved.conf.d/10-no-llmnr.conf"
+    if [[ -f "$llmnr_dst" ]] && cmp -s "$llmnr_src" "$llmnr_dst"; then
+        echo -e "  ${GREEN}[configured]${NC} systemd-resolved LLMNR disabled"
+    else
+        echo -n -e "  ${YELLOW}[available]${NC} Disable LLMNR in systemd-resolved? [y/N] "
+        if confirm; then
+            sudo install -Dm644 "$llmnr_src" "$llmnr_dst"
+            if ! in_chroot; then
+                if ip -o link show 2>/dev/null | grep -qE ': tun[0-9]+:'; then
+                    local link_if
+                    while read -r link_if; do
+                        [[ -n "$link_if" && "$link_if" != "lo" ]] || continue
+                        sudo resolvectl llmnr "$link_if" no || true
+                    done < <(ip -o link show up 2>/dev/null | awk -F': ' '{print $2}' | cut -d@ -f1)
+                else
+                    sudo systemctl try-reload-or-restart systemd-resolved
+                fi
+            fi
+            echo -e "  ${GREEN}[configured]${NC} systemd-resolved LLMNR disabled"
+        else
+            echo -e "  ${YELLOW}[skipped]${NC} systemd-resolved LLMNR"
+        fi
+    fi
+
     echo ""
     echo -e "${GREEN}System configuration complete!${NC}"
 }

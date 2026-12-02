@@ -6,7 +6,29 @@
 # The suite checks need the apps checked out beside dot-files; without them
 # there is nothing to check against, so the commit goes through.
 set -euo pipefail
+shopt -s extglob
 root="$(git rev-parse --show-toplevel)"
+
+SECRET_NAMES='@(.env|.env.*|*.env|*.env.*|.envrc|.dev.vars*|*.pem|*.key|*.p8|*.p12|*.pfx|*.jks|*.keystore|*.kdbx|*.ovpn|*.tfvars|id_rsa*|id_dsa*|id_ecdsa*|id_ed25519*|*.token|token|token.txt|token.json|*[_-]token.json|.npmrc|.pypirc|.netrc|_netrc|.pgpass|.htpasswd|.git-credentials|credentials|credentials.*|secrets.*|*service-account*.json|kubeconfig|*.kubeconfig|cookies.txt|*.har|hosts.yml|wrangler-account.json)'
+SAMPLE='*.@(example|sample|template|dist)'
+SECRET_TEXT='glpat-[A-Za-z0-9_-]{20}|glrt-[A-Za-z0-9_-]{20}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50}|AKIA[0-9A-Z]{16}|AIza[A-Za-z0-9_-]{35}|GOCSPX-[A-Za-z0-9_-]{20}|xox[abprs]-[A-Za-z0-9-]{20}|hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]+|sk-ant-[A-Za-z0-9_-]{20}|sk-proj-[A-Za-z0-9_-]{20}|[sr]k_live_[A-Za-z0-9]{20}|npm_[A-Za-z0-9]{36}|hf_[A-Za-z0-9]{30}|AGE-SECRET-KEY-1[A-Z0-9]{50,}|-----BEGIN [A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----|://[A-Za-z0-9._~%+-]+:[^[:cntrl:][:space:]/@:]{12,}@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/pre-commit.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+
+while IFS= read -r -d '' f; do
+  base="${f##*/}"
+  if [[ "$base" != $SAMPLE && "$base" == $SECRET_NAMES ]]; then
+    echo "pre-commit: refusing staged secret-named file: $f" >&2
+    exit 1
+  fi
+  git -C "$root" diff --cached -U0 --text --no-color --no-ext-diff --no-textconv -- ":(literal,top)$f" >"$WORK/diff" 2>/dev/null || true
+  LC_ALL=C grep -aE '^\+' "$WORK/diff" >"$WORK/added" || true
+  if LC_ALL=C grep -qaE -e "$SECRET_TEXT" "$WORK/added"; then
+    echo "pre-commit: refusing staged credential-like line in: $f" >&2
+    exit 1
+  fi
+done < <(git -C "$root" diff --cached --no-renames --name-only --diff-filter=ACMRT -z)
 
 # The tests of whatever changed: seconds, or a minute and a half for the home
 # backup (restic derives its key anew for every command).

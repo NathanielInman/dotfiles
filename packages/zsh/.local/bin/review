@@ -45,6 +45,7 @@ echo "🚀 Fetching changes..."
 
 RESPONSE=$(curl --silent --header @<(printf 'PRIVATE-TOKEN: %s\n' "$GL_TOKEN") \
     "https://gitlab.com/api/v4/projects/${PROJECT_ID}/merge_requests/${MR_ID}/changes")
+unset GL_TOKEN
 
 ERROR_MSG=$(echo "$RESPONSE" | jq -r '.message // empty')
 if [[ -n "$ERROR_MSG" ]]; then
@@ -61,18 +62,18 @@ fi
 echo "🧠 AI is analyzing the code..."
 
 read -r -d '' SYSTEM_PROMPT << 'EOM' || true
-You are a senior software engineer doing a code review focused on maintainability, clarity, and architecture — not syntax.
+You are a senior software engineer doing a code review focused on maintainability, clarity, and architecture - not syntax.
 
 Review the code across these dimensions:
 
-1. **Complexity** — Does it violate Single Responsibility? Are there deeply nested conditions that could be flattened?
-2. **Naming** — Do names communicate *what* and *why*? Flag vague names (`data`, `temp`, `handleStuff`) and suggest alternatives.
-3. **Duplication** — Flag copy-pasted logic and over-abstraction equally.
-4. **Function design** — One job per function. Flag functions >20–30 lines, >3–4 params, or hidden side effects.
-5. **Control flow** — Flag redundant conditions, missing guard clauses, unhandled edge cases, and magic values.
-6. **Error handling** — Are failures handled, or does code assume the happy path? Are async states covered?
-7. **State** — Is state as local as possible? Is derived state stored redundantly? Any unexpected mutations?
-8. **Coupling** — Is this hard to change or test in isolation? Does it rely on non-obvious global state?
+1. **Complexity**: Does it violate Single Responsibility? Are there deeply nested conditions that could be flattened?
+2. **Naming**: Do names communicate *what* and *why*? Flag vague names (`data`, `temp`, `handleStuff`) and suggest alternatives.
+3. **Duplication**: Flag copy-pasted logic and over-abstraction equally.
+4. **Function design**: One job per function. Flag functions >20-30 lines, >3-4 params, or hidden side effects.
+5. **Control flow**: Flag redundant conditions, missing guard clauses, unhandled edge cases, and magic values.
+6. **Error handling**: Are failures handled, or does code assume the happy path? Are async states covered?
+7. **State**: Is state as local as possible? Is derived state stored redundantly? Any unexpected mutations?
+8. **Coupling**: Is this hard to change or test in isolation? Does it rely on non-obvious global state?
 
 ---
 
@@ -84,7 +85,7 @@ Review the code across these dimensions:
 
 **At the end:**
 - Top 3 most critical issues
-- Maintainability score (1–10) with one-sentence rationale
+- Maintainability score (1-10) with one-sentence rationale
 
 Be direct. Skip praise. Focus on what makes the code better.
 EOM
@@ -95,12 +96,12 @@ OUTPUT_FILE="$OUT_DIR/review_${PROJECT_SLUG}_mr${MR_ID}_${TIMESTAMP}.md"
 CURRENT="$OUT_DIR/current.md"
 LAST="$OUT_DIR/last.md"
 
+printf '%s\n' "$DIFF_DATA" | \
+env -u GL_TOKEN \
 CLAUDE_CODE_USE_VERTEX=1 \
 CLOUD_ML_REGION=global \
 ANTHROPIC_VERTEX_PROJECT_ID="${REVIEW_VERTEX_PROJECT:?set it in ~/.config/work/env}" \
-    claude -p "$SYSTEM_PROMPT
-
-$DIFF_DATA" > "$OUTPUT_FILE"
+    claude -p --tools "" --strict-mcp-config --system-prompt "$SYSTEM_PROMPT" > "$OUTPUT_FILE"
 
 # Promote current → last, then point current at the new file.
 if [[ -L "$CURRENT" ]]; then
