@@ -157,10 +157,10 @@ do_fstab() {
         echo "/swap/swapfile none swap defaults 0 0"
         echo
         echo "# scratch and data: nofail so a dead drive cannot block boot"
-        echo "LABEL=scratch  /scratch          ext4   noatime,nofail,x-systemd.device-timeout=10s  0 2"
+        echo "LABEL=scratch  /scratch          ext4   noatime,nofail,x-systemd.device-timeout=90s  0 2"
         echo "LABEL=data     /data             btrfs  noatime,compress=zstd:1,subvol=@data,nofail,x-systemd.device-timeout=10s   0 0"
         echo "LABEL=data     /home/$RB_USER/Sites  btrfs  noatime,compress=zstd:1,subvol=@sites,nofail,x-systemd.device-timeout=10s  0 0"
-        echo "/scratch/tmp   /tmp              none   bind,x-systemd.requires-mounts-for=/scratch  0 0"
+        echo "/scratch/tmp   /tmp              none   bind,nofail,x-systemd.before=local-fs.target,x-systemd.requires-mounts-for=/scratch  0 0"
     } > /mnt/etc/fstab
     cat /mnt/etc/fstab
 }

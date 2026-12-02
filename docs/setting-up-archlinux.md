@@ -174,10 +174,10 @@ sudo mount $DATA-part1 /mnt && sudo btrfs subvolume create /mnt/@data /mnt/@site
 `/etc/fstab` additions (`nofail` so a dead drive cannot block boot; the `/tmp` line replaces Arch's tmpfs `tmp.mount` on its own):
 
 ```
-LABEL=scratch  /scratch          ext4   noatime,nofail,x-systemd.device-timeout=10s  0 2
+LABEL=scratch  /scratch          ext4   noatime,nofail,x-systemd.device-timeout=90s  0 2
 LABEL=data     /data             btrfs  noatime,compress=zstd:1,subvol=@data,nofail,x-systemd.device-timeout=10s   0 0
 LABEL=data     /home/nate/Sites  btrfs  noatime,compress=zstd:1,subvol=@sites,nofail,x-systemd.device-timeout=10s  0 0
-/scratch/tmp   /tmp              none   bind,x-systemd.requires-mounts-for=/scratch  0 0
+/scratch/tmp   /tmp              none   bind,nofail,x-systemd.before=local-fs.target,x-systemd.requires-mounts-for=/scratch  0 0
 ```
 
 From the archiso (the [one-reboot order](#rebuild-order-one-reboot)), mount them under `/mnt` and create the directories there, before pacstrap:
