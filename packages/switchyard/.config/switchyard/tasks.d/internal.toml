@@ -60,13 +60,13 @@ choices = ["all", "twinspear.com", "det-33.com", "cardsdown.com", "theoestudio.c
 [task.cf-pause.params.minutes]
 default = "60"
 
-# The ElvUI Discord bot: its /status, half an hour after each of its checks.
+# The ElvUI Discord bot: its /status, checked hourly so DST shifts never delay an alert.
 [task.elvui-status]
 label = "ElvUI bot"
 description = "Whether the ElvUI Discord bot's checks, webhook and download are working"
 tags = ["scheduled"]
 dir = "~/Sites/elvui-discord-bot"
 steps = ["scripts/check-status.sh"]
-schedule = "30 */6 * * *"
+schedule = "hourly"
 catch_up = true
 errors = ["generic"]
