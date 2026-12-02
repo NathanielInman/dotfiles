@@ -125,18 +125,15 @@ stow_package() {
     local action="$2"
     local dry_run="$3"
 
-    local stow_opts=("-v" "-t" "$TARGET_DIR" "-d" "$PACKAGES_DIR")
+    # --no-folding links files one by one and keeps every directory real. A
+    # folded ~/.config/<app> is a symlink into this public repo, so whatever
+    # the app saves beside its config (a token, once) lands in the repo. It
+    # also keeps ~/.local and ~/.cargo out of ~/Sites, and systemd ignores
+    # drop-in directories that are symlinks.
+    local stow_opts=("-v" "--no-folding" "-t" "$TARGET_DIR" "-d" "$PACKAGES_DIR")
 
     if [[ "$dry_run" == "true" ]]; then
         stow_opts+=("-n")
-    fi
-
-    # Link systemd files one by one instead of folding directories: systemd
-    # ignores drop-in dirs (foo.service.d) that are symlinks, and a folded
-    # ~/.config/systemd/user would make `systemctl --user enable` write its
-    # *.wants links into this repo.
-    if [[ -d "$PACKAGES_DIR/$pkg/.config/systemd" ]]; then
-        stow_opts+=("--no-folding")
     fi
 
     case "$action" in
@@ -147,20 +144,6 @@ stow_package() {
             if [[ "$pkg" == "zsh" && -f "$TARGET_DIR/.zshrc" && ! -L "$TARGET_DIR/.zshrc" && "$dry_run" != "true" ]]; then
                 mv "$TARGET_DIR/.zshrc" "$TARGET_DIR/.zshrc.pre-stow"
                 echo -e "  ${YELLOW}moved${NC} existing ~/.zshrc to ~/.zshrc.pre-stow"
-            fi
-            # ~/.local must stay a real directory: apps keep their data in
-            # ~/.local/share and ~/.local/state, which belongs on @home, not in
-            # this repo on the snapshotted ~/Sites subvolume. If ~/.local or
-            # ~/.local/bin is missing, stow would fold it into one symlink
-            # into packages/zsh/.local, so create both and stow links only the
-            # tracked scripts in bin/.
-            if [[ "$pkg" == "zsh" ]]; then
-                if [[ -L "$TARGET_DIR/.local" ]]; then
-                    echo -e "  ${RED}warning${NC} ~/.local is a symlink into the repo; app data is landing in ~/Sites."
-                    echo "    Move it back: see "Why ~/.local is a real directory" in docs/setting-up-archlinux.md"
-                elif [[ "$dry_run" != "true" ]]; then
-                    mkdir -p "$TARGET_DIR/.local/bin"
-                fi
             fi
             stow "${stow_opts[@]}" "$pkg"
             ;;
