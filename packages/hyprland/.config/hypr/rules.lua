@@ -86,6 +86,39 @@ hl.window_rule({
   no_initial_focus = true,
 })
 
+-- The Merciful Thing (Godot): every shot: run opens fullscreen with focus, drops
+-- to a tile and closes, once per picture. All of its windows open on workspace
+-- 10, silently; a run with no capture argument is someone playing, so that one
+-- is brought to the workspace in use. It has to work this way round: a rule
+-- can't see the command line, and one switched on from window.open_early or
+-- window.update_rules is too late to place the window.
+hl.window_rule({
+  name  = "merciful-workspace",
+  match = { class = "^The Merciful Thing$" },
+  workspace = "10 silent",
+  no_initial_focus = true,
+})
+hl.on("window.open", function(w)
+  if not w or w.class ~= "The Merciful Thing" then return end
+  local f = io.open("/proc/" .. w.pid .. "/cmdline", "rb")
+  if not f then return end
+  local cmd = f:read("a") -- NUL before each argument
+  f:close()
+  local win = "address:" .. w.address
+  local function has(arg) return cmd:find("\0" .. arg, 1, true) end
+  if not (has("shot:") or has("profile:") or has("--write-movie")) then
+    local here = hl.get_active_workspace()
+    if not here then return end
+    hl.dispatch(hl.dsp.window.move({ workspace = tostring(here.id), follow = true, window = win }))
+    hl.dispatch(hl.dsp.focus({ window = win }))
+  end
+  -- The rule drops the game's own fullscreen request; a profile needs it too, to
+  -- measure the whole screen rather than a tile.
+  if not has("shot:") then
+    hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = win }))
+  end
+end)
+
 -- Blur belongs to the bar, its drawers, Walker, swaync and SwayOSD (all styled as
 -- the bar's pills) only (see decoration.blur in options.lua): no window blurs,
 -- so Slack's GTK menus keep no halo.
