@@ -70,7 +70,8 @@ do_paru() {
 
 do_aur() {
     command -v paru >/dev/null || { echo "paru is missing"; return 1; }
-    local p flags failed=()
+    local p base commit dir flags failed=() unpinned=()
+    dir=$(mktemp -d)
     for p in $(grep -v '^#' "$SRC/pkglist/aur.txt"); do
         [[ $p == paru-bin ]] && continue
         pacman -Q "$p" &>/dev/null && continue
@@ -79,11 +80,24 @@ do_aur() {
         flags=(--needed --noconfirm --skipreview --removemake)
         # openvpn3's dbus test aborts in makepkg's sandbox; the build is fine.
         [[ $p == openvpn3 ]] && flags+=(--mflags --nocheck)
-        echo "--- AUR: $p"
-        paru -S "${flags[@]}" "$p" || failed+=("$p")
+        # Nobody reviews a PKGBUILD here, so build the commit that was reviewed
+        # on the old machine.
+        read -r base commit < <(awk -v p="$p" '$1 == p { print $2, $3 }' "$SRC/pkglist/aur.lock") || true
+        echo "--- AUR: $p ${commit:-}"
+        if [[ -z "${commit:-}" || $commit == - ]]; then
+            unpinned+=("$p")
+            paru -S "${flags[@]}" "$p" || failed+=("$p")
+        else
+            { [[ -d "$dir/$base" ]] || git clone -q "https://aur.archlinux.org/$base.git" "$dir/$base"; } \
+                && git -C "$dir/$base" checkout -q "$commit" \
+                && paru -Bi "${flags[@]}" "$dir/$base" || failed+=("$p")
+        fi
     done
+    if (( ${#unpinned[@]} )); then
+        followup "AUR packages built from today's unreviewed PKGBUILD, because pkglist/aur.lock has no commit for them: ${unpinned[*]}."
+    fi
     if (( ${#failed[@]} )); then
-        followup "AUR packages that failed: ${failed[*]}. Retry each with \`paru -S <pkg>\` (heavy ones under lowprio) and read the build error."
+        followup "AUR packages that failed at the commit in pkglist/aur.lock (often a source that has moved on): ${failed[*]}. Retry each with \`paru -S <pkg>\`, reading the PKGBUILD diff it shows (heavy ones under lowprio)."
     fi
 }
 
@@ -100,6 +114,7 @@ do_sdcv() {
     local t
     t=$(mktemp)
     curl -fsSL -o "$t" https://web.archive.org/web/20200630200122/http://download.huzheng.org/dict.org/stardict-dictd_www.dict.org_gcide-2.4.2.tar.bz2
+    echo "7ce3072763a896897f2c4d23db88619ddf11f043b1f4ae58e764f1a861690537  $t" | sha256sum -c --quiet
     sudo mkdir -p /usr/share/stardict/dic
     sudo tar -xjf "$t" -C /usr/share/stardict/dic/
     rm -f "$t"
