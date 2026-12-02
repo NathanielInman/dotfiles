@@ -59,18 +59,18 @@ usage() {
     echo ""
     echo "Options:"
     echo "  -l, --list      List all available packages"
-    echo "  -a, --all       Install all packages"
+    echo "  -a, --all       Install all packages, carrying on past any that conflict"
     echo "  -u, --unstow    Uninstall (unstow) packages"
     echo "  -r, --restow    Restow packages (useful after updates)"
     echo "  -n, --dry-run   Show what would be done without making changes"
-    echo "  -s, --setup-system  Run optional system-level configuration (requires sudo)"
+    echo "  -s, --setup-system  Run optional system-level configuration (requires sudo; no dry run)"
     echo "  -y, --yes       Answer yes to every -s prompt (unattended)"
     echo "  -h, --help      Show this help message"
     echo ""
     echo "Examples:"
     echo "  $0 -l                  # List available packages"
     echo "  $0 -a                  # Install all packages"
-    echo "  $0 nvim zsh tmux       # Install specific packages"
+    echo "  $0 nvim zsh kitty      # Install specific packages"
     echo "  $0 -u nvim             # Uninstall nvim package"
     echo "  $0 -r nvim             # Restow nvim (after pulling updates)"
     echo "  $0 -n -a               # Dry-run: show what would be installed"
@@ -91,32 +91,12 @@ list_packages() {
     echo ""
 }
 
+# True if any of the package's tracked files is linked into $HOME.
 is_stowed() {
-    local pkg="$1"
-    local pkg_dir="$PACKAGES_DIR/$pkg"
-
-    # Check for root-level dotfiles
-    for item in "$pkg_dir"/.*; do
-        if [[ -e "$item" && "$(basename "$item")" != "." && "$(basename "$item")" != ".." ]]; then
-            local target="$TARGET_DIR/$(basename "$item")"
-            if [[ -L "$target" ]]; then
-                return 0
-            fi
-        fi
-    done
-
-    # Check for .config directory items
-    if [[ -d "$pkg_dir/.config" ]]; then
-        for item in "$pkg_dir/.config"/*; do
-            if [[ -e "$item" ]]; then
-                local target="$TARGET_DIR/.config/$(basename "$item")"
-                if [[ -L "$target" ]]; then
-                    return 0
-                fi
-            fi
-        done
-    fi
-
+    local pkg="$1" f
+    while IFS= read -r f; do
+        [[ "$(readlink -f "$TARGET_DIR/${f#"$PACKAGES_DIR/$pkg/"}")" == "$f" ]] && return 0
+    done < <(find "$PACKAGES_DIR/$pkg" -type f)
     return 1
 }
 
@@ -475,6 +455,10 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ "$ACTION" == "system" ]]; then
+    if [[ "$DRY_RUN" == "true" ]]; then
+        echo -e "${RED}Error: -s has no dry run.${NC} Without -y it asks before each change."
+        exit 1
+    fi
     setup_system
     exit 0
 fi
@@ -508,9 +492,20 @@ if [[ "$DRY_RUN" == "true" ]]; then
     echo ""
 fi
 
+# One package that conflicts must not stop the rest. Not in an if/|| context,
+# so set -e still applies inside.
+FAILED=()
 for pkg in "${PACKAGES[@]}"; do
-    stow_package "$pkg" "$ACTION" "$DRY_RUN"
+    set +e
+    ( set -e; stow_package "$pkg" "$ACTION" "$DRY_RUN" )
+    (( $? == 0 )) || FAILED+=("$pkg")
+    set -e
 done
 
 echo ""
+if (( ${#FAILED[@]} )); then
+    echo -e "${RED}Not done:${NC} ${FAILED[*]}"
+    echo "Stow refuses to overwrite a real file. Move the files it names aside, then run this again for those packages."
+    exit 1
+fi
 echo -e "${GREEN}Done!${NC}"
