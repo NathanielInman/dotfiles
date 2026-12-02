@@ -60,14 +60,13 @@ choices = ["all", "twinspear.com", "det-33.com", "cardsdown.com", "theoestudio.c
 [task.cf-pause.params.minutes]
 default = "60"
 
-# The ElvUI Discord bot (~/Sites/elvui-discord-bot): /status answers 503 when no check has worked for
-# 13 hours.
+# The ElvUI Discord bot: its /status, half an hour after each of its checks.
 [task.elvui-status]
 label = "ElvUI bot"
-description = "Whether the ElvUI Discord bot's checks are working"
+description = "Whether the ElvUI Discord bot's checks, webhook and download are working"
 tags = ["scheduled"]
-dir = "~/Sites/twinspear-internal"
-steps = ["curl -sS -m 30 -w '%{stderr}%{http_code}\\n' https://theoestudio.com/status | (read -r first; echo \"$first\"; cat; [ \"$first\" = Online ] || { echo 'error: the ElvUI bot is failing, see https://theoestudio.com/status' >&2; exit 1; })"]
-schedule = "every 6h"
+dir = "~/Sites/elvui-discord-bot"
+steps = ["scripts/check-status.sh"]
+schedule = "30 */6 * * *"
 catch_up = true
 errors = ["generic"]
