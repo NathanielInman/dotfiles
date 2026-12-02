@@ -48,7 +48,7 @@ cd ~/Sites/dot-files
 ./install.sh -a              # or everything
 ```
 
-`./install.sh -u nvim` removes a package and `./install.sh -r nvim` restows it after a pull. Stow refuses to overwrite a real file, so move an existing config aside before installing over it; `-a` carries on and lists the packages it had to leave. Every directory stays real and each file is its own link, so what an app saves beside its config stays out of the clone, and a new file in a package needs `-r` to be linked. `zsh` expects [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh) cloned to `~/.oh-my-zsh`, `git` reads your name and credentials from `~/.gitconfig.local`, and `hyprland` sets NVIDIA variables when the NVIDIA driver is loaded. Stowing `waybar` alone leaves the app lamps blank until the apps are installed; see [The suite](#the-suite).
+`./install.sh -u nvim` removes a package and `./install.sh -r nvim` restows it after a pull. Stow refuses to overwrite a real file, so move an existing config aside before installing over it; `-a` carries on and lists the packages it had to leave. Every directory stays real and each file is its own link, so what an app saves beside its config stays out of the clone, and a new file in a package needs `-r` to be linked. `zsh` expects [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh) cloned to `~/.oh-my-zsh`, `git` reads your name and credentials from `~/.gitconfig`, and `hyprland` sets NVIDIA variables when the NVIDIA driver is loaded. Stowing `waybar` alone leaves the app lamps blank until the apps are installed; see [The suite](#the-suite).
 
 ## The bar
 

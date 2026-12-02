@@ -21,7 +21,7 @@ Four fixes for one TP-Link UB500 dongle:
 - USB autosuspend powered the dongle down after 2 seconds idle and dropped the mouse mid-drag, and on some boots it made the firmware download time out, leaving no controller at all. The modprobe option turns btusb autosuspend off. A udev rule setting `power/control=on` used to do this, but btusb turns autosuspend back on when it binds, after the rule has run.
 - If the firmware download still fails at boot (`bluetoothctl list` is empty, the kernel log loops on `hci0: Resetting usb device`), `bt-dongle-watchdog` replugs the dongle in software (`authorized` 0 then 1), which reloads the firmware cleanly.
 - The board's onboard MediaTek Bluetooth became the default controller and grabbed the mouse. `52-disable-onboard-bt.rules` turns it off so only the UB500 is used.
-- When the Arctis headset reconnects on its own it takes the central role, and with the PC as the peripheral A2DP audio stutters even at -20 dBm. On every new link `51-bt-force-central.rules` `bt-force-central`, which switches the PC back to central (`hcitool sr <addr> master`) and sets the link policy so the headset can't switch it again.
+- When the Arctis headset reconnects on its own it takes the central role, and with the PC as the peripheral A2DP audio stutters even at -20 dBm. On every new link `51-bt-force-central.rules` starts `bt-force-central`, which switches the PC back to central (`hcitool sr <addr> master`) and sets the link policy so the headset can't switch it again.
 
 `sudo hcitool con` should show `CENTRAL`. The [setup guide](setting-up-archlinux.md#first-boot) has the full story.
 
@@ -52,6 +52,24 @@ Rebuilds hyprpm plugins after every Hyprland upgrade so boot doesn't complain ab
 ## Hidden desktop entries
 
 `usr/share/applications/` holds `.desktop` overrides, mostly `NoDisplay=true`, to keep unwanted apps out of walker. Copy them to `/usr/share/applications/` by hand.
+
+## Desktop headroom and SysRq
+
+`etc/systemd/system/user@.service.d/50-desktop-headroom.conf`, `etc/sysctl.d/90-sysrq.conf`
+
+`install.sh -s` pins `user@.service` (interactive apps, agents and builds) off CPU core 0 (logical CPUs 0 and 8 on the 9800X3D) so Hyprland and the active terminal keep a clean core, sets `kernel.sysrq = 244` for emergency rescue keys (unraw, sync, remount, signal, reboot), and enables `systemd-oomd.service`.
+
+## Disabling LLMNR
+
+`etc/systemd/resolved.conf.d/10-no-llmnr.conf`
+
+Sets `LLMNR=no` in `systemd-resolved` so the host does not answer link-local multicast name queries on untrusted LANs. When a `tun*` interface is active, `install.sh -s` disables LLMNR per active link with `resolvectl` rather than restarting `systemd-resolved`.
+
+## Godot launchers
+
+`usr/local/bin/godot`, `usr/local/bin/godot-mono`
+
+Wrappers for the official builds unpacked in `/scratch/godot` (plain GDScript and .NET). Arch's `godot-mono` links system Embree whose AVX-512 path segfaults in occlusion culling on the Ryzen 9800X3D.
 
 ## Scheduled jobs and other scripts
 

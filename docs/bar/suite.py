@@ -84,6 +84,45 @@ def _files(root: Path, language: str) -> list[Path]:
     return [p for p in root.rglob(ext) if not {"target", "vendor", "node_modules", ".git"} & set(p.parts)]
 
 
+def _head_texts(root: Path, language: str) -> list[str] | None:
+    ext = {"Rust": ".rs", "Go": ".go"}[language]
+    skip = {"target", "vendor", "node_modules", ".git"}
+    res = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "-z", "HEAD"], capture_output=True, check=False)
+    if res.returncode != 0:
+        return None
+    shas: list[bytes] = []
+    for rec in res.stdout.split(b"\0"):
+        if not rec:
+            continue
+        meta, path_b = rec.split(b"\t", 1)
+        _mode, obj_type, sha = meta.decode("ascii").split(" ")
+        if obj_type != "blob":
+            continue
+        path = path_b.decode("utf-8", errors="replace")
+        if not path.endswith(ext) or (skip & set(Path(path).parts)):
+            continue
+        shas.append(sha.encode("ascii"))
+    if not shas:
+        return []
+    cat = subprocess.run(
+        ["git", "-C", str(root), "cat-file", "--batch"],
+        input=b"\n".join(shas) + b"\n",
+        capture_output=True,
+        check=True,
+    )
+    buf = cat.stdout
+    pos = 0
+    texts: list[str] = []
+    while pos < len(buf):
+        nl = buf.index(b"\n", pos)
+        size_bytes = int(buf[pos:nl].rsplit(b" ", 1)[1])
+        start = nl + 1
+        end = start + size_bytes
+        texts.append(buf[start:end].decode("utf-8", errors="replace"))
+        pos = end + 1
+    return texts
+
+
 # Crates the apps share from repos of their own, counted with the suite.
 SHARED = ["bar-anchor"]
 
@@ -93,8 +132,10 @@ def size(apps: list[App]) -> tuple[int, int]:
     lines = tests = 0
     trees = [(a.root, a.language) for a in apps] + [(APPS / s, "Rust") for s in SHARED if (APPS / s).is_dir()]
     for root, language in trees:
-        for p in _files(root, language):
-            text = p.read_text(encoding="utf-8", errors="replace")
+        texts = _head_texts(root, language)
+        if texts is None:
+            texts = [p.read_text(encoding="utf-8", errors="replace") for p in _files(root, language)]
+        for text in texts:
             lines += text.count("\n")
             tests += len(re.findall(r"#\[(?:tokio::)?test\]" if language == "Rust" else r"^func Test", text, re.M))
     return lines, tests

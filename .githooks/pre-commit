@@ -43,4 +43,4 @@ test_if home-backup 'rebuild/(home-backup\.(sh|exclude)|40-first-boot\.sh|config
 
 export BAR_APPS="${BAR_APPS:-$HOME/Sites}"
 compgen -G "$BAR_APPS/*/docs/assets/suite.toml" >/dev/null || exit 0
-python3 "$root/docs/bar/build.py" --check
+python3 -B "$root/docs/bar/build.py" --check

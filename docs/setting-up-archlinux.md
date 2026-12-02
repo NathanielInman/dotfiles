@@ -56,7 +56,7 @@ Do everything that doesn't need a running desktop from the archiso, so the first
    ./install.sh -s                       # in a chroot systemctl enables units and skips --now/daemon-reload
    ```
 
-   `systemctl --user` needs a running user manager, so enable the user units (`waybar`, `headset-autoswitch`, `workspace-mute`, `elephant`, `hyprpolkitagent`) from the first Hyprland terminal. PipeWire's sockets are enabled by default.
+   `systemctl --user` needs a running user manager, so enable the user units (`waybar`, `headset-autoswitch`, `workspace-mute`, `tray-activate`, `swaync-popup-watchdog.timer`, `broker-cert-renew.timer`, `elephant`, `hyprpolkitagent`) from the first Hyprland terminal. PipeWire's sockets are enabled by default.
 
 4. **Leave the chroot**, point `resolv.conf` at resolved (arch-chroot bind-mounts over it, so do it from outside), and reboot. This is the only reboot:
 
@@ -332,7 +332,7 @@ Now for installing window manager stuff (Hyprland)
 - `bc` - tiny precision calculator used for netstats averaging
 - `xdg-user-dirs` - help ensure well-known user directories are created automatically
 - `xdg-utils` - for helpful things such as mime detection
-- `yad` - GTK dialog tool; powers the waybar hotkeys (⌨) and commands cheat-sheet buttons
+- `yad` - lightweight GTK dialog tool for scripts (formerly used for waybar cheat-sheet popups, now replaced by Switchyard's shelf)
 - `wf-recorder` - screen recording backend for Logbook (Super+R, `logbook toggle screen`)
 - `hyprpicker` - screen color picker bound to Super+I
 - `swayosd` - on-screen volume/brightness popups, started from `autostart.lua` and driven by the media keys in `binds.lua`
@@ -350,13 +350,13 @@ The Elgato Key Lights are driven over their built-in HTTP API with nothing but `
 
 > A common approach is the `keylightctl` CLI, but it rediscovers the lights over mDNS on every invocation and caches nothing, which is unreliable on a multi-homed host (this machine has two NICs on the same subnet, so its mDNS library frequently queries the wrong interface and finds no lights). It is deliberately not used here.
 
-Instead the lights are addressed at their **IPv6 link-local address** (`fe80::…`), which is derived from the device MAC via EUI-64 and is therefore permanent - no DHCP lease, no discovery. The address carries a `%enp6s0` zone (the interface the lights are reachable on). To derive the address for a light, take its MAC, insert `ff:fe` in the middle, flip the universal/local bit of the first octet, and prefix `fe80::` (e.g. `3c:6a:9d:14:e8:8e` becomes `fe80::3e6a:9dff:fe14:e88e`). Confirm a light answers with:
+Instead the lights are addressed at their fixed IPv4 addresses (`192.168.20.90` for left/key at brightness 36, `192.168.20.91` for right/fill at brightness 11, both at 312 mireds / 3200K). Confirm a light answers with:
 
 ```
-curl http://[fe80::3e6a:9dff:fe14:e88e%enp6s0]:9123/elgato/accessory-info
+curl http://192.168.20.90:9123/elgato/accessory-info
 ```
 
-If lights ever change, update the two `fe80::` addresses (and the `%enp6s0` interface) in `.zshrc` and the two waybar `keylights*.sh` scripts.
+If lights ever change, update the two addresses in `.zshrc`, `packages/nushell/.config/nushell/env.nu`, and `packages/waybar/.config/waybar/scripts/keylights*.sh`.
 
 No display manager is needed. Hyprland auto-launches via `.zshrc` when logging in on tty1, and getty autologin handles the login (configured below).
 

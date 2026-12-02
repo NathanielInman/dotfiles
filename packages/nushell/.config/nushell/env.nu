@@ -22,23 +22,22 @@ carapace _carapace nushell | save --force ~/.cache/carapace/init.nu
 # GOOGLE_CLOUD_PROJECT set via local environment; tokens like GL_TOKEN live in broker
 export-env { $env.PNPM_HOME = $"($env.HOME)/.local/share/pnpm" }
 export-env { $env.PATH = ($env.PATH | split row (char esep) | prepend $env.PNPM_HOME ) }
-# Elgato Key Lights, addressed by permanent IPv6 link-local address (derived
-# from the device MAC, so no DHCP lease or mDNS discovery). %enp6s0 is the
-# interface they're on. The left light (e88f) is the key at 36, the right
-# (e88e) is fill at 11, both at 312 mireds (3200K); keep these in step with
+# Elgato Key Lights, addressed by fixed IPv4 (no mDNS discovery).
+# The left light (192.168.20.90) is key at 36, the right (192.168.20.91)
+# is fill at 11, both at 312 mireds (3200K); keep in step with .zshrc and
 # keylights-toggle.sh.
 def _keylight [addr: string, on: int, brightness: int] {
-  http put -t application/json $"http://[($addr)%enp6s0]:9123/elgato/lights" {
+  http put -t application/json $"http://($addr):9123/elgato/lights" {
     numberOfLights: 1, lights: [{on: $on, brightness: $brightness, temperature: 312}]
   } | ignore
 }
 def lightson [] {
-  _keylight "fe80::3e6a:9dff:fe14:e88f" 1 36
-  _keylight "fe80::3e6a:9dff:fe14:e88e" 1 11
+  _keylight "192.168.20.90" 1 36
+  _keylight "192.168.20.91" 1 11
 }
 def lightsoff [] {
-  _keylight "fe80::3e6a:9dff:fe14:e88f" 0 36
-  _keylight "fe80::3e6a:9dff:fe14:e88e" 0 11
+  _keylight "192.168.20.90" 0 36
+  _keylight "192.168.20.91" 0 11
 }
 
 # pnpm

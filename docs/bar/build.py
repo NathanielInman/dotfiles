@@ -966,7 +966,7 @@ def check():
     for w in warnings:
         print(f"warning: {w}")
     for e in errors:
-        print(e)
+        print(f"error: {e}", file=sys.stderr)
     sys.exit(1 if errors else 0)
 
 
