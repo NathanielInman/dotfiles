@@ -35,7 +35,7 @@ The OS disk is always wiped. Scratch and data are kept unless `WIPE_SCRATCH=1` /
 
 ## The backup it restores
 
-`home-backup.sh` runs at 03:10 and keeps a [restic](https://restic.net) repository at `~/Rime/backups/frostyarch-restic`: all of home and `~/Sites` except what `home-backup.exclude` lists (caches, build output, things a rebuild reinstalls). Live databases go in as consistent copies. It keeps 7 daily, 5 weekly and 12 monthly snapshots, checks 2% of the data every Sunday, and the Sunday `home-backup-verify` task restores a sample and compares it. A failed run turns the Switchyard lamp red.
+`home-backup.sh` runs at 03:10 and keeps a [restic](https://restic.net) repository at `~/Rime/backups/frostyarch-restic`: all of home and `~/Sites` except what `home-backup.exclude` lists (caches, build output, things a rebuild reinstalls). Live databases go in as consistent copies. Git worktrees outside home with uncommitted work go in too. A home with pieces missing is refused, and so is one that shrank by half, so what a rebuild restores was whole. It keeps 7 daily, 5 weekly and 12 monthly snapshots, notices when the last one has been deleted, checks 2% of the data every Sunday, and the Sunday `home-backup-verify` task restores a sample and compares it. [`tests/home-backup.sh`](../tests/home-backup.sh) runs the backup and the restore against a throw-away home. A failed run turns the Switchyard lamp red.
 
 ```
 rebuild/home-backup.sh snapshots
@@ -48,7 +48,9 @@ The password is random. It sits in `~/.config/home-backup/password` and, encrypt
 > [!IMPORTANT]
 > Without the YubiKey or a copy of that password the backup can't be opened. Keep a copy of the password in a password manager.
 
-`REBUILD_RESTORE=0` skips the restore. The apps and Switchyard are still checked, and what is missing is listed in the followups.
+`REBUILD_RESTORE=0` skips the restore. The apps that can't be built are then listed in the followups, and the phase stops at the last step until Switchyard runs the backups (`REBUILD_SKIP=switchyard` to go on without).
+
+`RESTORE_SNAPSHOT=<id>` restores an older snapshot. The one picked is kept in `/var/log/rebuild/restore-snapshot` for the whole rebuild, so a backup of the half-restored machine is never what gets restored.
 
 ## Critical and minor steps
 

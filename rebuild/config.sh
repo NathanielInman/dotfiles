@@ -53,7 +53,7 @@ snapper-timeline.timer snapper-cleanup.timer btrfs-scrub@-.timer btrfs-scrub@dat
 : "${RIME_LIVE_MNT:=/run/rime}"
 : "${RIME_REBUILD_DIR:=rebuild}"
 
-# YubiKey 5C (serial 39616611) PIV recipient that the backup archives and the
+# YubiKey 5C (serial 39616611) PIV recipient that the home backup's password and the
 # Claude token are encrypted to. Public key, safe to commit.
 : "${AGE_RECIPIENT:=age1yubikey1q2yaj54k5tsgxpj453spf246ymrh0yqu72kgx4daakydy9y90qvjwxzdt8e}"
 

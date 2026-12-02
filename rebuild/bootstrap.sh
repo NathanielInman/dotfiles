@@ -41,7 +41,7 @@ fi
 # shellcheck source=config.sh
 source "$SRC/rebuild/config.sh"
 
-# Rime: the stored Claude token, the backup set, and a place to keep logs.
+# Rime: the stored Claude token, the home backup, and a place to keep logs.
 CREDS=/root/rime-credentials
 mkdir -p "$RIME_LIVE_MNT"
 if ! mountpoint -q "$RIME_LIVE_MNT"; then

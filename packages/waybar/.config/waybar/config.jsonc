@@ -286,7 +286,7 @@
       "steam"
     ]
   },
-  // Tablet (~/Sites/tablet, config in packages/tablet): the VPN lamp. Dim
+  // Tablet (~/Sites/tablet, example config in packages/tablet): the VPN lamp. Dim
   // while off, frost while the tunnel is up and its probes answer, amber
   // while it connects, waits on the sign-in or an agent asks for it, orange
   // when openvpn3 says connected but nothing gets through (stale), red when

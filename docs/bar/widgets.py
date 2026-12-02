@@ -201,7 +201,7 @@ WIDGETS: dict[str, Widget] = {
         "the tunnel is up and its probes answer, amber while it connects or waits on the web sign-in or an agent's "
         "request, orange when openvpn3 says connected but nothing gets through, red when it failed or dropped. Click "
         "connects, right-click opens the drawer, middle-click checks now.",
-        "packages/tablet/.config/tablet/config.toml",
+        "packages/tablet/.config/tablet/config.example.toml",
         needs='[Tablet](https://github.com/NathanielInman/tablet), `openvpn3`',
         states={
             "off": State("\U000f0319", "off"),

@@ -306,7 +306,7 @@ Fixes for things that broke on this machine, each written up where it lives:
 - [Bluetooth headset stutters at full signal](docs/system-files.md#bluetooth-headset-stutters-at-full-signal): the PC had ended up as the peripheral. A udev rule switches it back on every link.
 - [openvpn3 ignores the DNS the server pushes](docs/openvpn3-vpn-dns.md), so internal hosts don't resolve.
 - [Don't name your launcher `start-hyprland`](docs/system-files.md#starting-hyprland-on-tty1): it shadows Hyprland's own crash watchdog.
-- [Never losing uncommitted work](docs/sites-nightly-backup.md): a 3am job commits or snapshots every dirty repo in `~/Sites`.
+- [Never losing uncommitted work](docs/sites-nightly-backup.md): a 3am job puts every dirty checkout in `~/Sites` on its remote, and an [encrypted home backup](rebuild/README.md#the-backup-it-restores) takes everything else.
 - [A Claude Code statusline](docs/setting-up-archlinux.md#claude-code-statusline) with context, usage window and cost.
 - [Drawing the README's bar from the real config](docs/bar/README.md), and adding a widget to it.
 

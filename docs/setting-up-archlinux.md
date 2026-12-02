@@ -895,7 +895,7 @@ Every command then picks them up automatically; you only add `--project "<name>"
 
 ```
 broker exec --request TR_CLI_HOST TR_CLI_USERNAME TR_CLI_PASSWORD -- sh -c \
-  'curl -s -o /dev/null -w "%{http_code}\n" -u "$TR_CLI_USERNAME:$TR_CLI_PASSWORD" "$TR_CLI_HOST/index.php?/api/v2/get_projects"'
+  'printf "user = \"%s:%s\"\n" "$TR_CLI_USERNAME" "$TR_CLI_PASSWORD" | curl -s -K - -o /dev/null -w "%{http_code}\n" "$TR_CLI_HOST/index.php?/api/v2/get_projects"'
 ```
 
 **Jira (`jira-cli`)** splits auth in two. The API token comes from the `JIRA_API_TOKEN` environment variable - the *only* secret it reads, and note there is **no** env var for the server URL - while server, login, default project and board are written to `~/.config/.jira/.config.yml` by the `jira init` wizard.
@@ -1088,7 +1088,9 @@ Now grab the dictionary file for sdcv:
 
 ```
 sudo mkdir -p /usr/share/stardict/dic/
-sudo wget -c https://web.archive.org/web/20200630200122/http://download.huzheng.org/dict.org/stardict-dictd_www.dict.org_gcide-2.4.2.tar.bz2 -O /tmp/dict.tar.bz2 && sudo tar -xvjf /tmp/dict.tar.bz2 -C /usr/share/stardict/dic/
+wget https://web.archive.org/web/20200630200122/http://download.huzheng.org/dict.org/stardict-dictd_www.dict.org_gcide-2.4.2.tar.bz2 -O /tmp/dict.tar.bz2
+echo "7ce3072763a896897f2c4d23db88619ddf11f043b1f4ae58e764f1a861690537  /tmp/dict.tar.bz2" | sha256sum -c \
+  && sudo tar -xvjf /tmp/dict.tar.bz2 -C /usr/share/stardict/dic/
 ```
 
 Now sync notes for `obsidian` into Sites:
@@ -1144,7 +1146,7 @@ sudo systemctl enable cronie.service --now
 
 The user crontab stays empty. The scheduled jobs (hourly `notes` and `tasks` sync, the 2:55am `pkglist/` refresh, the 3am `~/Sites` backup, the 3:10am [home backup](../rebuild/README.md#the-backup-it-restores)) are Switchyard tasks in `packages/switchyard/.config/switchyard/tasks.d/cron.toml`, and the 3:30am README drift check, the 3:35am check that every file here is linked, and the 4am platform sweep of every app are in `tasks.d/checks.toml`; stow puts both in place. Switchyard runs them on their schedules while you are logged in, catches up a missed run at the next login, lights the bar when one fails and keeps every run on its History tab. They show on the board's Scheduled tab; `yard ls` lists them with their next run.
 
-The nightly backup is documented in full in [`docs/sites-nightly-backup.md`](./sites-nightly-backup.md): owned repos get an atomic conventional commit + push on the current branch, every other dirty repo is snapshotted non-destructively to a `backup/auto/<host>/<branch>` ref on its remote.
+The nightly backup is documented in full in [`docs/sites-nightly-backup.md`](./sites-nightly-backup.md): owned repos get a commit and push on the current branch (tracked files only in public ones), every other dirty repo is snapshotted non-destructively to a `backup/auto/<host>/<branch>` ref on its remote.
 
 ### Network storage: Rime (TrueNAS SMB share)
 
@@ -1332,7 +1334,7 @@ broker backup -o ~/broker.backup --generate-passphrase   # old machine (touch)
 broker restore ~/broker.backup --identity ~/.config/broker/yubikey-identity.txt --force   # new machine
 ```
 
-Keep the backup file somewhere off the machine and the passphrase in a password manager. The nightly `~/Sites` backup cron also needs `~/.git-credentials` (plaintext HTTPS tokens for github.com and gitlab.com) recreated on a new machine, see [sites-nightly-backup.md](sites-nightly-backup.md#install).
+Keep the backup file somewhere off the machine and the passphrase in a password manager. The nightly `~/Sites` backup cron also needs `~/.git-credentials` (plaintext HTTPS tokens for github.com and gitlab.com) recreated on a new machine, see [sites-nightly-backup.md](sites-nightly-backup.md#install). The home backup restores that file.
 
 ## OpenVPN (DigitalTurbine CloudConnexa)
 
