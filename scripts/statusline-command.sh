@@ -32,7 +32,7 @@ get_usage_data() {
         if [ -n "$token" ]; then
             curl -s --max-time 2 \
                 -H "Accept: application/json" \
-                -H "Authorization: Bearer $token" \
+                -H @<(printf 'Authorization: Bearer %s\n' "$token") \
                 -H "anthropic-beta: oauth-2025-04-20" \
                 "https://api.anthropic.com/api/oauth/usage" > "$USAGE_CACHE.tmp" 2>/dev/null
 

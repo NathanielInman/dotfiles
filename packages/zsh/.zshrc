@@ -204,7 +204,7 @@ jira() { broker exec --request --reason "Run jira-cli." JIRA_API_TOKEN -- jira "
 trcli() { broker exec --request --reason "Run trcli." TR_CLI_HOST TR_CLI_USERNAME TR_CLI_PASSWORD -- trcli "$@"; }
 jiratransitions() {
   broker exec --request --reason "List Jira transitions for $1." JIRA_API_TOKEN -- \
-    sh -c 'curl -s -u "$(jira me):$JIRA_API_TOKEN" "https://digital-turbine.atlassian.net/rest/api/3/issue/$1/transitions"' _ "$1" \
+    sh -c 'printf "user = \"%s:%s\"\n" "$(jira me)" "$JIRA_API_TOKEN" | curl -s -K - "https://digital-turbine.atlassian.net/rest/api/3/issue/$1/transitions"' _ "$1" \
     | jq -r '.transitions[] | "\(.id)\t\(.name)"'
 }
 
