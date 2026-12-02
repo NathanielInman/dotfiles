@@ -66,6 +66,9 @@ if os.path.exists(dst):
     os.truncate(dst, 0)
 a = sqlite3.connect(f"file:{src}?mode=ro", uri=True, timeout=60)
 b = sqlite3.connect(dst)
+# No journal beside the copy: one left by a killed run would be rolled back
+# into the next copy when it is opened.
+b.execute("pragma journal_mode=off")
 a.backup(b, pages=-1)
 b.close()
 PY
