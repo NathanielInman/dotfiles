@@ -17,6 +17,7 @@ limine-snapper-sync
 nordic-theme
 openvpn3
 paru-bin
+proton-pass-cli
 scarlett2
 scarlett2-firmware
 scc

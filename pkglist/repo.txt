@@ -117,6 +117,7 @@ pacman-contrib
 pamixer
 pavucontrol
 pcsclite
+perl-image-exiftool
 pipewire
 pipewire-alsa
 pipewire-audio
@@ -139,11 +140,13 @@ scrcpy
 sd
 sdcv
 seahorse
+sentry-cli
 slurp
 smartmontools
 smbclient
 snap-pac
 snapper
+sqlcipher
 starship
 steam
 stow
