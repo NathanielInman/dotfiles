@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Is what this repo says the machine has, what the machine has? Every package
-# in packages/ that is stowed here must have every tracked file linked, with
+# in packages/, but for STOW_SKIP in rebuild/config.sh, must have every tracked file linked, with
 # no directory folded into the repo and nothing replaced by a real file, and
 # the installed copies of etc/ and usr/ must match. Runs nightly from
 # Switchyard (tasks.d/checks.toml); prints error: lines and exits 1 on drift.
@@ -9,6 +9,8 @@
 set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 home="${1:-$HOME}"
+# shellcheck source=../rebuild/config.sh
+source "$root/rebuild/config.sh"
 bad=0
 err() { printf 'error: %s\n' "$*" >&2; bad=1; }
 
@@ -24,22 +26,18 @@ cd "$root" || exit 1
 for pkg in packages/*/; do
   pkg="${pkg#packages/}"
   pkg="${pkg%/}"
-  linked=() missing=()
+  [[ " $STOW_SKIP " == *" $pkg "* ]] && continue
   while IFS= read -r -d '' f; do
     f="${f#packages/"$pkg"/}"
     ignored "$f" "$pkg" && continue
     if [[ "$(readlink -f "$home/$f")" == "$root/packages/$pkg/$f" ]]; then
-      linked+=("$f")
-      [[ -L "$home/$f" ]] || err "$pkg: a directory above ~/$f is folded into the repo"
+      [[ -L "$home/$f" ]] || err "$pkg: a directory above $home/$f is folded into the repo"
     elif [[ -e "$home/$f" ]]; then
-      missing+=("~/$f is not the repo's file")
+      err "$pkg: $home/$f is not the repo's file"
     else
-      missing+=("~/$f is not linked")
+      err "$pkg: $home/$f is not linked"
     fi
   done < <(git ls-files -z "packages/$pkg")
-  # Nothing linked at all means the package is not for this machine.
-  (( ${#linked[@]} )) || continue
-  for f in "${missing[@]}"; do err "$pkg: $f"; done
 done
 
 while IFS= read -r -d '' f; do
