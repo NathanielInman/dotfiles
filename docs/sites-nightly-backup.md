@@ -1,39 +1,33 @@
 # Nightly `~/Sites` Backup
 
-A safety-net job so that no work in `~/Sites` can be lost to a dead disk. After an
-HDD failure ate days of work, the rule is simple: every night, everything in every
-repo leaves this disk, or the run goes red and says what did not.
+Every night, the uncommitted work in each checkout directly under `~/Sites` goes to that
+repo's own remote, or the run goes red and says what did not.
 
 Script: [`scripts/cron-sites-nightly-backup.sh`](../scripts/cron-sites-nightly-backup.sh).
 Tests: [`tests/nightly-backup.sh`](../tests/nightly-backup.sh), run by the pre-commit hook.
 
+That is one of two layers. Unpushed commits, stashes, linked worktrees, nested repos,
+submodules, ignored files and folders that are not repos are the
+[home backup](../rebuild/README.md#the-backup-it-restores)'s: at 03:10 it takes everything
+in `~/Sites`, and dirty worktrees outside home, encrypted to the NAS.
+
 ## What it does
 
-Every night at 3am it walks each repo under `~/Sites`. A dirty checkout goes to its
-own remote, and how depends on who owns that remote:
-
-| Repo owner | Action | Result in the morning |
+| Repo | Action | Result in the morning |
 | --- | --- | --- |
-| `nathanielinman`, `theoestudio`, `ion-cloud`, `twinspear-games` | Commit on the branch you're on, then `git push` | Your changes are a real commit on your branch, on the remote |
+| Owned (`nathanielinman`, `theoestudio`, `ion-cloud`, `twinspear-games`) and private | Commit on the branch you're on, then `git push` | Your changes are a real commit on your branch, on the remote |
+| Owned and public | The same, tracked files only | Your edits are on the remote; new files wait for you to add them |
+| This repo | The same, only the generated files in `COMMIT_ONLY` (`pkglist/`, `lazy-lock.json`) | Everything else waits for you |
 | Anything else (e.g. work repos) | **Non-destructive snapshot** pushed to `backup/auto/<host>/<branch>` | Working tree untouched, and a copy is on the remote |
 
-Owner is matched case-insensitively against the first path segment of the `origin`
-URL (the GitHub org or top-level GitLab group). A detached head, a merge or rebase in
-progress, and a failed `git add` (a stale `index.lock`, say) get the snapshot too, so
-nothing is skipped.
+Owner is matched case-insensitively against the first path segment of the `origin` URL
+(the GitHub org or top-level GitLab group). Whether a repo is public is asked of its host
+without credentials, and no answer counts as public. A detached head, a merge or rebase in
+progress, and a failed `git add` (a stale `index.lock`, say) get the snapshot. A second
+clone of the same remote gets its own ref, `backup/auto/<host>/<branch>@<folder>`.
 
-What a push of the current checkout would miss goes to the NAS, in
-`~/Rime/backups/sites-nightly/`:
-
-| What | Where |
-| --- | --- |
-| Commits not on the remote's default branch, every stash, detached heads, and dirty linked worktrees wherever they live (`~/.t3/worktrees`, `/tmp`) | `bundles/<repo>.bundle` |
-| Folders in `~/Sites` that are not repos | `loose/<folder>.tzst` |
-
-Bundles are private on purpose. A branch may be unpushed for a reason, and a bundle
-can't publish it, clutter a work remote or bring back commits a history rewrite
-removed. Each one is verified and compared after the copy, rewritten only when
-something changed, and the one it replaces is kept for 30 days.
+This repo is the strictest because stow points apps' config at it: an edit to a tracked
+file here may be an app's, and it is public.
 
 ### The non-destructive snapshot
 
@@ -86,19 +80,6 @@ git diff HEAD refs/backups/<branch>          # what the snapshot has that you do
 git checkout refs/backups/<branch> -- path/to/file   # restore a single file
 ```
 
-From a bundle on the NAS:
-
-```bash
-b=~/Rime/backups/sites-nightly/bundles/<repo>.bundle
-git bundle list-heads $b                          # branches, stashes, worktrees
-git fetch $b '+refs/*:refs/restored/*'            # inside a clone of the repo
-git log --oneline --all --glob='refs/restored/*'
-```
-
-Branches come back as `refs/restored/heads/...`, stashes as
-`refs/restored/nightly-backup/stash/N`, and worktree files as
-`refs/restored/nightly-backup/worktree/<path>`.
-
 For owned repos that failed their upstream push (diverged branch), the work is
 committed locally **and** force-pushed to `backup/auto/<host>/<branch>` as a fallback,
 so it's recoverable the same way.
@@ -106,19 +87,21 @@ so it's recoverable the same way.
 ## Safeguards
 
 - **Every git command is checked.** An unreadable file, a corrupt index or HEAD, or a
-  failed `git add` fails the run instead of reading as "clean".
-- **Credentials are held out.** Untracked files that look like credentials (`.env`,
-  `*.token`, `*.pem`, `id_rsa*` and the rest of `SECRET_NAMES`) are left out of every
-  push and bundle and fail the run until you ignore them (`.gitignore`, or
-  `.git/info/exclude` in a repo that is not yours) or commit them by hand.
-  `ALLOW_RISKY=1` backs them up anyway.
-- **This repo commits tracked files only** (`TRACKED_ONLY`). It is public and stow
-  points apps' config at it, so an untracked file here may be an app's. Those go in the
-  bundle. A new file you want in the repo has to be added by hand.
+  failed `git add` fails the run instead of reading as "clean". A push that hangs is
+  killed after 15 minutes, and only one run goes at a time.
+- **Credentials are held out.** A new file named like a credential (`SECRET_NAMES`), or
+  an added line that looks like a token or private key (`SECRET_TEXT`), is left out of
+  every push, whether or not it is staged, and fails the run until you ignore it
+  (`.gitignore`, or `.git/info/exclude` in a repo that is not yours) or commit it by hand.
+  `ALLOW_RISKY=1` lets it go. The lists are a net with holes, so a secret still belongs
+  in broker.
+- **A half-made commit in a public repo is left alone.** When new files are staged (a hook
+  refused the commit, say), nothing is committed for you.
+- **Nested repos are left out** of the parent's commit, which would push a bare commit id
+  without their files. The home backup has them.
 - **Per-repo isolation**: a failure in one repo is logged and the run continues. At the
   end the script prints `error: not backed up: ...` and exits 1, so the Switchyard task
-  turns red instead of showing a green lamp over lost work. A missing NAS counts when
-  something needed it.
+  turns red.
 - Logs are in `~/.local/state/sites-nightly-backup/backup-<date>.log`, kept 90 days.
 
 ## Install
@@ -142,9 +125,6 @@ tab; a night the machine was off or logged out runs once at the next login.
 ```bash
 # Show what each repo would do, without committing or pushing anything
 DRY_RUN=1 ~/Sites/dot-files/scripts/cron-sites-nightly-backup.sh
-
-# Write the NAS bundles now and push nothing (before a disk swap, say)
-BUNDLE_ONLY=1 ~/Sites/dot-files/scripts/cron-sites-nightly-backup.sh
 
 # Inspect the latest log
 cat ~/.local/state/sites-nightly-backup/backup-$(date +%F).log

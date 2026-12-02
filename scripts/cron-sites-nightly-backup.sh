@@ -2,28 +2,29 @@
 #
 # cron-sites-nightly-backup.sh
 #
-# Nightly safety net so a dead disk can never again eat days of work. Walks
-# every git repo under ~/Sites and gets everything in it off this disk:
+# Puts the uncommitted work in every checkout directly under ~/Sites on that
+# repo's own remote, every night:
 #
-#   * Dirty checkout, owned repo (nathanielinman | theoestudio | ion-cloud |
-#     twinspear-games)
+#   * owned repo (nathanielinman | theoestudio | ion-cloud | twinspear-games)
 #       -> commit on the branch you're on, then push. A local commit alone
 #          wouldn't survive a dead disk.
 #
-#   * Dirty checkout, everything else (e.g. work repos)
+#   * owned and public
+#       -> the same, with tracked files only: a new file may be an app's, or
+#          not meant for everyone. In dot-files, which stow points apps at,
+#          only the generated files in COMMIT_ONLY.
+#
+#   * everything else (e.g. work repos)
 #       -> NON-DESTRUCTIVE snapshot: a commit of the dirty tree built in a
 #          throw-away index and pushed to backup/auto/<host>/<branch>, WITHOUT
 #          touching your checkout, index, HEAD or working tree.
 #
-#   * Everything git alone would lose: commits on no remote, stashes, linked
-#     worktrees wherever they are, and folders that are not repos
-#       -> a verified git bundle (or tar) on the NAS. Private on purpose: an
-#          unpushed branch may be unpushed for a reason, and a bundle cannot
-#          publish it or undo a history rewrite.
+# That is all it does. Unpushed commits, stashes, linked worktrees, nested
+# repos, submodules, ignored files and folders that are not repos are the home
+# backup's (rebuild/home-backup.sh, 03:10): everything in ~/Sites, encrypted.
 #
-# Every git command's exit status is checked. Anything that did not leave the
-# disk is named on the last line and fails the run; nothing is "clean" because
-# git could not say otherwise.
+# Every git command's exit status is checked, and whatever should have reached
+# a remote and did not is named on the last line and fails the run.
 #
 # Deliberately calls no network LLM: the backup must succeed unattended at 3am
 # even when rate-limited, so commit messages are deterministic. See
@@ -31,10 +32,10 @@
 #
 # Runs:     the Switchyard task sites-nightly-backup at 03:00 (tasks.d/cron.toml)
 # Dry run:  DRY_RUN=1 scripts/cron-sites-nightly-backup.sh
-# NAS only: BUNDLE_ONLY=1 bundles dirty checkouts too and pushes nothing
 # Tests:    tests/nightly-backup.sh
 
 set -uo pipefail
+shopt -s nullglob extglob
 
 # --- environment -------------------------------------------------------------
 # The scheduler gives almost no env, so be explicit about HOME and PATH (the
@@ -45,38 +46,33 @@ export GIT_TERMINAL_PROMPT=0
 
 # --- configuration -----------------------------------------------------------
 SITES_DIR="${SITES_DIR:-$HOME/Sites}"
-NAS_DIR="${NAS_DIR:-$HOME/Rime/backups/sites-nightly}"
-# The mount that must be up before NAS_DIR means anything.
-NAS_MOUNT="${NAS_MOUNT:-$HOME/Rime}"
 
 # Owners whose dirty checkouts are committed straight onto the current branch.
 # Matched case-insensitively against the first path segment of the remote URL.
 read -ra OWNERS <<< "${OWNERS:-nathanielinman theoestudio ion-cloud twinspear-games}"
 
-# Public repos that apps can write into (stow once folded whole config
-# directories into dot-files, and an app's token went out with a backup).
-# Only tracked files are committed here; untracked ones go in the bundle.
-read -ra TRACKED_ONLY <<< "${TRACKED_ONLY:-dot-files}"
+# Repos (by the name in their remote URL) where only these paths are committed.
+# Stow points apps' config at dot-files, so an edit there may be an app's.
+declare -A COMMIT_ONLY=(
+  [dotfiles]="pkglist packages/nvim/.config/nvim/lazy-lock.json"
+)
 
-# Untracked files that look like credentials are held out of every push and
-# bundle and fail the run until they are ignored (.gitignore, or
-# .git/info/exclude in a repo that is not yours) or committed by hand.
+# New files with names like these are held out of every push and fail the run
+# until they are ignored (.gitignore, or .git/info/exclude in a repo that is
+# not yours) or committed by hand. Matched against the lowercased base name.
 # ALLOW_RISKY=1 backs them up anyway.
-SECRET_NAMES=('.env' '*.env' '.env.*' '.dev.vars*' '*.pem' '*.key' '*.p12' '*.pfx'
-              'id_rsa*' '*id_ed25519*' '*.kdbx' '*.token' 'token' 'token.txt'
-              '*token.json' '.npmrc' '.netrc' '.git-credentials'
-              '*service-account*.json' 'wrangler-account.json')
-# Words that also turn up in ordinary source, so source files are exempt.
-SECRET_WORDS=('*credentials*' '*secret*')
-SOURCE_EXT='@(c|cc|cpp|cs|css|def|gd|go|h|html|java|js|jsx|kt|lua|md|mdx|png|py|rs|scss|sh|svg|swift|tf|ts|tsx|webp)'
-SAMPLE='@(*.example|*.sample|*.template)'
+SECRET_NAMES='@(.env|.env.*|*.env|*.env.*|.envrc|.dev.vars*|*.pem|*.key|*.p8|*.p12|*.pfx|*.jks|*.keystore|*.kdbx|*.ovpn|*.tfvars|id_rsa*|id_dsa*|id_ecdsa*|id_ed25519*|*.token|token|token.txt|token.json|*[_-]token.json|.npmrc|.pypirc|.netrc|_netrc|.pgpass|.htpasswd|.git-credentials|credentials|credentials.*|secrets.*|*service-account*.json|kubeconfig|*.kubeconfig|cookies.txt|*.har|hosts.yml|wrangler-account.json)'
+# Words that also turn up in ordinary source, anywhere in the path. Source
+# files are exempt from these, but not from the names above.
+SECRET_WORDS='*@(secret|credential|password)*'
+SOURCE_EXT='*.@(c|cc|cpp|cs|css|def|gd|go|h|html|java|js|jsx|kt|lua|md|mdx|png|py|rs|scss|sh|svg|swift|tf|ts|tsx|webp)'
+SAMPLE='*.@(example|sample|template|dist)'
 ALLOW_RISKY="${ALLOW_RISKY:-0}"
+# And lines like these, wherever they are added.
+SECRET_TEXT='glpat-[A-Za-z0-9_-]{20}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50}|AKIA[0-9A-Z]{16}|AIza[A-Za-z0-9_-]{35}|xox[abprs]-[A-Za-z0-9-]{20}|sk-ant-[A-Za-z0-9_-]{20}|sk_live_[A-Za-z0-9]{20}|npm_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----|//[^/ :@]+:[^/ @]{12,}@[a-z0-9.-]+\.[a-z]+'
 
-# Loose folders over this size fail the run instead of filling the NAS.
-LOOSE_MAX_MB="${LOOSE_MAX_MB:-4096}"
-KEEP_DAYS="${KEEP_DAYS:-30}"
+PUSH_TIMEOUT="${PUSH_TIMEOUT:-900}"
 DRY_RUN="${DRY_RUN:-0}"
-BUNDLE_ONLY="${BUNDLE_ONLY:-0}"
 
 # --- logging -----------------------------------------------------------------
 LOG_DIR="${LOG_DIR:-$HOME/.local/state/sites-nightly-backup}"
@@ -89,8 +85,12 @@ trap 'rm -rf "$WORK"' EXIT
 
 log() { printf '%s %s\n' "$(date '+%H:%M:%S')" "$*" | tee -a "$LOG_FILE"; }
 
-failed=() # what did not leave the disk
+failed=() # what should have reached a remote and did not
 fail() { log "  !!! $1"; failed+=("$1"); }
+
+# One at a time; the home backup waits for this lock too.
+exec 9>"$LOG_DIR/lock"
+flock -n 9 || { echo "error: another run is still going" >&2; exit 1; }
 
 # --- helpers -----------------------------------------------------------------
 
@@ -102,19 +102,24 @@ push() {
   local repo="$1" opts=()
   shift
   [[ "${URL,,}" == *gitlab* ]] && opts=(-o ci.skip)
-  git -C "$repo" push --no-verify "${opts[@]}" "$@" >>"$LOG_FILE" 2>&1
+  # A remote that hangs must not hold up the rest of the night.
+  timeout -k 10 "$PUSH_TIMEOUT" git -C "$repo" push --no-verify "${opts[@]}" "$@" >>"$LOG_FILE" 2>&1 9>&-
 }
 
-# Lowercased first path segment of a remote URL (the github org / gitlab top
-# group). Handles https://, ssh:// and scp-style git@host:owner/repo forms.
-repo_owner() {
-  local url="$1" path
+# Sets OWNER and REPO_NAME from a remote URL, lowercased: the first path
+# segment (the github org or gitlab top group) and the last. Handles https://,
+# ssh:// and scp-style git@host:owner/repo forms.
+url_parts() {
+  local url="${1,,}"
   url="${url#*://}"
   url="${url#*@}"
   url="${url/://}"
-  path="${url#*/}"
-  path="${path%%/*}"
-  printf '%s' "${path,,}"
+  url="${url%/}"
+  url="${url%.git}"
+  url="${url#*/}"
+  OWNER="${url%%/*}"
+  REPO_NAME="${url##*/}"
+  : "${REPO_NAME:=unnamed}"
 }
 
 in_list() {
@@ -122,6 +127,24 @@ in_list() {
   shift
   for a in "$@"; do [[ "$want" == "$a" ]] && return 0; done
   return 1
+}
+
+# Can anyone read this repo? Asked without credentials, of the host it is
+# already on. Anything but a clear no counts as yes.
+is_public() {
+  local url="$1" path code
+  if [[ -n "${PUBLIC_REPOS+set}" ]]; then # the tests' answer
+    # shellcheck disable=SC2086
+    in_list "$2" $PUBLIC_REPOS
+    return
+  fi
+  path="${url#*://}"; path="${path#*@}"; path="${path/://}"; path="${path%.git}"
+  [[ "$path" == @(github.com|gitlab.com)/* ]] || return 1
+  code="$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' "https://$path" </dev/null)"
+  case "$path" in
+    github.com/*) [[ "$code" != 404 ]] ;;
+    *) [[ "$code" != @(302|404) ]] ;; # GitLab sends a private one to its sign-in
+  esac
 }
 
 # True if a merge/rebase/cherry-pick/revert is mid-flight: committing then
@@ -134,72 +157,109 @@ op_in_progress() {
 }
 
 is_risky() {
-  local base="${1##*/}" pat
+  local path="${1,,}" base
+  base="${path##*/}"
   # shellcheck disable=SC2053
   [[ "$base" == $SAMPLE ]] && return 1
-  for pat in "${SECRET_NAMES[@]}"; do
-    # shellcheck disable=SC2053
-    [[ "$base" == $pat ]] && return 0
-  done
   # shellcheck disable=SC2053
-  [[ "$base" == *.$SOURCE_EXT ]] && return 1
-  for pat in "${SECRET_WORDS[@]}"; do
-    # shellcheck disable=SC2053
-    [[ "$base" == $pat ]] && return 0
-  done
-  return 1
+  [[ "$base" == $SECRET_NAMES ]] && return 0
+  # shellcheck disable=SC2053
+  [[ "$path" == $SECRET_WORDS && "$base" != $SOURCE_EXT ]]
 }
 
-# Fills EXCLUDES with pathspecs for risky untracked files. $2 names the
-# checkout in the failure.
-scan_risky() {
-  local repo="$1" what="$2" f list="$WORK/untracked"
-  EXCLUDES=()
-  if ! git -C "$repo" ls-files -z --others --exclude-standard >"$list" 2>>"$LOG_FILE"; then
-    fail "$what (cannot list untracked files)"
-    return
+# Looks at everything this run could newly publish: files that are not in
+# HEAD, staged or not, and added lines. Fills EXCLUDES with pathspecs to hold
+# out, and sets STAGED_NEW when something not in HEAD is already staged and
+# STAGED_RISKY when that something must not go.
+scan() {
+  local repo="$1" name="$2" f staged
+  EXCLUDES=() STAGED_NEW=0 STAGED_RISKY=0
+  # Added in the index relative to HEAD, then files git does not know.
+  if ! git -C "$repo" diff --cached --no-renames --name-only --diff-filter=A -z HEAD >"$WORK/staged" 2>>"$LOG_FILE" \
+     || ! git -C "$repo" diff --no-renames --name-only --diff-filter=A -z >>"$WORK/staged" 2>>"$LOG_FILE" \
+     || ! git -C "$repo" ls-files -z --others --exclude-standard --full-name ":/" >"$WORK/others" 2>>"$LOG_FILE"; then
+    fail "$name (cannot list its new files)"
+    return 1
   fi
+  local top
+  top="$(git -C "$repo" rev-parse --show-toplevel)" || return 1
+  for staged in 1 0; do
+    while IFS= read -r -d '' f; do
+      (( staged )) && STAGED_NEW=1
+      # A repo inside this one would be pushed as a bare commit id, without
+      # its files. The home backup has it.
+      if [[ "$f" == */ ]]; then
+        log "  nested repo left to the home backup: $f"
+        EXCLUDES+=(":(exclude,literal,top)${f%/}")
+        continue
+      fi
+      if is_risky "$f"; then
+        hold "$name" "$f" "is named like a credential" || continue
+      elif [[ -f "$top/$f" && ! -L "$top/$f" ]] && grep -qIE -e "$SECRET_TEXT" -- "$top/$f" 2>/dev/null; then
+        hold "$name" "$f" "has a line that looks like a credential" || continue
+      else
+        continue
+      fi
+      (( staged )) && STAGED_RISKY=1
+    done < <(cat "$WORK/$([[ $staged == 1 ]] && echo staged || echo others)")
+  done
+  # Lines added to files that are already tracked.
   while IFS= read -r -d '' f; do
-    is_risky "$f" || continue
-    if [[ "$ALLOW_RISKY" == 1 ]]; then
-      log "  ! risky untracked file backed up (ALLOW_RISKY=1): $f"
-    else
-      EXCLUDES+=(":(exclude,literal,top)$f")
-      fail "$what (held out $f, which looks like a credential; ignore it or commit it by hand)"
-    fi
-  done <"$list"
+    git -C "$top" diff HEAD -U0 --no-color --no-ext-diff --no-textconv -- ":(literal,top)$f" 2>/dev/null \
+      | grep -E '^\+' | grep -qIE -e "$SECRET_TEXT" || continue
+    hold "$name" "$f" "adds a line that looks like a credential" || continue
+    git -C "$repo" diff --cached --quiet -- ":(literal,top)$f" 2>/dev/null || STAGED_RISKY=1
+  done < <(git -C "$repo" diff HEAD --no-renames --name-only --diff-filter=M -z 2>>"$LOG_FILE")
+  return 0
 }
 
-# Builds a commit of a checkout's whole tree in a throw-away index and prints
-# its hash. Never touches the real index, HEAD, branch or files. Dates come
-# from HEAD so an unchanged tree gives the same commit every night. Returns 2
-# when the commit is missing files git could not read. $3 is -u for tracked
-# files only.
+# hold <repo> <file> <why>: hold it out and fail, or with ALLOW_RISKY let it go
+# (returns 1).
+hold() {
+  if [[ "$ALLOW_RISKY" == 1 ]]; then
+    log "  ! backed up anyway (ALLOW_RISKY=1): $2 $3"
+    return 1
+  fi
+  EXCLUDES+=(":(exclude,literal,top)$2")
+  fail "$1 (held out $2, which $3; ignore it or commit it by hand)"
+}
+
+# Builds a commit of a checkout's tree in a throw-away index and prints its
+# hash; $3 is -A, or -u for tracked files only. Never touches the real index,
+# HEAD, branch or files. Dates come from HEAD so an unchanged tree gives the
+# same commit every night. Returns 2 when the commit is missing files git
+# could not read.
 snapshot() {
-  local repo="$1" msg="$2" what="${3:--A}" idx="$WORK/index" tree when rc=0
+  local repo="$1" msg="$2" what="$3" idx="$WORK/index" tree when rc=0 top
   rm -f "$idx" "$idx.lock"
-  GIT_INDEX_FILE="$idx" git -C "$repo" read-tree HEAD 2>>"$LOG_FILE" || return 1
-  GIT_INDEX_FILE="$idx" git -C "$repo" add "$what" --ignore-errors -- "$(git -C "$repo" rev-parse --show-toplevel)" \
-    "${EXCLUDES[@]}" >>"$LOG_FILE" 2>&1 || rc=2
-  tree="$(GIT_INDEX_FILE="$idx" git -C "$repo" write-tree 2>>"$LOG_FILE")" || return 1
-  when="$(git -C "$repo" show -s --format=%cI HEAD)" || return 1
+  top="$(git -C "$repo" rev-parse --show-toplevel 2>>"$LOG_FILE")" || return 1
+  GIT_INDEX_FILE="$idx" git -C "$top" read-tree HEAD 2>>"$LOG_FILE" || return 1
+  GIT_INDEX_FILE="$idx" git -C "$top" add "$what" --ignore-errors -- . "${EXCLUDES[@]}" >>"$LOG_FILE" 2>&1 || rc=2
+  tree="$(GIT_INDEX_FILE="$idx" git -C "$top" write-tree 2>>"$LOG_FILE")" || return 1
+  when="$(git -C "$top" show -s --format=%cI HEAD)" || return 1
   # An add that failed and staged nothing has captured nothing.
-  if (( rc == 2 )) && [[ "$tree" == "$(git -C "$repo" rev-parse 'HEAD^{tree}')" ]]; then return 1; fi
+  if [[ "$tree" == "$(git -C "$top" rev-parse 'HEAD^{tree}')" ]]; then return $(( rc == 2 ? 1 : 3 )); fi
   GIT_AUTHOR_DATE="$when" GIT_COMMITTER_DATE="$when" \
-    git -C "$repo" commit-tree "$tree" -p HEAD -m "$msg" 2>>"$LOG_FILE" || return 1
+    git -C "$top" commit-tree "$tree" -p HEAD -m "$msg" 2>>"$LOG_FILE" || return 1
   return "$rc"
 }
 
 # Work repos, detached heads and interrupted operations: push a snapshot.
 snapshot_and_push() {
-  local repo="$1" branch="$2" name="$3" commit rc what=-A
-  in_list "$name" "${TRACKED_ONLY[@]}" && what=-u
-  local ref="refs/heads/backup/auto/$HOST/${branch:-detached}"
+  local repo="$1" branch="$2" name="$3" what="$4" commit rc ref
+  ref="refs/heads/backup/auto/$HOST/${branch:-detached}"
+  # A second clone of the same remote needs a ref of its own.
+  [[ "${name,,}" == "$REPO_NAME" ]] || ref+="@$name"
+  # A snapshot of dot-files would carry the edits COMMIT_ONLY keeps back.
+  if [[ -n "${COMMIT_ONLY[$REPO_NAME]:-}" ]]; then log "  left to the home backup"; return; fi
   if [[ "$DRY_RUN" == 1 ]]; then log "  [dry-run] would snapshot -> $ref"; return; fi
 
   commit="$(snapshot "$repo" "chore(backup): nightly snapshot $SKIP_CI_TAG" "$what")"
   rc=$?
-  if (( rc == 1 )); then fail "$name (could not build a snapshot)"; return; fi
+  case $rc in
+    1) fail "$name (could not build a snapshot)"; return ;;
+    3) log "  nothing here to push"; return ;;
+  esac
   if push "$repo" --force origin "$commit:$ref"; then
     log "  snapshot pushed -> $ref"
   else
@@ -212,13 +272,37 @@ snapshot_and_push() {
 # rejected (diverged), force-push a backup ref so the work still leaves the
 # disk.
 commit_and_push() {
-  local repo="$1" branch="$2" name="$3" add=(-A)
-  in_list "$name" "${TRACKED_ONLY[@]}" && add=(-u)
+  local repo="$1" branch="$2" name="$3" what="$4" paths=(.) ref
+  # A credential somebody already staged would ride along in a commit. A
+  # snapshot starts from HEAD, so it can leave it out.
+  if (( STAGED_RISKY )); then
+    log "  ! a held-out file is staged; taking a snapshot without it"
+    snapshot_and_push "$repo" "$branch" "$name" "$what"
+    return
+  fi
+  # Half a commit: a hook that refused it, or someone mid-commit.
+  if [[ "$what" == -u ]] && (( STAGED_NEW )); then
+    log "  new files are staged in a public repo; left as they are for you to commit"
+    return
+  fi
+  if [[ -n "${COMMIT_ONLY[$REPO_NAME]:-}" ]]; then
+    read -ra paths <<< "${COMMIT_ONLY[$REPO_NAME]}"
+    if ! git -C "$repo" diff --cached --quiet 2>>"$LOG_FILE"; then
+      log "  something is staged; left as it is for you to commit"
+      return
+    fi
+    # Pathspecs must exist, or git add refuses them all.
+    local p have=()
+    for p in "${paths[@]}"; do [[ -n "$(git -C "$repo" ls-files -- "$p" 2>/dev/null)" ]] && have+=("$p"); done
+    (( ${#have[@]} )) || { log "  nothing to commit"; return; }
+    paths=("${have[@]}")
+  fi
   if [[ "$DRY_RUN" == 1 ]]; then log "  [dry-run] would commit on '$branch' and push"; return; fi
 
-  if ! git -C "$repo" add "${add[@]}" -- . "${EXCLUDES[@]}" >>"$LOG_FILE" 2>&1; then
+  if ! git -C "$repo" add "$what" -- "${paths[@]}" "${EXCLUDES[@]}" >>"$LOG_FILE" 2>&1; then
+    if [[ -n "${COMMIT_ONLY[$REPO_NAME]:-}" ]]; then fail "$name (git add failed)"; return; fi
     log "  ! git add failed; taking a snapshot instead"
-    snapshot_and_push "$repo" "$branch" "$name"
+    snapshot_and_push "$repo" "$branch" "$name" "$what"
     return
   fi
   git -C "$repo" diff --cached --quiet 2>>"$LOG_FILE"
@@ -227,175 +311,25 @@ commit_and_push() {
     1) ;;
     *) fail "$name (git diff failed)"; return ;;
   esac
-  if ! git -C "$repo" commit --no-verify -m "chore: nightly backup $TS $SKIP_CI_TAG" >>"$LOG_FILE" 2>&1; then
+  if ! git -C "$repo" commit --no-verify -m "chore: nightly backup $TS $SKIP_CI_TAG" >>"$LOG_FILE" 2>&1 9>&-; then
     fail "$name (commit failed)"
     return
   fi
+  ref="refs/heads/backup/auto/$HOST/$branch"
   if push "$repo" origin "HEAD:refs/heads/$branch"; then
     log "  committed + pushed on '$branch'"
-  elif push "$repo" --force origin "HEAD:refs/heads/backup/auto/$HOST/$branch"; then
-    log "  upstream push rejected; committed locally + pushed -> backup/auto/$HOST/$branch"
+  elif push "$repo" --force origin "HEAD:$ref"; then
+    log "  upstream push rejected; committed locally + pushed -> $ref"
   else
     fail "$name (committed locally but both pushes failed)"
   fi
 }
 
-# --- the NAS -----------------------------------------------------------------
-nas_state=unknown
-nas_ready() {
-  if [[ $nas_state == unknown ]]; then
-    nas_state=down
-    # Listing it wakes the automount; a share that is not mounted is an
-    # ordinary empty directory on this same disk, which must not count.
-    if timeout 45 ls "$NAS_MOUNT" >/dev/null 2>&1 \
-       && { [[ "${NAS_ANY:-0}" == 1 ]] || mountpoint -q "$NAS_MOUNT"; } \
-       && timeout 45 mkdir -p "$NAS_DIR/bundles" "$NAS_DIR/loose"; then
-      nas_state=up
-    fi
-  fi
-  [[ $nas_state == up ]]
-}
-
-# put <local file> <NAS path>: rotate the old copy, copy, compare.
-put() {
-  local src="$1" dst="$2" old
-  if [[ -e "$dst" ]]; then
-    # Touched so that KEEP_DAYS counts from the day it was replaced.
-    old="${dst%.*}.$(date +%F-%H%M%S).${dst##*.}"
-    mv -f -- "$dst" "$old" && touch -- "$old" || return 1
-  fi
-  cp -- "$src" "$dst.part" && cmp -s -- "$src" "$dst.part" && mv -f -- "$dst.part" "$dst"
-}
-
-# What to leave out of a bundle: the default branch on the remote, which is
-# never rewritten. Other remote-tracking refs can be stale (a merged branch
-# deleted upstream), and a bundle that needs them would not restore.
-bundle_base() {
-  local r
-  for r in refs/remotes/origin/HEAD refs/remotes/origin/main refs/remotes/origin/master; do
-    git -C "$1" rev-parse -q --verify "$r^{commit}" >/dev/null 2>&1 && { printf '%s' "$r"; return; }
-  done
-}
-
-TEMP_REFS=refs/nightly-backup
-drop_temp_refs() {
-  local r
-  git -C "$1" for-each-ref --format='%(refname)' "$TEMP_REFS" 2>/dev/null |
-    while read -r r; do git -C "$1" update-ref -d "$r"; done
-}
-
-# Bundles every commit that is not on the remote's default branch: local
-# branches, stashes, detached heads, and snapshots of dirty linked worktrees.
-# Skipped when nothing changed since the last bundle.
-bundle_local() {
-  local repo="$1" name="$2" base revs tips wt head commit rc i file
-  local main_top list="$WORK/worktrees"
-  drop_temp_refs "$repo"
-  main_top="$(git -C "$repo" rev-parse --show-toplevel 2>/dev/null)"
-
-  if ! git -C "$repo" worktree list --porcelain -z >"$list" 2>>"$LOG_FILE"; then
-    fail "$name (cannot list worktrees)"
-    return
-  fi
-  while IFS= read -r -d '' wt; do
-    [[ "$wt" == worktree\ * ]] || continue
-    wt="${wt#worktree }"
-    [[ -e "$wt/.git" ]] || continue # deleted, waiting for git worktree prune
-    i="$(printf '%s' "$wt" | tr -c 'A-Za-z0-9_-' '-')"
-    i="${i#-}"
-    if ! head="$(git -C "$wt" rev-parse -q --verify HEAD 2>>"$LOG_FILE")"; then
-      fail "$name (worktree $wt has no readable HEAD)"
-      continue
-    fi
-    git -C "$wt" symbolic-ref -q HEAD >/dev/null || git -C "$repo" update-ref "$TEMP_REFS/head/$i" "$head"
-    # The main checkout is pushed above, unless only its tracked files were.
-    if [[ "$wt" == "$main_top" && "$BUNDLE_ONLY" != 1 ]] && ! in_list "$name" "${TRACKED_ONLY[@]}"; then continue; fi
-    if ! file="$(git -C "$wt" status --porcelain 2>>"$LOG_FILE")"; then
-      fail "$name (cannot read worktree $wt)"
-      continue
-    fi
-    [[ -z "$file" ]] && continue
-    scan_risky "$wt" "$wt"
-    commit="$(snapshot "$wt" "chore(backup): $wt")"
-    rc=$?
-    if (( rc == 1 )); then fail "$name (could not snapshot worktree $wt)"; continue; fi
-    (( rc == 2 )) && fail "$name (some files in worktree $wt could not be read)"
-    git -C "$repo" update-ref "$TEMP_REFS/worktree/$i" "$commit"
-    log "$name: worktree $wt is dirty, snapshot goes in the bundle"
-  done <"$list"
-  i=0
-  while read -r commit; do
-    git -C "$repo" update-ref "$TEMP_REFS/stash/$i" "$commit"
-    i=$((i + 1))
-  done < <(git -C "$repo" reflog show --format=%H refs/stash 2>/dev/null)
-
-  base="$(bundle_base "$repo")"
-  revs=(--branches "--glob=$TEMP_REFS/*")
-  [[ -n "$base" ]] && revs+=(--not "$base")
-  if ! file="$(git -C "$repo" rev-list "${revs[@]}" 2>>"$LOG_FILE")"; then
-    fail "$name (cannot read its history)"
-    drop_temp_refs "$repo"
-    return
-  fi
-  if [[ -z "$file" ]]; then
-    drop_temp_refs "$repo"
-    return
-  fi
-  tips="$(git -C "$repo" for-each-ref --format='%(objectname) %(refname)' refs/heads "$TEMP_REFS")"
-  if [[ "$DRY_RUN" == 1 ]]; then
-    log "$name: [dry-run] would bundle $(wc -l <<<"$file") local-only commit(s)"
-    drop_temp_refs "$repo"
-    return
-  fi
-  if ! nas_ready; then
-    fail "$name ($(wc -l <<<"$file") local-only commits, and $NAS_MOUNT is not mounted)"
-  elif [[ -e "$NAS_DIR/bundles/$name.bundle" && "$(cat "$NAS_DIR/bundles/$name.tips" 2>/dev/null)" == "$tips" ]]; then
-    log "$name: bundle already current"
-  elif ! git -C "$repo" bundle create -q "$WORK/b.bundle" "${revs[@]}" >>"$LOG_FILE" 2>&1 \
-       || ! git -C "$repo" bundle verify -q "$WORK/b.bundle" >>"$LOG_FILE" 2>&1; then
-    fail "$name (could not bundle its local-only commits)"
-  elif put "$WORK/b.bundle" "$NAS_DIR/bundles/$name.bundle" \
-       && printf '%s\n' "$tips" >"$NAS_DIR/bundles/$name.tips"; then
-    log "$name: bundled $(wc -l <<<"$file") local-only commit(s) -> $NAS_DIR/bundles/$name.bundle"
-  else
-    fail "$name (could not copy its bundle to the NAS)"
-  fi
-  rm -f "$WORK/b.bundle"
-  drop_temp_refs "$repo"
-}
-
-# A folder that is not a repo: its files, minus any checkouts inside it.
-backup_loose() {
-  local dir="$1" name="$2" size sum args=() c
-  while IFS= read -r c; do args+=("--exclude=$(printf '%s' "${c#"$SITES_DIR"/}" | sed 's/[][*?\\]/\\&/g')"); done \
-    < <(find "$dir" -mindepth 2 -name .git -printf '%h\n' 2>/dev/null)
-  args+=('--exclude=node_modules' '--exclude=__pycache__')
-  sum="$(tar -C "$SITES_DIR" "${args[@]}" -cvf /dev/null --full-time --sort=name -- "$name" 2>>"$LOG_FILE" \
-    | grep -v '/$')"
-  [[ -z "$sum" ]] && { log "$name: not a repo, nothing in it"; return; }
-  size="$(tar -C "$SITES_DIR" "${args[@]}" -cf - -- "$name" 2>/dev/null | wc -c)"
-  size=$((size / 1048576))
-  if [[ "$DRY_RUN" == 1 ]]; then log "$name: [dry-run] would archive ($size MB, not a repo)"; return; fi
-  if (( size > LOOSE_MAX_MB )); then fail "$name (not a repo, $size MB is over LOOSE_MAX_MB)"; return; fi
-  if ! nas_ready; then fail "$name (not a repo, and $NAS_MOUNT is not mounted)"; return; fi
-  sum="$(cd "$SITES_DIR" && find "$name" -type f -printf '%p %s %T@\n' | sort | sha256sum)"
-  if [[ -e "$NAS_DIR/loose/$name.tzst" && "$(cat "$NAS_DIR/loose/$name.sum" 2>/dev/null)" == "$sum" ]]; then
-    log "$name: not a repo, archive already current"
-  elif tar -C "$SITES_DIR" "${args[@]}" --zstd -cf "$WORK/l.tzst" -- "$name" 2>>"$LOG_FILE" \
-       && put "$WORK/l.tzst" "$NAS_DIR/loose/$name.tzst" \
-       && printf '%s\n' "$sum" >"$NAS_DIR/loose/$name.sum"; then
-    log "$name: not a repo, archived -> $NAS_DIR/loose/$name.tzst ($size MB)"
-  else
-    fail "$name (not a repo, and archiving it failed)"
-  fi
-  rm -f "$WORK/l.tzst"
-}
-
 # --- one repo ----------------------------------------------------------------
 backup_repo() {
-  local repo="$1" name="$2" branch owner state
+  local repo="$1" name="$2" branch owner state what=-A
   if ! git -C "$repo" rev-parse -q --verify 'HEAD^{commit}' >/dev/null 2>&1; then
-    # A brand new repo has nothing to lose only while it is empty.
+    # A brand new repo has nothing to push only while it is empty.
     if [[ -z "$(find "$repo" -mindepth 1 -maxdepth 1 ! -name .git -print -quit)" ]] \
        && [[ -z "$(git -C "$repo" rev-list --all -n1 2>/dev/null)" ]]; then
       log "$name: empty, no commits yet"
@@ -404,66 +338,47 @@ backup_repo() {
     fi
     return
   fi
-  if ! state="$(git -C "$repo" status --porcelain 2>>"$LOG_FILE")"; then
+  if ! state="$(git -C "$repo" -c status.showUntrackedFiles=normal status --porcelain 2>>"$LOG_FILE")"; then
     fail "$name (git status failed)"
     return
   fi
+  if [[ -z "$state" ]]; then log "$name: clean"; return; fi
   URL="$(git -C "$repo" remote get-url origin 2>/dev/null)"
-  if [[ -z "$state" ]]; then
-    log "$name: clean"
-  elif [[ "$BUNDLE_ONLY" == 1 ]]; then
-    log "$name: dirty, not pushed (BUNDLE_ONLY)"
-  elif [[ -z "$URL" ]]; then
+  if [[ -z "$URL" ]]; then
     fail "$name (dirty, and it has no origin to push to)"
-  else
-    branch="$(git -C "$repo" symbolic-ref --quiet --short HEAD 2>/dev/null)"
-    owner="$(repo_owner "$URL")"
-    log "$name: dirty (owner=$owner branch=${branch:-<detached>})"
-    scan_risky "$repo" "$name"
-    if op_in_progress "$repo"; then
-      log "  merge or rebase in progress -> snapshot"
-      snapshot_and_push "$repo" "$branch" "$name"
-    elif in_list "$owner" "${OWNERS[@]}" && [[ -n "$branch" ]]; then
-      commit_and_push "$repo" "$branch" "$name"
-    else
-      snapshot_and_push "$repo" "$branch" "$name"
-    fi
+    return
   fi
-  bundle_local "$repo" "$name"
+  url_parts "$URL"
+  owner="$OWNER"
+  branch="$(git -C "$repo" symbolic-ref --quiet --short HEAD 2>/dev/null)"
+  if in_list "$owner" "${OWNERS[@]}" && is_public "$URL" "$REPO_NAME"; then what=-u; fi
+  log "$name: dirty (owner=$owner branch=${branch:-<detached>}$([[ $what == -u ]] && echo ' public'))"
+  scan "$repo" "$name" || return
+  if op_in_progress "$repo"; then
+    log "  merge or rebase in progress -> snapshot"
+  elif in_list "$owner" "${OWNERS[@]}" && [[ -n "$branch" ]]; then
+    commit_and_push "$repo" "$branch" "$name" "$what"
+    return
+  fi
+  snapshot_and_push "$repo" "$branch" "$name" "$what"
 }
 
 # --- main --------------------------------------------------------------------
-shopt -s nullglob extglob
 log "=== nightly ~/Sites backup ($TS) host=$HOST dry_run=$DRY_RUN ==="
 
 seen=0
 for dir in "$SITES_DIR"/*/; do
   dir="${dir%/}"
-  seen=$((seen + 1))
   if [[ -d "$dir/.git" ]]; then
+    seen=$((seen + 1))
     backup_repo "$dir" "${dir##*/}"
-  elif [[ -f "$dir/.git" ]]; then
-    # A linked worktree: its repo's bundle covers it, if that repo is here.
-    main="$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
-    main="${main%/.git}"
-    if [[ "${main%/*}" != "$SITES_DIR" ]]; then
-      if [[ -d "$main/.git" ]]; then backup_repo "$main" "${main##*/}"; else fail "${dir##*/} (a worktree whose repo is gone)"; fi
-    fi
-  else
-    for sub in "$dir"/*/; do
-      [[ -d "$sub.git" ]] && backup_repo "${sub%/}" "${dir##*/}--$(basename "$sub")"
-    done
-    backup_loose "$dir" "${dir##*/}"
   fi
 done
-(( seen > 0 )) || fail "$SITES_DIR (empty or not mounted)"
-
-[[ $nas_state == up ]] && find "$NAS_DIR/bundles" "$NAS_DIR/loose" -type f \
-  -regex '.*\.[0-9]+-[0-9]+-[0-9]+-[0-9]+\.\(bundle\|tzst\)' -mtime "+$KEEP_DAYS" -delete
+(( seen > 0 )) || fail "$SITES_DIR (no repos: empty, or not mounted)"
 find "$LOG_DIR" -name 'backup-*.log' -mtime +90 -delete
 
-# Anything left on this disk alone fails the run, so Switchyard turns the task
-# red instead of showing a green lamp over lost work.
+# Anything that should be on a remote and isn't fails the run, so Switchyard
+# turns the task red instead of showing a green lamp over it.
 if (( ${#failed[@]} )); then
   log "=== done: ${#failed[@]} problem(s) ==="
   list="$(printf '%s, ' "${failed[@]}")"
