@@ -473,6 +473,10 @@ window#waybar.empty #window {
   color: @blue;
 }
 
+#custom-tender.error {
+  color: @red;
+}
+
 #custom-tender.api-active {
   color: @orange;
   background: rgba(208, 135, 112, 0.18);
