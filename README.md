@@ -325,7 +325,7 @@ Files outside `$HOME` (udev rules, systemd units, the NVIDIA profile, the Hyprla
 
 ## License
 
-[MIT](LICENSE) for what I wrote. `packages/nvim` carries its [own license](packages/nvim/.config/nvim/LICENSE.md), and the diff in `docs/patches` is under Waybar's.
+[MIT](LICENSE) for what I wrote. `packages/nvim` carries its [own license](packages/nvim/.config/nvim/LICENSE), and the diff in `docs/patches` is under Waybar's.
 
 ---
 
