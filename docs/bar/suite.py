@@ -241,6 +241,16 @@ def screenshot(modules: list[str], parse) -> str | None:
     return None
 
 
+def checks_out_lf(root: Path) -> bool:
+    """The app pins LF checkout. Every app targets Windows, whose runners
+    check text out as CRLF unless .gitattributes says otherwise."""
+    attrs = root / ".gitattributes"
+    return attrs.is_file() and any(
+        line.split()[:1] == ["*"] and "eol=lf" in line.split()
+        for line in attrs.read_text(encoding="utf-8").splitlines()
+    )
+
+
 def problems(apps, config, beats, parse, fresh: str) -> tuple[list[str], list[str]]:
     """(errors, warnings). Errors fail `build.py --check`; warnings are
     reported but need a person (a screenshot)."""
@@ -260,6 +270,9 @@ def problems(apps, config, beats, parse, fresh: str) -> tuple[list[str], list[st
         touched = any(a.module in b.set or b.click == a.module for b in beats)
         if not touched:
             errors.append(f"story.py: no beat clicks or changes {a.module}, so the tour skips {a.name}")
+        if not checks_out_lf(a.root):
+            errors.append(f"{a.root.name} has no .gitattributes with `* text=auto eol=lf`, so a Windows "
+                          f"checkout turns its text CRLF and byte-for-byte tests fail there; copy waybill's")
     have = {p.name for p in (ROOT / "packages").iterdir() if p.is_dir()}
     listed = packages_table()
     for p in sorted(have - listed):

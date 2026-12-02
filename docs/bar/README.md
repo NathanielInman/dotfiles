@@ -46,6 +46,9 @@ has drifted from the bar and the apps:
   `suite.toml` whose module is not in the bar;
 - an app whose panel `apps.py` doesn't draw, or that no beat in `story.py`
   clicks or changes;
+- an app with no `.gitattributes` holding `* text=auto eol=lf`: a Windows
+  runner checks text out as CRLF, so tests that read files byte for byte
+  pass on Linux and fail there;
 - a directory in `packages/` with no row in the Packages table;
 - a script or program an app replaced (its `retired` list) still named in
   the README or `docs/`, outside a line that says it was replaced;
