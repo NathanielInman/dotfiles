@@ -50,15 +50,25 @@ pinned() {
     [[ "$(sha256sum < "$1" | cut -d' ' -f1)" == "$RESTORE_PASSWORD_SHA256" ]]
 }
 
-# A consistent copy of each live database. The live files are excluded.
+# A consistent copy of each live database; the live files are excluded. One
+# step over the whole file: sqlite3's .backup starts over whenever another
+# process writes, and T3 writes all the time. Empty ones are lock files.
 copy_databases() {
     local db out
     for db in "$HOME"/.t3/userdata/*.sqlite "$HOME"/.local/share/atuin/*.db; do
-        [[ -e "$db" ]] || continue
+        [[ -s "$db" ]] || continue
         out="$STAGE/sqlite/${db#"$HOME"/}"
         mkdir -p "$(dirname "$out")"
-        rm -f "$out"
-        sqlite3 "$db" ".timeout 60000" ".backup '$out'" || err "could not copy $db"
+        python3 - "$db" "$out.new" <<'PY' && mv -f -- "$out.new" "$out" || err "could not copy $db"
+import os, sqlite3, sys
+src, dst = sys.argv[1:]
+if os.path.exists(dst):
+    os.truncate(dst, 0)
+a = sqlite3.connect(f"file:{src}?mode=ro", uri=True, timeout=60)
+b = sqlite3.connect(dst)
+a.backup(b, pages=-1)
+b.close()
+PY
     done
 }
 
