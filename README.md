@@ -48,7 +48,7 @@ cd ~/Sites/dot-files
 ./install.sh -a              # or everything
 ```
 
-`./install.sh -u nvim` removes a package and `./install.sh -r nvim` restows it after a pull. Stow refuses to overwrite a real file, so move an existing config aside before installing over it. Stowing `waybar` alone leaves the app lamps blank until the apps are installed; see [The suite](#the-suite).
+`./install.sh -u nvim` removes a package and `./install.sh -r nvim` restows it after a pull. Stow refuses to overwrite a real file, so move an existing config aside before installing over it; `-a` carries on and lists the packages it had to leave. Every directory stays real and each file is its own link, so what an app saves beside its config stays out of the clone, and a new file in a package needs `-r` to be linked. `zsh` expects [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh) cloned to `~/.oh-my-zsh`, `git` reads your name and credentials from `~/.gitconfig.local`, and `hyprland` sets NVIDIA variables when the NVIDIA driver is loaded. Stowing `waybar` alone leaves the app lamps blank until the apps are installed; see [The suite](#the-suite).
 
 ## The bar
 
@@ -107,7 +107,7 @@ Eleven of the widgets are front ends for apps that live in their own repos. Each
 | [Tender](https://github.com/NathanielInman/tender) | The spark: dim when idle, frost while using included quota, yellow on low or reset wait, orange while spending paid API, red at cap |  | Rust | Linux (Windows, macOS planned) |  |
 | [Timetable](https://github.com/NathanielInman/timetable) | The clock, with the next meeting beside it | `timezone.sh`, `pomodoro.sh` | Rust | Linux, Windows, macOS | `timetable` |
 
-Install an app, then stow its package here if it has one. Each block runs from a clean Arch install:
+Install an app, then stow its package here if it has one. Each block runs on Arch after `sudo pacman -S --needed base-devel git stow rustup && rustup default stable`:
 
 <details><summary>Tannoy</summary>
 
@@ -265,7 +265,7 @@ How the apps are wired into this setup, beyond their own install:
 - **Tablet** checks the tunnel's DNS, which the `openvpn3-tun-dns` hook still applies ([field note](docs/openvpn3-vpn-dns.md)). Agents run `tablet why <host>` before blaming a service and `tablet need dt -- <command>` to ask for the VPN.
 - **Waybill** lives on workspace 6: the autostart line and the window rule are in `packages/hyprland`, and `waybill-board` brings that window forward. My agents work the Taskwarrior list through its `waybill` command.
 - **Layover** locks with `hyprlock` (its config is in the `hyprland` package) and starts with the session through `layover.service`.
-- **Signal Box**, Tannoy, Logbook and Layover need nothing stowed: their modules are already in the waybar config.
+- **Signal Box**, Tannoy, Logbook, Layover, Daypress and Tender need nothing stowed: their modules are already in the waybar config.
 
 ## Packages
 
@@ -293,7 +293,7 @@ How the apps are wired into this setup, beyond their own install:
 | Companions | `roundhouse` | Config for the Roundhouse drawer |
 | | `switchyard` | Tasks for the Switchyard board |
 | | `waybill` | Which tags need my hands, and the projects Waybill's lint knows |
-| | `tablet` | The work VPN profile and the probes Tablet checks |
+| | `tablet` | An example VPN profile with the probes Tablet checks |
 | | `timetable` | Where Timetable reads the calendar, and the purple clock |
 
 The companion packages configure apps from [The suite](#the-suite).
@@ -322,6 +322,10 @@ grep -v '^#' pkglist/aur.txt  | paru -S --needed -
 ```
 
 Files outside `$HOME` (udev rules, systemd units, the NVIDIA profile, the Hyprland launcher) install with `./install.sh -s`. [`docs/system-files.md`](docs/system-files.md) says what each one does.
+
+## License
+
+[MIT](LICENSE) for what I wrote. `packages/nvim` carries its [own license](packages/nvim/.config/nvim/LICENSE.md), and the diff in `docs/patches` is under Waybar's.
 
 ---
 

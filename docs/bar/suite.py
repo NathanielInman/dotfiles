@@ -164,7 +164,8 @@ def section(apps: list[App]) -> str:
         "",
         *rows,
         "",
-        "Install an app, then stow its package here if it has one. Each block runs from a clean Arch install:",
+        "Install an app, then stow its package here if it has one. Each block runs on Arch after "
+        "`sudo pacman -S --needed base-devel git stow rustup && rustup default stable`:",
         "",
     ]
     for a in apps:
