@@ -3,7 +3,7 @@
 # (broker.frosty.house) once it has under 30 days left. Run daily by
 # broker-cert-renew.timer. Renewing needs the Cloudflare DNS token, so it
 # asks for it through broker's request window or the enrolled phone, and
-# exits quietly the rest of the time.
+# exits quietly the rest of the time. waybill serve shares the certificate.
 set -euo pipefail
 
 dir="$HOME/.local/share/lego"
@@ -12,9 +12,12 @@ if [[ -f $crt ]] && openssl x509 -checkend $((30 * 86400)) -noout -in "$crt" >/d
 	exit 0
 fi
 
-exec broker exec --request \
+broker exec --request \
 	--reason "Renew the TLS certificate for broker's phone page (broker.frosty.house); it expires within 30 days." \
 	CLOUDFLARE_API_TOKEN -- \
 	sh -c 'CLOUDFLARE_DNS_API_TOKEN="$CLOUDFLARE_API_TOKEN" exec lego run --accept-tos --path "$1" \
 		--dns cloudflare --dns.resolvers 1.1.1.1:53 -d broker.frosty.house \
 		--renew-days 30 --no-random-sleep --log.format text' _ "$dir"
+
+# waybill serve shares the certificate and reads it only when it starts.
+systemctl --user try-restart waybill-serve.service
