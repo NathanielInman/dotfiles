@@ -34,6 +34,10 @@
       "custom/tannoy"
     ]
   },
+  // Every module that prints a program's own words has a max-length. Without
+  // one waybar widens past the screen to fit them, and one long name pushes
+  // every other module off the bar (docs/bar/build.py --check insists).
+  //
   // The lamps of the programs in ~/Sites: off is dim, on is a color, and a
   // click opens each one's own drawer
   "group/pill-lamps": {
@@ -140,6 +144,7 @@
   // right-click skips, middle-click pauses, scrolling seeks 5 seconds
   "custom/tannoy": {
     "exec": "~/.local/bin/tannoy bar",
+    "max-length": 48,
     "return-type": "json",
     "restart-interval": 5,
     "on-click": "~/.local/bin/tannoy toggle",
@@ -170,6 +175,7 @@
   },
   "custom/roundhouse": {
     "exec": "~/.local/bin/rh bar",
+    "max-length": 28,
     "return-type": "json",
     "restart-interval": 5,
     "on-click": "~/.local/bin/rh toggle",
@@ -178,6 +184,7 @@
   },
   "custom/mouse-battery": {
     "exec": "~/.config/waybar/scripts/mouse-battery.sh",
+    "max-length": 28,
     "return-type": "json",
     "interval": 60,
     "format": "{}"
@@ -188,6 +195,7 @@
   // from the Elgato app or the lightson/lightsoff aliases.
   "custom/keylights": {
     "exec": "~/.config/waybar/scripts/keylights.sh off",
+    "max-length": 28,
     "return-type": "json",
     "interval": 60,
     "signal": 10,
@@ -195,6 +203,7 @@
   },
   "custom/keylights#lit": {
     "exec": "~/.config/waybar/scripts/keylights.sh on",
+    "max-length": 28,
     "return-type": "json",
     "interval": 60,
     "signal": 10,
@@ -251,6 +260,7 @@
   // current or next meeting on workspace 2.
   "custom/timetable": {
     "exec": "~/.local/bin/timetable bar",
+    "max-length": 64,
     "return-type": "json",
     "restart-interval": 5,
     "on-click": "~/.local/bin/timetable toggle",
@@ -301,6 +311,7 @@
   // middle-click checks now.
   "custom/tablet": {
     "exec": "~/.local/bin/tablet bar",
+    "max-length": 28,
     "return-type": "json",
     "restart-interval": 5,
     "on-click": "~/.local/bin/tablet toggle",
@@ -316,6 +327,7 @@
   // recording, middle-click dictates.
   "custom/logbook": {
     "exec": "~/.local/bin/logbook bar",
+    "max-length": 28,
     "return-type": "json",
     "restart-interval": 5,
     "on-click": "~/.local/bin/logbook toggle",
@@ -331,6 +343,7 @@
   // starts the saver now, right-click holds everything for an hour.
   "custom/layover": {
     "exec": "~/.local/bin/layover bar",
+    "max-length": 28,
     "return-type": "json",
     "restart-interval": 5,
     "on-click": "~/.local/bin/layover toggle",
@@ -344,6 +357,7 @@
   // right-click skips to the next in-season plate, middle-click toggles pin.
   "custom/daypress": {
     "exec": "~/.local/bin/daypress bar",
+    "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",
     "on-click": "~/.local/bin/daypress toggle",
@@ -359,6 +373,7 @@
   // API calls, right-click opens AI Studio billing.
   "custom/tender": {
     "exec": "~/.local/bin/tender bar",
+    "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",
     "on-click": "~/.local/bin/tender toggle",
@@ -374,6 +389,7 @@
   // restart-interval starts it again after 5 seconds.
   "custom/switchyard": {
     "exec": "~/.local/bin/yard bar",
+    "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",
     "on-click": "~/.local/bin/yard toggle",
@@ -386,6 +402,7 @@
   // right-click opens the board.
   "custom/waybill": {
     "exec": "~/.local/bin/waybill bar",
+    "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",
     "on-click": "~/.local/bin/waybill toggle",
@@ -398,6 +415,7 @@
   // middle-click revokes every grant.
   "custom/broker": {
     "exec": "/usr/bin/broker bar",
+    "max-length": 28,
     "return-type": "json",
     "restart-interval": 5,
     "on-click": "/usr/bin/broker board",
