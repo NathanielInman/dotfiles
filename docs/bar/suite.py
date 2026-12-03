@@ -27,6 +27,8 @@ PLACES = ("docs/assets", "artwork/hero")
 # Words that make a line about a retired script fine: it says it was replaced.
 REPLACED = re.compile(r"replac|retir|in place of|instead of", re.I)
 # Docs whose prose is checked for retired names. Generated blocks are skipped.
+# The longest any one module of the bar may be, in characters.
+MAX_LENGTH = 64
 PROSE = ["README.md", "docs/*.md", "docs/bar/README.md", "rebuild/README.md"]
 
 
@@ -291,6 +293,22 @@ def screenshot(modules: list[str], parse) -> str | None:
     return None
 
 
+def unbounded(config: dict) -> list[str]:
+    """Modules that print a program's own words with no limit on them. waybar
+    widens past the screen to fit, so one long name hides the rest of the
+    bar. A module whose format is only an icon is as long as the icon."""
+    out = []
+    for name, m in config.items():
+        if not name.startswith("custom/") or "exec" not in m:
+            continue
+        if not re.search(r"\{(text)?(:[^}]*)?\}", m.get("format", "{}")):
+            continue
+        n = m.get("max-length")
+        if not isinstance(n, int) or isinstance(n, bool) or not 0 < n <= MAX_LENGTH:
+            out.append(name)
+    return out
+
+
 def checks_out_lf(root: Path) -> bool:
     """The app pins LF checkout. Every app targets Windows, whose runners
     check text out as CRLF unless .gitattributes says otherwise."""
@@ -306,6 +324,9 @@ def problems(apps, config, beats, parse, fresh: str) -> tuple[list[str], list[st
     reported but need a person (a screenshot)."""
     errors, warnings = [], []
     by_module = {a.module: a for a in apps}
+    for module in unbounded(config):
+        errors.append(f"config.jsonc: {module} prints a program's own words with no max-length (1 to {MAX_LENGTH}), "
+                      "so a long one pushes the rest of the bar off the screen")
     for module, binary in app_modules(config).items():
         if module not in by_module:
             errors.append(f"config.jsonc: {module} runs `{binary} bar`, but no app beside dot-files has a "

@@ -44,6 +44,9 @@ has drifted from the bar and the apps:
 
 - a module that runs `<app> bar` with no `suite.toml` for it, or a
   `suite.toml` whose module is not in the bar;
+- a module that prints a program's own words (its `exec`) with no
+  `max-length`: waybar widens past the screen to fit a long one, and the
+  rest of the bar goes with it;
 - an app whose panel `apps.py` doesn't draw, or that no beat in `story.py`
   clicks or changes;
 - an app with no `.gitattributes` holding `* text=auto eol=lf`: a Windows
