@@ -11,6 +11,10 @@
   "margin-right": 6,
   "margin-bottom": 6,
   "spacing": 6,
+  // Off, so each side can use whatever the other leaves free. On (waybar's
+  // default, even with no modules-center) caps each side at half the bar,
+  // and a long now playing squeezed the clock to "15..." on 2026-12-04.
+  "fixed-center": false,
   "modules-left": [
     "hyprland/workspaces",
     "hyprland/window"

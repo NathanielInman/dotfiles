@@ -324,6 +324,9 @@ def problems(apps, config, beats, parse, fresh: str) -> tuple[list[str], list[st
     reported but need a person (a screenshot)."""
     errors, warnings = [], []
     by_module = {a.module: a for a in apps}
+    if config.get("fixed-center", True) is not False:
+        errors.append("config.jsonc: fixed-center is not false, so waybar caps each side at half the bar and "
+                      "shrinks the right side's words (the clock among them) once they pass the middle")
     for module in unbounded(config):
         errors.append(f"config.jsonc: {module} prints a program's own words with no max-length (1 to {MAX_LENGTH}), "
                       "so a long one pushes the rest of the bar off the screen")

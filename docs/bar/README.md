@@ -47,6 +47,9 @@ has drifted from the bar and the apps:
 - a module that prints a program's own words (its `exec`) with no
   `max-length`: waybar widens past the screen to fit a long one, and the
   rest of the bar goes with it;
+- `fixed-center` left on (waybar's default): it caps each side at half
+  the bar, so the right side's words shrink to "..." past the middle even
+  with the left side nearly empty, which the overlap check can't see;
 - an app whose panel `apps.py` doesn't draw, or that no beat in `story.py`
   clicks or changes;
 - an app with no `.gitattributes` holding `* text=auto eol=lf`: a Windows
