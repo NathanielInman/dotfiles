@@ -34,3 +34,19 @@ description = "Steam Deck"
 dir = "~/Sites/detour-33"
 steps = ["tools/deck_deploy.sh"]
 target = "deck"
+
+[task.everspark-deck]
+label = "forge → deck"
+description = "Steam Deck"
+dir = "~/Sites/everspark-forge-godot"
+steps = ["tools/deck/deploy.sh"]
+target = "deck"
+
+# Boots the deployed build on the Deck, then the scripted bot plays a day on its screen and the
+# report (frame pacing included) lands in /scratch/everspark/play/deck/.
+[task.everspark-deck-test]
+label = "forge deck test"
+description = "a bot day on the Deck"
+dir = "~/Sites/everspark-forge-godot"
+steps = ["tools/deck/test.sh"]
+notify = "always"
