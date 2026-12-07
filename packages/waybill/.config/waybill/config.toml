@@ -46,6 +46,7 @@ projects = [
   "jackpot",
   "oddseed",
   "bnb",
+  "oakroot",
   "etb",
   "merciful",
   "homelab",
