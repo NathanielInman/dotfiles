@@ -49,6 +49,7 @@ projects = [
   "oakroot",
   "etb",
   "merciful",
+  "dxt",
   "homelab",
   "switchyard",
   "tannoy",
