@@ -207,12 +207,43 @@ attempts = 3
 
 # The FPS in the DET-33 world. Milestone 1 is a test arena; it loads the baked
 # models from ~/Rime/detect-extract-terminate/models at run time.
+# Detect Extract Terminate starts on a level extruded from a compass map, a
+# fresh seed per click; hold the tile to replay a recent seed or pick another
+# template. F1 in game is the test arena, F5 a new seed, F6 the next template.
 [task.dxt]
 label = "DET"
-description = "test arena · Main.tscn"
+description = "{template} · seed {seed}"
 dir = "~/Sites/detect-extract-terminate"
 log = "~/Downloads/game-dxt.log"
-run = "godot-mono --path . res://Scenes/Main.tscn"
+run = "godot-mono --path . res://Scenes/Main.tscn -- template:{template} seed:{seed}"
+
+[task.dxt.params.template]
+default = "city_streets"
+history = 10
+
+[task.dxt.params.seed]
+default = "random:u30"
+history = 10
+
+[[task.dxt.variants]]
+name = "ruins"
+label = "Ruins"
+params = { template = "ruins" }
+
+[[task.dxt.variants]]
+name = "caverns"
+label = "Caverns village"
+params = { template = "natural_caverns_village" }
+
+[[task.dxt.variants]]
+name = "crypt"
+label = "Ancient crypt"
+params = { template = "ancient_crypt" }
+
+[[task.dxt.variants]]
+name = "arena"
+label = "Test arena"
+run = "godot-mono --path . res://Scenes/Main.tscn -- arena"
 
 # Bakes the DET-33 source props in tools/assets.json into textured low-poly
 # GLBs with Cycles on the GPU. Empty bakes all of them; "--only id,id" bakes some.
