@@ -293,6 +293,7 @@ How the apps are wired into this setup, beyond their own install:
 | Companions | `roundhouse` | Config for the Roundhouse drawer |
 | | `switchyard` | Tasks for the Switchyard board |
 | | `waybill` | Which tags need my hands, and the projects Waybill's lint knows |
+| | `tender` | Monthly credit services (ElevenLabs, Suno, Meshy) and the day each refills |
 | | `tablet` | An example VPN profile with the probes Tablet checks |
 | | `timetable` | Where Timetable reads the calendar, and the purple clock |
 

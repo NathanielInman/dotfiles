@@ -1,0 +1,44 @@
+# tender: ~/.config/tender/config.toml (stowed from dot-files packages/tender).
+# Every key is optional; `tender doctor` checks the file and `tender credits` shows the result.
+
+# Monthly credit services. Each table is one subscription; reset_day is the day of the month
+# its credits come back (past a month's end means its last day), at reset_time on the
+# reset_tz clock ("local" or "utc"). The service's API wins where it reports the time
+# (ElevenLabs). A refill seen ahead of reset_day closes that cycle early on its own; two
+# refills on another day make tender suggest a new reset_day here. It never edits this file.
+
+[credits.elevenlabs]
+plan = "Creator"
+allowance = 122600
+reset_day = 28
+reset_time = "00:49"
+reset_tz = "utc"
+empty_below = 25
+url = "https://elevenlabs.io/app/subscription"
+costs = [
+  { label = "one-shot", credits = 11 },
+  { label = "30 s bed", credits = 330 },
+]
+
+[credits.suno]
+plan = "Premier"
+allowance = 10000
+downloads = 60
+# Guessed from the yearly upgrade on 2026-11-13 14:40 UTC; tender says so if refills land elsewhere.
+reset_day = 13
+reset_time = "14:40"
+reset_tz = "utc"
+empty_below = 9
+url = "https://suno.com/"
+costs = [{ label = "song call", credits = 10 }]
+
+[credits.meshy]
+allowance = 3000
+reset_day = 12
+empty_below = 29
+url = "https://www.meshy.ai/"
+costs = [
+  { label = "creature", credits = 39 },
+  { label = "shape", credits = 20 },
+  { label = "rig", credits = 5 },
+]
