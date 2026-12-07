@@ -469,6 +469,16 @@ window#waybar.empty #window {
   background: rgba(235, 203, 139, 0.08);
 }
 
+#custom-tender.credits-wait {
+  color: @yellow;
+  background: rgba(235, 203, 139, 0.12);
+}
+
+#custom-tender.credits-out {
+  color: @red;
+  background: rgba(191, 97, 106, 0.18);
+}
+
 #custom-tender.locked {
   color: @blue;
 }
