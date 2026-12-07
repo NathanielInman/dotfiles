@@ -202,3 +202,26 @@ run = "godot --path . res://scenes/main.tscn"
 step = 1
 on = "signal"
 attempts = 3
+
+# ---------------------------------------------------------------- detect extract terminate
+
+# The FPS in the DET-33 world. Milestone 1 is a test arena; it loads the baked
+# models from ~/Rime/detect-extract-terminate/models at run time.
+[task.dxt]
+label = "DET"
+description = "test arena · Main.tscn"
+dir = "~/Sites/detect-extract-terminate"
+log = "~/Downloads/game-dxt.log"
+run = "godot-mono --path . res://Scenes/Main.tscn"
+
+# Bakes the DET-33 source props in tools/assets.json into textured low-poly
+# GLBs with Cycles on the GPU. Empty bakes all of them; "--only id,id" bakes some.
+[task.dxt-bake]
+label = "DET bake"
+description = "tools/assets.json → ~/Rime/detect-extract-terminate/models"
+dir = "~/Sites/detect-extract-terminate"
+errors = ["python", "generic"]
+steps = ["blender -b --python tools/bake.py -- {only}"]
+
+[task.dxt-bake.params.only]
+default = ""
