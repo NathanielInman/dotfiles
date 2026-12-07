@@ -30,3 +30,20 @@ confirm = "hold"
 steps = ["scripts/deploy.sh --upgrade"]
 notify = "always"
 notify_tail = 3
+
+# Every class through every quest on origin/master of plos-origins and
+# plos-db (about 1.5 hours a seed). The summary lands in
+# /scratch/plos-sweep/last-summary.md.
+[task.plos-sweep]
+label = "plos: full bot sweep"
+description = "every class through every quest, summary in /scratch/plos-sweep"
+tags = ["checks"]
+heavy = true
+mem = "16G"
+steps = ["scripts/full-sweep.sh {seeds}"]
+errors = ["rust", "generic"]
+notify = "always"
+notify_tail = 3
+
+[task.plos-sweep.params.seeds]
+default = "2"
