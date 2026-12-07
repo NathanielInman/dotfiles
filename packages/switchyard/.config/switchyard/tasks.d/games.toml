@@ -182,3 +182,23 @@ steps = [
   { name = "import", cmd = "godot-mono --headless --import" },
   { name = "check", cmd = "godot-mono --headless --path . -- check" },
 ]
+
+# ---------------------------------------------------------------- oakroot
+
+[task.oakroot]
+label = "oakroot"
+description = "main.tscn"
+dir = "~/Sites/oakroot"
+pin = 10
+log = "~/Downloads/game-oakroot.log"
+errors = ["godot", "generic"]
+steps = [
+  { name = "import", cmd = "godot --headless --import" },
+  { name = "test", cmd = "godot --headless --script tests/run_tests.gd" },
+]
+run = "godot --path . res://scenes/main.tscn"
+
+[task.oakroot.retry]
+step = 1
+on = "signal"
+attempts = 3
