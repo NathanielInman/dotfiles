@@ -503,6 +503,9 @@ window#waybar.empty #window {
 
 #custom-tender.error {
   color: @red;
+  background: rgba(191, 97, 106, 0.22);
+  border: 1px solid rgba(191, 97, 106, 0.70);
+  font-weight: 700;
 }
 
 #custom-tender.api-active {
