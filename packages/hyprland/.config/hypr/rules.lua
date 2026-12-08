@@ -86,6 +86,17 @@ hl.window_rule({
   no_initial_focus = true,
 })
 
+-- Detect Extract Terminate (Godot): agents record clips and screenshots of it
+-- with a real window. Every window of it opens on workspace 10, silently, so
+-- none lands on the workspace in use or takes focus; Nate asked for always.
+-- Matched by class for the same reason as Detour 33's.
+hl.window_rule({
+  name  = "dxt-workspace",
+  match = { class = "^Detect Extract Terminate$" },
+  workspace = "10 silent",
+  no_initial_focus = true,
+})
+
 -- The Merciful Thing (Godot): every shot: run opens fullscreen with focus, drops
 -- to a tile and closes, once per picture. All of its windows open on workspace
 -- 10, silently; a run with no capture argument is someone playing, so that one
