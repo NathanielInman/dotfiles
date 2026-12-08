@@ -1,7 +1,8 @@
 # Roundhouse: the system drawer behind the lamp in waybar.
 # https://github.com/NathanielInman/roundhouse
 #
-# Everything here is optional; the font and colors come from waybar's style.css.
+# Everything here is optional; the font and colors come from the shared drawer
+# look (packages/bar-anchor).
 
 [network]
 # The old details drawer showed the public IP; it is on the Network tab,
