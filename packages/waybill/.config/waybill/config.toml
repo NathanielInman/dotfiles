@@ -5,6 +5,11 @@
 # Every key is optional; ~/Sites/waybill/packaging/examples/config.toml has
 # them all with their defaults.
 
+[theme]
+# The charts draw their own text, so they take the font from here; the rest
+# of the board and drawer get it from packages/bar-anchor.
+font = "PragmataPro Liga"
+
 [tags]
 # Tasks that need my hands: art, audio, accounts, a playtest, my eyes.
 # They land in Needs you and agents leave them alone. A visit that opens
