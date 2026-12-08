@@ -29,6 +29,8 @@ reset_day = 13
 reset_time = "14:40"
 reset_tz = "utc"
 empty_below = 9
+# Song credits always outlast the 60 downloads, so only running out of downloads lights the lamp.
+alert_on = "downloads"
 url = "https://suno.com/"
 costs = [{ label = "song call", credits = 10 }]
 
