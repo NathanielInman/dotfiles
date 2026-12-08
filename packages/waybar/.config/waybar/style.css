@@ -484,10 +484,13 @@ window#waybar.empty #window {
   background: rgba(191, 97, 106, 0.18);
 }
 
-/* notify_mode = "full": green while something is ready to use, gray once all is spent. */
+/* notify_mode = "full": what is left, in a pill like api-active's but green, while a
+   service has credits; the dim spark once all are spent. */
 #custom-tender.credits-ready {
   color: @green;
-  background: rgba(163, 190, 140, 0.12);
+  background: rgba(163, 190, 140, 0.18);
+  border: 1px solid rgba(163, 190, 140, 0.58);
+  font-weight: 700;
 }
 
 #custom-tender.credits-spent {
