@@ -158,8 +158,8 @@ BEATS: list[Beat] = [
     Beat(54.2, click="layover:tab:hacks", look=("layover", "hacks"),
          caption=("Layover", "every hack, with what the wear test measured")),
     Beat(56.0, click="layover:tab:now", look=("layover", "now")),
-    Beat(56.6, set={"custom/layover": "held"},
-         caption=("Layover", "Hold 1h keeps the screen on, and the moon turns amber")),
+    Beat(56.6, set={"custom/layover": "error"},
+         caption=("Layover", "Hold 1h keeps the screen on, and the moon turns red")),
     Beat(57.8, click="outside", close="layover"),
 
     # Daypress: the leaf opens daily vector botanical wallpapers and the 12-month almanac.

@@ -215,8 +215,8 @@ WIDGETS: dict[str, Widget] = {
     "custom/layover": Widget(
         "Layover",
         "The moon for [Layover](https://github.com/NathanielInman/layover), the screensaver that replaced hypridle: "
-        "dim while armed, amber while a video, a call, playing audio (for the dark) or a hold keeps the screen on, "
-        "and the tooltip says which. After 15 minutes idle a hack runs; after an hour the session locks and the "
+        "dim while armed, amber while something keeps the saver away (a meeting about to start), red while a "
+        "video, a call or a hold keeps the screens on, and the tooltip says which. After 15 minutes idle a hack runs; after an hour the session locks and the "
         "screens turn off. Click for the Layover drawer: the idle line now with Start and Hold, every hack with "
         "its wear numbers and a preview, and the history of what the line did and why. Middle-click starts the "
         "saver now, right-click holds everything for an hour.",
@@ -224,7 +224,8 @@ WIDGETS: dict[str, Widget] = {
         needs='[Layover](https://github.com/NathanielInman/layover), `hyprlock`, `pactl`',
         states={
             "armed": State("\U000f0594", "armed"),
-            "held": State("\U000f0594", "held"),
+            "warn": State("\U000f0594", "warn"),
+            "error": State("\U000f0594", "error"),
         },
         default="armed",
     ),

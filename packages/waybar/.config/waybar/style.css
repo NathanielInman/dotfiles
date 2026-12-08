@@ -413,18 +413,23 @@ window#waybar.empty #window {
   }
 }
 
-/* Layover: the screensaver's moon. Dim while armed or dark, amber while
-   something holds the line or the config is looser than shipped, frost
-   while a hack runs. Empty (hidden) while the daemon is off. */
+/* Layover: the screensaver's moon. Dim while armed or dark, amber (warn)
+   while the saver won't come, red (error) while the screens won't turn off
+   (a hold, a video, a failed lock), frost while a hack runs. Layover's
+   [lamp] config picks which is which. Empty (hidden) while the daemon is
+   off. */
 #custom-layover,
 #custom-layover.armed,
 #custom-layover.dark {
   color: @dim;
 }
 
-#custom-layover.held,
-#custom-layover.loose {
+#custom-layover.warn {
   color: @yellow;
+}
+
+#custom-layover.error {
+  color: @red;
 }
 
 #custom-layover.saver {

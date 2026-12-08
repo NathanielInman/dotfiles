@@ -641,7 +641,7 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 <text x="6.0" y="1062.4" font-family="bar" font-size="15.0" fill="#616E88" text-anchor="start">󰖔</text>
 </g>
 <g class="a" style="animation-name:k117" opacity="0">
-<text x="6.0" y="1062.4" font-family="bar" font-size="15.0" fill="#EBCB8B" text-anchor="start">󰖔</text>
+<text x="6.0" y="1062.4" font-family="bar" font-size="15.0" fill="#BF616A" text-anchor="start">󰖔</text>
 </g>
 </g>
 <g class="a" style="animation-name:k118" transform="translate(1236.3 0)">
@@ -1057,9 +1057,9 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 <text x="708.0" y="65.6" font-family="bar" font-size="24.0" fill="#c5c8c6" text-anchor="start">every hack, with what the wear test measured</text>
 </g>
 <g class="a" style="animation-name:k249" opacity="0">
-<rect x="484.8" y="28.8" width="950.4" height="57.6" rx="28.8" fill="#101216" fill-opacity=".88" stroke="#3b4048"/>
-<text x="513.6" y="65.6" font-family="barb" font-size="24.0" fill="#88c0d0" text-anchor="start">Layover  </text>
-<text x="643.2" y="65.6" font-family="bar" font-size="24.0" fill="#c5c8c6" text-anchor="start">Hold 1h keeps the screen on, and the moon turns amber</text>
+<rect x="499.2" y="28.8" width="921.6" height="57.6" rx="28.8" fill="#101216" fill-opacity=".88" stroke="#3b4048"/>
+<text x="528.0" y="65.6" font-family="barb" font-size="24.0" fill="#88c0d0" text-anchor="start">Layover  </text>
+<text x="657.6" y="65.6" font-family="bar" font-size="24.0" fill="#c5c8c6" text-anchor="start">Hold 1h keeps the screen on, and the moon turns red</text>
 </g>
 <g class="a" style="animation-name:k250" opacity="0">
 <rect x="340.8" y="28.8" width="1238.4" height="57.6" rx="28.8" fill="#101216" fill-opacity=".88" stroke="#3b4048"/>
