@@ -290,7 +290,8 @@ How the apps are wired into this setup, beyond their own install:
 | | `topgrade` | Upgrade everything in one command |
 | | `paru` | AUR helper config: removes build-only dependencies after each install |
 | | `t3code` | T3 Code color theme |
-| Companions | `roundhouse` | Config for the Roundhouse drawer |
+| Companions | `bar-anchor` | The bar's font for every drawer in the suite |
+| | `roundhouse` | Config for the Roundhouse drawer |
 | | `switchyard` | Tasks for the Switchyard board |
 | | `waybill` | Which tags need my hands, and the projects Waybill's lint knows |
 | | `tender` | Monthly credit services (ElevenLabs, Suno, Meshy) and the day each refills |

@@ -1,0 +1,4 @@
+/* Every bar drawer (Switchyard, Roundhouse, Tannoy, Waybill and the rest)
+   loads this after bar-anchor's shared look, and again when it changes.
+   The drawers keep the bar's font. */
+window.drawer { font-family: "PragmataPro Liga", monospace; }
