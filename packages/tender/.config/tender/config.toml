@@ -1,6 +1,11 @@
 # tender: ~/.config/tender/config.toml (stowed from dot-files packages/tender).
 # Every key is optional; `tender doctor` checks the file and `tender credits` shows the result.
 
+# Light the lamp green while a monthly service has something left to spend and gray once all
+# are spent. Antigravity's 5h window rolls over all day, so it would keep the lamp green nonstop.
+notify_mode = "full"
+notify_exclude = ["antigravity"]
+
 # Monthly credit services. Each table is one subscription; reset_day is the day of the month
 # its credits come back (past a month's end means its last day), at reset_time on the
 # reset_tz clock ("local" or "utc"). The service's API wins where it reports the time

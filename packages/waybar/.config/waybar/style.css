@@ -484,6 +484,16 @@ window#waybar.empty #window {
   background: rgba(191, 97, 106, 0.18);
 }
 
+/* notify_mode = "full": green while something is ready to use, gray once all is spent. */
+#custom-tender.credits-ready {
+  color: @green;
+  background: rgba(163, 190, 140, 0.12);
+}
+
+#custom-tender.credits-spent {
+  color: @dim;
+}
+
 #custom-tender.locked {
   color: @blue;
 }
