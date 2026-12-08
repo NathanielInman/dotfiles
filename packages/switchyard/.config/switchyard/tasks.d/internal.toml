@@ -31,7 +31,7 @@ errors = ["generic"]
 [task.cf-shield]
 label = "Under Attack mode"
 description = "Visitors to a site pass a browser check first. Breaks link previews and scripts while on."
-tags = ["desk"]
+tags = ["deploy"]
 dir = "~/Sites/twinspear-internal"
 confirm = "hold"
 steps = ["broker exec CLOUDFLARE_D1_TOKEN CLOUDFLARE_ACCOUNT_ID -- node guard/desk.ts {mode} {scope} {minutes}"]
@@ -47,7 +47,7 @@ default = "60"
 [task.cf-pause]
 label = "Paused page"
 description = "Send page visits to the page that says the site is paused, and why"
-tags = ["desk"]
+tags = ["deploy"]
 dir = "~/Sites/twinspear-internal"
 confirm = "hold"
 steps = ["broker exec CLOUDFLARE_D1_TOKEN CLOUDFLARE_ACCOUNT_ID -- node guard/desk.ts {mode} {scope} {minutes}"]

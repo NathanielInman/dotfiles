@@ -23,13 +23,26 @@ nice = 19
 width = 660
 font = "PragmataPro Liga"
 
+# Games is only what I play. Builds is everything else I start by hand that
+# builds or judges something (gates, bakes, the work app). Deploys holds
+# whatever changes a live site, the edge guard's switches included. Every
+# task needs a tag on one of these tabs or shelf = true (desk.toml), or it
+# is only reachable by search.
 [[tab]]
 name = "Games"
 tags = ["games"]
 
 [[tab]]
+name = "Builds"
+tags = ["build"]
+
+[[tab]]
 name = "Deploys"
 tags = ["deploy"]
+
+[[tab]]
+name = "Checks"
+tags = ["checks"]
 
 [[tab]]
 name = "Scheduled"

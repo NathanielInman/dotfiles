@@ -83,9 +83,9 @@ run = "godot-mono --path . res://Scenes/Test/CompassTest.tscn"
 # must never show green. Takes the screen for about 3 minutes.
 [task.benchmark]
 label = "bench"
+tags = ["build"]
 description = "load bench vs baseline"
 dir = "~/Sites/det33-godot"
-pin = 8
 log = "~/Downloads/game-benchmark.log"
 notify = "always"
 notify_tail = 6
@@ -171,6 +171,7 @@ params = { place = "plan:harrow_house" }
 # editing anything under maps/.
 [task.merciful-check]
 label = "merciful check"
+tags = ["build"]
 description = "every route walkable"
 dir = "~/Sites/the-merciful-thing"
 notify = "always"
@@ -249,6 +250,7 @@ run = "godot-mono --path . res://Scenes/Main.tscn -- arena"
 # GLBs with Cycles on the GPU. Empty bakes all of them; "--only id,id" bakes some.
 [task.dxt-bake]
 label = "DET bake"
+tags = ["build"]
 description = "tools/assets.json → ~/Rime/detect-extract-terminate/models"
 dir = "~/Sites/detect-extract-terminate"
 errors = ["python", "generic"]

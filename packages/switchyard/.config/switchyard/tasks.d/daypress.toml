@@ -1,7 +1,7 @@
 # Daily botanical wallpaper press and seasonal plate stock alerts.
 
 [defaults]
-tags = ["desk"]
+tags = ["scheduled"]
 dir = "~"
 notify = "failure"
 

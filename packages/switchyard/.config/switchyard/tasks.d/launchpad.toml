@@ -8,8 +8,7 @@
 label = "LaunchPad"
 description = "APK to emulator"
 dir = "~/Sites/LaunchPad"
-tags = ["games", "work"]
-pin = 7
+tags = ["build", "work"]
 heavy = true
 log = "~/Downloads/launchpad-build.log"
 errors = ["gradle"]
