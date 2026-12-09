@@ -8,6 +8,16 @@
 # The picker is share-picker.py (monitor thumbnails); if it fails to
 # start, the stock hyprland-share-picker runs instead.
 
+# Default: share the leftmost monitor without asking. To get the picker
+# back, create ~/.local/state/share-picker-ask.
+if [[ ! -e ${XDG_STATE_HOME:-$HOME/.local/state}/share-picker-ask ]]; then
+  left=$(hyprctl monitors -j | jq -r '[.[] | select(.disabled | not)] | min_by(.x).name')
+  if [[ -n $left && $left != null ]]; then
+    echo "[SELECTION]/screen:$left"
+    exit 0
+  fi
+fi
+
 cache="${XDG_RUNTIME_DIR:-/tmp}/xdph-last-pick"
 window=60
 
