@@ -50,6 +50,7 @@ projects = [
   "internal",
   "jackpot",
   "oddseed",
+  "apocrypha",
   "bnb",
   "oakroot",
   "etb",
