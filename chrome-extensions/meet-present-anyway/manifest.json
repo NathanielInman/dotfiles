@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Meet: present anyway",
+  "version": "1.0.0",
+  "description": "Dismisses Google Meet's \"You are presenting\" infinity mirror warning by clicking \"Show my screen anyway\".",
+  "content_scripts": [
+    {
+      "matches": ["https://meet.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
