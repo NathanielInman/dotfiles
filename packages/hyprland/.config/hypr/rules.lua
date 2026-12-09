@@ -12,6 +12,14 @@ for _, class in ipairs({
   hl.window_rule({ name = "float-" .. class, match = { class = class }, float = true })
 end
 
+-- scripts/share-picker.py, the screen share picker with thumbnails
+hl.window_rule({
+  name  = "share-picker",
+  match = { class = "dev.nate.share-picker" },
+  float  = true,
+  center = true,
+})
+
 hl.window_rule({
   name  = "portal-gtk",
   match = { class = "xdg-desktop-portal-gtk" },
