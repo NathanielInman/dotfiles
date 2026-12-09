@@ -28,3 +28,25 @@ match = 'FATAL EXCEPTION|AndroidRuntime.* E '
 title = "runtime error"
 urgency = "critical"
 throttle = 15
+
+# DTCD-953 (record the LaunchPad client SLOs) waits for a release that ships
+# AppReady (!286, e25445e8 on develop). Goes red once a tag carries it; the
+# on-finish hook then opens a Waybill alarm. Delete this task when the story
+# is picked up.
+[task.launchpad-appready-release]
+label = "LaunchPad AppReady release"
+description = "red once a LaunchPad tag ships AppReady: pick up DTCD-953"
+dir = "~/Sites/LaunchPad"
+tags = ["checks", "work"]
+schedule = "mon-fri 09:00"
+catch_up = true
+errors = ["generic"]
+steps = ['''
+git fetch -q --tags origin
+tags=$(git tag --contains e25445e8 | paste -sd' ')
+if [ -n "$tags" ]; then
+  echo "error: LaunchPad $tags ships AppReady (!286): DTCD-953 is unblocked, move it into a sprint"
+  exit 1
+fi
+echo "no LaunchPad tag carries AppReady (e25445e8) yet"
+''']
