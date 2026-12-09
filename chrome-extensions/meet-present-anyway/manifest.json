@@ -1,12 +1,26 @@
 {
   "manifest_version": 3,
   "name": "Meet: present anyway",
-  "version": "1.0.0",
-  "description": "Dismisses Google Meet's \"You are presenting\" infinity mirror warning by clicking \"Show my screen anyway\".",
+  "version": "1.1.0",
+  "description": "Opens Chrome's share dialog on Entire Screen for Google Meet and dismisses Meet's \"You are presenting\" warning.",
   "content_scripts": [
     {
-      "matches": ["https://meet.google.com/*"],
-      "js": ["content.js"],
+      "matches": [
+        "https://meet.google.com/*"
+      ],
+      "js": [
+        "prefer-screen.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://meet.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ]

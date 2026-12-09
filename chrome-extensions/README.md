@@ -6,5 +6,5 @@ Developer mode, then Load unpacked and pick the folder. Chrome keeps it
 loaded from here, so a `git pull` updates it (press the reload arrow on
 its card).
 
-- `meet-present-anyway`: clicks Google Meet's "Show my screen anyway" when
-  you present a whole screen or window.
+- `meet-present-anyway`: opens Chrome's share dialog on Entire Screen for
+  Google Meet and clicks Meet's "Show my screen anyway".
