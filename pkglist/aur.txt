@@ -2,6 +2,7 @@
 # scripts/pkglist-refresh.sh. Not listed: credential-broker-bin (build it from
 # ~/Sites/credential-broker/packaging). openvpn3 needs --nocheck; waybar-git
 # needs its conflict prompt answered (see docs/setting-up-archlinux.md).
+1password-cli
 android-sdk-cmdline-tools-latest
 blueberry
 didyoumean

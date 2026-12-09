@@ -6,6 +6,7 @@ age-plugin-yubikey
 alsa-scarlett-gui
 alsa-utils
 amd-ucode
+argocd
 atuin
 aws-cli-v2
 awww
