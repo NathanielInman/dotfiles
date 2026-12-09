@@ -20,6 +20,16 @@ hl.window_rule({
   center = true,
 })
 
+-- Chrome's "<site> is sharing your screen." bar is its own small floating
+-- window with no class. Park it on a special workspace nobody opens; stop
+-- sharing from the site instead. Its title names a window or tab when
+-- sharing one of those.
+hl.window_rule({
+  name  = "chrome-share-bar",
+  match = { class = "^$", title = "^.+ is sharing (your screen|a window|this tab|a tab)\\.$" },
+  workspace = "special:chrome-share-bar silent",
+})
+
 hl.window_rule({
   name  = "portal-gtk",
   match = { class = "xdg-desktop-portal-gtk" },
