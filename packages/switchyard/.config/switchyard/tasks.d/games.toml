@@ -195,7 +195,9 @@ log = "~/Downloads/game-oakroot.log"
 errors = ["godot", "generic"]
 steps = [
   { name = "import", cmd = "godot --headless --import" },
-  { name = "test", cmd = "godot --headless --script tests/run_tests.gd" },
+  # make test fails on any SCRIPT ERROR; a parse error can leave the runner
+  # waiting forever, so the timeout turns a hang into a red tile.
+  { name = "test", cmd = "timeout 900 make test" },
 ]
 run = "godot --path . res://scenes/main.tscn"
 
@@ -258,3 +260,29 @@ steps = ["blender -b --python tools/bake.py -- {only}"]
 
 [task.dxt-bake.params.only]
 default = ""
+
+# ---------------------------------------------------------------- idle apocrypha
+
+# 3x3 lane idle formation game (GDScript, standard Godot). The build is the
+# import plus the headless suite (unit, scene and resume tests), so a red tile
+# means the tree on disk does not pass; the run opens the battle screen. Saves
+# land in Godot's user:// for the project, so a session resumes where it left.
+[task.apocrypha]
+label = "apocrypha"
+description = "main.tscn"
+dir = "~/Sites/idle-apocrypha"
+pin = 7
+log = "~/Downloads/game-apocrypha.log"
+errors = ["godot", "generic"]
+steps = [
+  { name = "import", cmd = "godot --headless --import" },
+  # make test fails on any SCRIPT ERROR; a parse error can leave the runner
+  # waiting forever, so the timeout turns a hang into a red tile.
+  { name = "test", cmd = "timeout 900 make test" },
+]
+run = "godot --path . res://scenes/main.tscn"
+
+[task.apocrypha.retry]
+step = 1
+on = "signal"
+attempts = 3
