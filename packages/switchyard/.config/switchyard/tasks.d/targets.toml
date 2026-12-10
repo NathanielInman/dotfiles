@@ -50,3 +50,15 @@ description = "a bot day on the Deck"
 dir = "~/Sites/everspark-forge-godot"
 steps = ["tools/deck/test.sh"]
 notify = "always"
+
+# Idle Apocrypha: tests, a web export and the Worker upload. The site stays
+# unlisted (UNLISTED in web/wrangler.jsonc) until Nate says to list it.
+[task.apocrypha-web]
+label = "apocrypha → web"
+description = "apocrypha.twinspear.com"
+dir = "~/Sites/idle-apocrypha"
+steps = ["make deploy"]
+target = "web"
+confirm = "hold"
+heavy = true
+errors = ["godot", "typescript", "generic"]
