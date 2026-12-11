@@ -62,3 +62,15 @@ target = "web"
 confirm = "hold"
 heavy = true
 errors = ["godot", "typescript", "generic"]
+
+# Oakroot: tests, a web export and the Worker upload. The site stays
+# unlisted (UNLISTED in web/wrangler.jsonc) until Nate says to list it.
+[task.oakroot-web]
+label = "oakroot → web"
+description = "oakroot.twinspear.com"
+dir = "~/Sites/oakroot"
+steps = ["make deploy"]
+target = "web"
+confirm = "hold"
+heavy = true
+errors = ["godot", "typescript", "generic"]
