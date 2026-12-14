@@ -81,4 +81,4 @@ Wrappers for the official builds unpacked in `/scratch/godot` (plain GDScript an
 - `pkglist-refresh.sh` rewrites `pkglist/` from `pacman -Qqe` at 2:55am, just before the backup commits it.
 - `statusline-command.sh` is a Claude Code statusline: directory, branch, model, context, usage window, cost and session length. See the [setup guide](setting-up-archlinux.md#claude-code-statusline).
 
-The rebuild installs two more udev rules, `etc/udev/rules.d/50-zsa.rules` (ZSA keyboard flashing) and `70-titan-key.rules` (Titan security key).
+The rebuild installs three more udev rules: `etc/udev/rules.d/50-zsa.rules` (ZSA keyboard flashing), `60-udisks2-media.rules` (removable drives mount at `/media/<label>`, because Chrome will not let a web page open anything under `/run/media`) and `70-titan-key.rules` (Titan security key).

@@ -1,0 +1,4 @@
+# Mount removable drives and cards at /media/<label>, not /run/media/<user>/<label>. Chrome's File
+# System Access API refuses anything under /run as system files, so a web page (Liner Notes' Fill a
+# card) can only open a card mounted elsewhere. udisks2 reads UDISKS_FILESYSTEM_SHARED.
+ENV{ID_FS_USAGE}=="filesystem|other|crypto", ENV{UDISKS_FILESYSTEM_SHARED}="1"
