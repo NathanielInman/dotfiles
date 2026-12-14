@@ -46,7 +46,15 @@ else
 fi
 
 if [[ -n "$(git status --porcelain)" ]]; then
-  git add -A || fail "git add failed"
+  # A file written while git hashes it ("confused by unstable object source
+  # data") fails the add. Waybill writes the tasks DB at any moment, e.g.
+  # Switchyard's on-finish hook filing an alarm for a job that failed in the
+  # same minute (2026-12-14), so try again once the writer is done.
+  for try in 1 2 3 4 5; do
+    git add -A && break
+    ((try == 5)) && fail "git add failed"
+    sleep 2
+  done
   # All three markers in one file: a lone ======= is a Markdown heading.
   while IFS= read -r -d '' f; do
     grep -qE '^<{7} ' -- "$f" 2>/dev/null && grep -qE '^={7}$' -- "$f" && grep -qE '^>{7} ' -- "$f" \
