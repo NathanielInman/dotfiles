@@ -66,6 +66,7 @@ projects = [
   "waybill",
   "layover",
   "dotfiles",
+  "lamproom",
   "ops",
   "tablet",
   "liner-notes",
