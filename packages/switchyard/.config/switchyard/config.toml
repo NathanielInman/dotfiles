@@ -142,7 +142,7 @@ cmd = "crontab -l; exec $SHELL"
 # me, tagged by remote owner and host (#digitalturbine, #twinspear-games).
 [inspection]
 roots = ["~/Sites/*"]
-mine = ["nathanielinman", "theoestudio", "twinspear-games"]
+mine = ["nathanielinman", "theoestudio", "twinspear-games", "lamproom"]
 me = ["Nathaniel Inman", "NBInman", "NathanielInman", "Nathaniel B. Inman", "Nate", "nbinman@gmail.com"]
 ignore = ["*.lock", "package-lock.json", "pnpm-lock.yaml", "CHANGELOG.md", "package.json", "*.d.ts"]
 
