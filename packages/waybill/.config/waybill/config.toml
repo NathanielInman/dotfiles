@@ -69,6 +69,7 @@ projects = [
   "ops",
   "tablet",
   "liner-notes",
+  "picture-disc",
 ]
 
 [serve]
