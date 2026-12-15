@@ -881,7 +881,7 @@ and create an AVD with `avdmanager`.
 
 ### First-run authentication for the service CLIs
 
-The pattern for both `jira` and `trcli` is the same: **secrets (API tokens, passwords) live in [broker](https://github.com/NathanielInman/credential-broker)**, while non-secret config (servers, default projects) lives in each tool's own config directory. Both tools only read credentials from environment variables, so `.zshrc` wraps them in `jira()` and `trcli()` functions that run them through `broker exec --request` (a desktop window asks for the vault unlock when there's no live grant). Nothing is exported from `~/.zshenv`, so no shell or agent carries them around. Placeholders like `<token>` are stand-ins; substitute real values locally.
+The pattern for both `jira` and `trcli` is the same: **secrets (API tokens, passwords) live in [broker](https://github.com/Lamproom/credential-broker)**, while non-secret config (servers, default projects) lives in each tool's own config directory. Both tools only read credentials from environment variables, so `.zshrc` wraps them in `jira()` and `trcli()` functions that run them through `broker exec --request` (a desktop window asks for the vault unlock when there's no live grant). Nothing is exported from `~/.zshenv`, so no shell or agent carries them around. Placeholders like `<token>` are stand-ins; substitute real values locally.
 
 **TestRail (`trcli`)** has no login step - it reads everything from `TR_CLI_`-prefixed environment variables (its `auto_envvar_prefix`). Store them in broker (`set` prompts for each value):
 
@@ -912,7 +912,7 @@ broker exec --request TR_CLI_HOST TR_CLI_USERNAME TR_CLI_PASSWORD -- sh -c \
 
 Validate that under `core` of `~/.config/git/config` the `pager` value is set to `delta` to reflect `git-delta` package.
 
-Screen locking is handled by `hyprlock`, whose config lives in `~/.config/hypr/` (installed via the hyprland stow package) and still uses a hyprlang `.conf` file (only the compositor config moved to lua). Lock screen is triggered manually via SUPER+Escape. Idle is [Layover](https://github.com/NathanielInman/layover)'s: build it from `~/Sites/layover`, copy `packaging/systemd/layover.service` to `~/.config/systemd/user/` with `ExecStart=%h/.local/bin/layover daemon`, and `systemctl --user enable --now layover.service`. It starts a saver after 15 minutes idle, then locks with hyprlock and turns the screens off after an hour.
+Screen locking is handled by `hyprlock`, whose config lives in `~/.config/hypr/` (installed via the hyprland stow package) and still uses a hyprlang `.conf` file (only the compositor config moved to lua). Lock screen is triggered manually via SUPER+Escape. Idle is [Layover](https://github.com/Lamproom/layover)'s: build it from `~/Sites/layover`, copy `packaging/systemd/layover.service` to `~/.config/systemd/user/` with `ExecStart=%h/.local/bin/layover daemon`, and `systemctl --user enable --now layover.service`. It starts a saver after 15 minutes idle, then locks with hyprlock and turns the screens off after an hour.
 
 Now for installing vim package manager
 
@@ -1015,7 +1015,7 @@ Enable the daemon as a user service so it starts with the session and comes back
 systemctl --user enable --now voxtype
 ```
 
-Voxtype is bound to F13 (code:191) as push-to-talk in `~/.config/hypr/binds.lua`. [Logbook](https://github.com/NathanielInman/logbook)'s lamp in waybar shows when it listens. Logbook also records meetings to 15-minute WAV chunks and transcribes them with `voxtype transcribe` when they stop, toggled with F14 (code:192); Shift+F14 marks a moment.
+Voxtype is bound to F13 (code:191) as push-to-talk in `~/.config/hypr/binds.lua`. [Logbook](https://github.com/Lamproom/logbook)'s lamp in waybar shows when it listens. Logbook also records meetings to 15-minute WAV chunks and transcribes them with `voxtype transcribe` when they stop, toggled with F14 (code:192); Shift+F14 marks a moment.
 
 Now for any other essentials for arch
 
@@ -1101,7 +1101,7 @@ git clone https://github.com/nathanielinman/notes.git
 ```
 
 Tasks live in Taskwarrior 3, drawn and worked by
-[Waybill](https://github.com/NathanielInman/waybill). The data is the
+[Waybill](https://github.com/Lamproom/waybill). The data is the
 `taskchampion.sqlite3` database in its own git repo, cloned into Sites:
 
 ```
@@ -1320,7 +1320,7 @@ then add yourself to `plugdev` (`sudo groupadd -f plugdev && sudo usermod -aG pl
 
 ## Credentials (broker + YubiKey)
 
-Secrets live in [`broker`](https://github.com/NathanielInman/credential-broker), not in the environment. Its vault is wrapped to a YubiKey over PIV, which needs the smart card stack (`pcsclite`/`ccid` plus the `pcscd` socket), `age`, and `age-plugin-yubikey`. `yubikey-manager` provides `ykman` for PIN/PUK/management-key setup and `libfido2` covers FIDO2 use of the same key. Build/install broker itself from its README.
+Secrets live in [`broker`](https://github.com/Lamproom/credential-broker), not in the environment. Its vault is wrapped to a YubiKey over PIV, which needs the smart card stack (`pcsclite`/`ccid` plus the `pcscd` socket), `age`, and `age-plugin-yubikey`. `yubikey-manager` provides `ykman` for PIN/PUK/management-key setup and `libfido2` covers FIDO2 use of the same key. Build/install broker itself from its README.
 
 ```
 pacman -S age age-plugin-yubikey pcsclite ccid yubikey-manager libfido2

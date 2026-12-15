@@ -92,11 +92,11 @@ WIDGETS: dict[str, Widget] = {
     "custom/tannoy": Widget(
         "Tannoy",
         "Now playing from any MPRIS player, the cover beside it and the text cut at a word. Click for the "
-        "[Tannoy](https://github.com/NathanielInman/tannoy) drawer: scrub, podcast skips, which player the media keys "
+        "[Tannoy](https://github.com/Lamproom/tannoy) drawer: scrub, podcast skips, which player the media keys "
         "follow, the output device. Right-click skips, middle-click pauses, scroll seeks. While do not disturb is on "
         "only a dim note shows, so titles stay off screen shares.",
         f"{WAYBAR}/config.jsonc",
-        needs='[Tannoy](https://github.com/NathanielInman/tannoy), `swaync`',
+        needs='[Tannoy](https://github.com/Lamproom/tannoy), `swaync`',
         states={
             "playing": State(SONG, "playing with-art", art="song"),
             "paused": State(SONG, "paused with-art", art="song"),
@@ -116,9 +116,9 @@ WIDGETS: dict[str, Widget] = {
     "custom/roundhouse": Widget(
         "Roundhouse",
         "One lamp for the whole machine: green, amber, red. Click it for the "
-        "[Roundhouse](https://github.com/NathanielInman/roundhouse) drawer: CPU, GPU, memory, disks and why the lamp is lit.",
+        "[Roundhouse](https://github.com/Lamproom/roundhouse) drawer: CPU, GPU, memory, disks and why the lamp is lit.",
         "packages/roundhouse/.config/roundhouse/config.toml",
-        needs='[Roundhouse](https://github.com/NathanielInman/roundhouse)',
+        needs='[Roundhouse](https://github.com/Lamproom/roundhouse)',
         states={
             "calm": State("\U000f0765", "calm"),
             "heads-up": State("\U000f0765", "heads-up"),
@@ -154,11 +154,11 @@ WIDGETS: dict[str, Widget] = {
         "Logbook",
         "One On Air lamp for the mic: dim while nothing listens, frost while another app has the mic, red with a "
         "running clock while a meeting or the screen records, red while dictating, amber while a transcript is made. "
-        "Click for the [Logbook](https://github.com/NathanielInman/logbook) drawer: the live recording with Stop and "
+        "Click for the [Logbook](https://github.com/Lamproom/logbook) drawer: the live recording with Stop and "
         "Mark, who else has the mic, every recording and its transcript with Copy. Right-click stops, middle-click "
         "dictates.",
         "packages/waybar/.config/waybar/config.jsonc",
-        needs='[Logbook](https://github.com/NathanielInman/logbook), [voxtype](https://voxtype.io), '
+        needs='[Logbook](https://github.com/Lamproom/logbook), [voxtype](https://voxtype.io), '
         '`wf-recorder`, `slurp`, `ffmpeg`',
         states={
             "off": State("\U000f036c", "off"),
@@ -197,12 +197,12 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/tablet": Widget(
         "Tablet",
-        "The lamp for [Tablet](https://github.com/NathanielInman/tablet), the work VPN through openvpn3: frost only while "
+        "The lamp for [Tablet](https://github.com/Lamproom/tablet), the work VPN through openvpn3: frost only while "
         "the tunnel is up and a probe answers through it, plain until one has, amber while it connects or waits on "
         "the web sign-in or an agent's request, orange when openvpn3 says connected but nothing gets through, red "
         "when it failed or dropped. Click opens the drawer, right-click opens it on Checks, middle-click checks now.",
         "packages/tablet/.config/tablet/config.example.toml",
-        needs='[Tablet](https://github.com/NathanielInman/tablet), `openvpn3`',
+        needs='[Tablet](https://github.com/Lamproom/tablet), `openvpn3`',
         states={
             "off": State("\U000f0319", "off"),
             "connecting": State("\U000f0319 \u2026", "connecting"),
@@ -214,14 +214,14 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/layover": Widget(
         "Layover",
-        "The moon for [Layover](https://github.com/NathanielInman/layover), the screensaver that replaced hypridle: "
+        "The moon for [Layover](https://github.com/Lamproom/layover), the screensaver that replaced hypridle: "
         "dim while armed, amber while something keeps the saver away (a meeting about to start), red while a "
         "video, a call or a hold keeps the screens on, and the tooltip says which. After 15 minutes idle a hack runs; after an hour the session locks and the "
         "screens turn off. Click for the Layover drawer: the idle line now with Start and Hold, every hack with "
         "its wear numbers and a preview, and the history of what the line did and why. Middle-click starts the "
         "saver now, right-click holds everything for an hour.",
         "packages/waybar/.config/waybar/config.jsonc",
-        needs='[Layover](https://github.com/NathanielInman/layover), `hyprlock`, `pactl`',
+        needs='[Layover](https://github.com/Lamproom/layover), `hyprlock`, `pactl`',
         states={
             "armed": State("\U000f0594", "armed"),
             "warn": State("\U000f0594", "warn"),
@@ -231,13 +231,13 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/daypress": Widget(
         "Daypress",
-        "The leaf for [Daypress](https://github.com/NathanielInman/daypress), the daily vector botanical wallpaper "
+        "The leaf for [Daypress](https://github.com/Lamproom/daypress), the daily vector botanical wallpaper "
         "engine: dim while active, amber while pinned or low on unseen plates, red on error. Traces curated specimens "
         "into semantic SVG plates graded in OKLCH across Nord, Gruvbox, Catppuccin, or Warm Paper with an optional "
         "Species Info Card. Click opens the Daypress drawer (Today preview, 12-month themed Calendar, and Catalog "
         "with representation bias weights); right-click advances to the next plate, middle-click pins.",
         "packages/waybar/.config/waybar/config.jsonc",
-        needs='[Daypress](https://github.com/NathanielInman/daypress), `awww`, `potrace`',
+        needs='[Daypress](https://github.com/Lamproom/daypress), `awww`, `potrace`',
         states={
             "armed": State("\U000f032a", "armed"),
             "pinned": State("\U000f032a", "pinned"),
@@ -248,13 +248,13 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/tender": Widget(
         "Tender",
-        "The spark for [Tender](https://github.com/NathanielInman/tender), tracking Antigravity's 5h Nano Banana "
+        "The spark for [Tender](https://github.com/Lamproom/tender), tracking Antigravity's 5h Nano Banana "
         "image quota from local transcripts and Gemini API Prepay wallet saturation: frost while using included "
         "quota, amber when low or waiting on reset, orange pill while actively spending paid API, pulsing red "
         "near cap, and blue when locked. Click opens Overview and the token Ledger; middle-click locks or "
         "unlocks paid API calls, right-click opens AI Studio billing.",
         "packages/waybar/.config/waybar/config.jsonc",
-        needs='[Tender](https://github.com/NathanielInman/tender), [broker](https://github.com/NathanielInman/credential-broker)',
+        needs='[Tender](https://github.com/Lamproom/tender), [broker](https://github.com/Lamproom/credential-broker)',
         states={
             "idle": State("\U000f0ae2", "idle"),
             "ok": State("\U000f0ae2 64", "ok"),
@@ -285,10 +285,10 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/switchyard": Widget(
         "Switchyard",
-        "The signal for [Switchyard](https://github.com/NathanielInman/switchyard), the board that builds, launches and deploys "
+        "The signal for [Switchyard](https://github.com/Lamproom/switchyard), the board that builds, launches and deploys "
         "everything, one heavy build at a time: blue at rest, amber while building, green when it worked, red when it broke.",
         "packages/switchyard/.config/switchyard/config.toml",
-        needs='[Switchyard](https://github.com/NathanielInman/switchyard)',
+        needs='[Switchyard](https://github.com/Lamproom/switchyard)',
         states={
             "idle": State("\U000f0431", "idle"),
             "building": State("\U000f0431", "building"),
@@ -299,12 +299,12 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/waybill": Widget(
         "Waybill",
-        "The lamp for [Waybill](https://github.com/NathanielInman/waybill), the task board my agents work from: dim "
+        "The lamp for [Waybill](https://github.com/Lamproom/waybill), the task board my agents work from: dim "
         "until a task of mine holds other work up or a decision is waiting on me, then amber with how many. Click "
         "opens the drawer, where a decision is settled with one click; right-click brings the board on workspace 6 "
         "forward.",
         "packages/waybill/.config/waybill/config.toml",
-        needs='[Waybill](https://github.com/NathanielInman/waybill), `task`',
+        needs='[Waybill](https://github.com/Lamproom/waybill), `task`',
         states={
             "calm": State("\u25cf", "calm"),
             "needs": State("\u25cf 1", "needs-you"),
@@ -313,11 +313,11 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/broker": Widget(
         "Signal Box",
-        "The lamp for [Signal Box](https://github.com/NathanielInman/credential-broker#signal-box): the secrets agents can use "
+        "The lamp for [Signal Box](https://github.com/Lamproom/credential-broker#signal-box): the secrets agents can use "
         "right now through broker. The pie drains with the soonest grant and turns to a key while an agent is asking. "
         "Click for the panel, middle-click revokes everything.",
         "packages/waybar/.config/waybar/config.jsonc",
-        needs='[credential-broker](https://github.com/NathanielInman/credential-broker)',
+        needs='[credential-broker](https://github.com/Lamproom/credential-broker)',
         states={
             "live": State("\U000f0aa1 6", "live"),
             "asking": State("\U000f0306", "asking"),
@@ -337,11 +337,11 @@ WIDGETS: dict[str, Widget] = {
     "custom/timetable": Widget(
         "Timetable",
         "The clock with your next meeting beside it: amber 10 minutes out, red with Join at start time, a countdown "
-        "during a focus block. Click for the [Timetable](https://github.com/NathanielInman/timetable) drawer: "
+        "during a focus block. Click for the [Timetable](https://github.com/Lamproom/timetable) drawer: "
         "Chicago, EET and GMT side by side, Join on workspace 2, the day with its free gaps, and focus blocks that "
         "end before the next meeting. Middle-click joins, right-click opens the calendar.",
         "packages/timetable/.config/timetable/config.toml",
-        needs='[Timetable](https://github.com/NathanielInman/timetable), a Google Calendar secret iCal address in broker',
+        needs='[Timetable](https://github.com/Lamproom/timetable), a Google Calendar secret iCal address in broker',
         states={
             "free": State("free until 15:00", "free", tail=DAY + "14:32"),
             "next": State("\U000f00ed Standup in 27m", "next", tail=DAY + "14:33"),

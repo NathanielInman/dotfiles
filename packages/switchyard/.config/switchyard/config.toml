@@ -1,5 +1,5 @@
 # Switchyard: the board behind the waybar signal (custom/switchyard).
-# https://github.com/NathanielInman/switchyard (reference: docs/design.md)
+# https://github.com/Lamproom/switchyard (reference: docs/design.md)
 #
 # Tasks live in tasks.d/ here rather than in each repo, so repos I do not
 # own (LaunchPad) stay clean and everything is in one place.

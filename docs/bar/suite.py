@@ -201,7 +201,7 @@ def section(apps: list[App]) -> str:
         stow = f"`{a.stow}`" if a.stow else ""
         rows.append(f"| [{a.name}]({a.repo}) | {a.lamp} | {retired} | {a.language} | {runs_on(a)} | {stow} |")
     out = [
-        f"{words(len(apps)).capitalize()} of the widgets are front ends for apps that live in their own repos. "
+        f"{words(len(apps)).capitalize()} of the widgets are front ends for apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. "
         "Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this "
         "section from those files, so it changes when an app does.",
         "",
