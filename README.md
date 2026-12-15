@@ -168,7 +168,7 @@ sudo pacman -S --needed age gtk3 webkit2gtk-4.1 pcsclite ccid age-plugin-yubikey
 sudo pacman -S --needed gtk4-layer-shell webkitgtk-6.0   # for Signal Box
 sudo systemctl enable --now pcscd.socket
 git clone https://github.com/Lamproom/credential-broker.git ~/Sites/credential-broker
-cd ~/Sites/credential-broker/packaging/aur/credential-broker-bin && makepkg -si
+cd ~/Sites/credential-broker/packaging/aur/lamproom-credential-broker-bin && makepkg -si
 ```
 
 </details>
