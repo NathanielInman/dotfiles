@@ -195,7 +195,10 @@ docker = ["sudo", "-n", "docker"]
 cores = 14
 mem = "48G"
 max_jobs = 6
-volumes = { roms = "nfs://192.168.1.51/mnt/Iceberg/roms?nfsvers=4.1" }
+# rime's NFS exports, read only to hoarfrost alone (homelab skill): roms is
+# share 1; dxt and det33_enemies (shares 2 and 3, all users mapped to ninman)
+# are detect-extract-terminate's mob bake inputs.
+volumes = { roms = "nfs://192.168.1.51/mnt/Iceberg/roms?nfsvers=4.1", dxt = "nfs://192.168.1.51/mnt/Iceberg/private/detect-extract-terminate?nfsvers=4.1", det33_enemies = "nfs://192.168.1.51/mnt/Iceberg/private/DET-33/enemies?nfsvers=4.1" }
 
 [[place]]
 name = "rime"
@@ -207,3 +210,8 @@ cores = 6
 mem = "10G"
 max_jobs = 4
 volumes = { roms = "/mnt/Iceberg/roms" }
+
+# The same volume names on this desktop, for a job that spills here when the
+# places are full or down: a repo's job skips here without them.
+[here]
+volumes = { dxt = "~/Rime/detect-extract-terminate", det33_enemies = "~/Rime/DET-33/enemies" }
