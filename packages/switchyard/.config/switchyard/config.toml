@@ -175,3 +175,34 @@ label = "btrfs scrub /data"
 # it. See the script for the rules.
 [hooks]
 on_finish = "~/.config/switchyard/bin/on-finish.sh"
+
+# Places (since 2026-12-16): heavy execs from repos with a [remote] table run
+# in Docker on the NAS boxes first, here only when they're full or down and
+# the repo lists "here". This desktop is the one I work at, so it comes last.
+# The key is broker's YARD_SSH_KEY: with no live grant both places show down
+# (no_grant) in `yard places`; agents ask for one with
+# `broker request --for 8h --reason "..." YARD_SSH_KEY`. The `yard` user on
+# each NAS may only sudo docker (homelab skill). hoarfrost: Ryzen 5800XT,
+# 64 GB, idle otherwise, its throwaway pool slush. rime: 3700X, 32 GB, serves
+# Plex, Immich and Liner Notes, so it gets a few cores.
+[[place]]
+name = "hoarfrost"
+ssh = ["broker", "exec", "YARD_SSH_KEY", "--", "yard-ssh"]
+host = "yard@192.168.1.14"
+work = "/mnt/slush/yard"
+docker = ["sudo", "-n", "docker"]
+cores = 14
+mem = "48G"
+max_jobs = 6
+volumes = { roms = "nfs://192.168.1.51/mnt/Iceberg/roms?nfsvers=4.1" }
+
+[[place]]
+name = "rime"
+ssh = ["broker", "exec", "YARD_SSH_KEY", "--", "yard-ssh"]
+host = "yard@192.168.1.51"
+work = "/mnt/Iceberg/yard"
+docker = ["sudo", "-n", "docker"]
+cores = 4
+mem = "8G"
+max_jobs = 2
+volumes = { roms = "/mnt/Iceberg/roms" }
