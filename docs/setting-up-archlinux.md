@@ -492,7 +492,7 @@ for t in /proc/$(pgrep -x pipewire)/task/*; do echo "$(cat $t/comm) nice=$(awk '
 wpctl inspect @DEFAULT_AUDIO_SINK@ | grep suspend-timeout
 ```
 
-Heavy jobs (Gradle, big test suites, batch sims) should go through `lowprio` (stowed to `~/.local/bin` by the `zsh` package). It runs the command in a transient user scope with `CPUWeight=idle` (kernel `cpu.idle=1`, so the job only gets CPU nobody else wants; `nice 19` alone still competes), `MemoryMax=16G` and no swap, so the kernel OOM-kills the job instead of freezing the desktop. Override the cap with `LOWPRIO_MEM=24G lowprio ...`.
+Heavy jobs (Gradle, big test suites, batch sims) should go through `lowprio` (stowed to `~/.local/bin` by the `zsh` package). With Switchyard running it queues the job on the main line (`yard exec`), which caps its memory at what that command was seen to need: half again the most its recent good runs used plus 1 GB, 2 GB at least, twice the old cap after a memory kill, and 16 GB for a command never seen. Without Switchyard it runs the command in a transient user scope with `CPUWeight=idle` (kernel `cpu.idle=1`, so the job only gets CPU nobody else wants; `nice 19` alone still competes), `MemoryMax=16G` and no swap, so the kernel OOM-kills the job instead of freezing the desktop. Set the cap either way with `LOWPRIO_MEM=24G lowprio ...`.
 
 Ensure we're automatically logged in, `systemctl edit getty@tty1.service` and add:
 

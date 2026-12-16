@@ -6,7 +6,9 @@
 # queued behind any other heavy build, held until enough memory is free, run
 # capped and at idle priority, and kept in Switchyard's History with its log.
 # Its output and exit code come back here as if it ran in place; Ctrl-C or a
-# timeout stops it.
+# timeout stops it. Its memory cap is what Switchyard learned the same command
+# needs (half again its recent peak plus 1 GB, 2 GB at least, doubled after a
+# memory kill; 16G for a command it has never seen), unless LOWPRIO_MEM says.
 #
 # It runs here instead, in a capped idle-priority scope, when:
 #   - it is already inside a Switchyard run (YARD_TASK is set): queuing again
@@ -16,25 +18,29 @@
 # There, CPUWeight=idle puts the whole cgroup in the kernel's idle class
 # (cpu.idle=1), so it only gets CPU nobody else wants, which nice 19 alone
 # doesn't guarantee, and MemoryMax/MemorySwapMax make the kernel OOM-kill the
-# job instead of thrashing the machine.
+# job instead of thrashing the machine. The cap there is LOWPRIO_MEM, 16G by
+# default.
 #
 #   lowprio ./gradlew build
 #   LOWPRIO_MEM=24G lowprio cargo build --release
 set -euo pipefail
 
 if [[ $# -eq 0 ]]; then
-  echo "usage: lowprio <command> [args...]  (LOWPRIO_MEM=16G by default)" >&2
+  echo "usage: lowprio <command> [args...]  (LOWPRIO_MEM caps memory; learned by Switchyard, 16G when run here)" >&2
   exit 2
 fi
-mem=${LOWPRIO_MEM:-16G}
+mem=${LOWPRIO_MEM:-}
 
 if [[ -z ${YARD_TASK:-} && -z ${LOWPRIO_HERE:-} && ! -p /dev/stdin && ! -f /dev/stdin ]] &&
   command -v yard > /dev/null 2>&1 && yard __request '{"cmd":"ping"}' > /dev/null 2>&1; then
-  exec yard exec --mem "$mem" -- "$@"
+  if [[ -n $mem ]]; then
+    exec yard exec --mem "$mem" -- "$@"
+  fi
+  exec yard exec -- "$@"
 fi
 
 exec systemd-run --user --scope -q \
   -p CPUWeight=idle \
-  -p MemoryMax="$mem" \
+  -p MemoryMax="${mem:-16G}" \
   -p MemorySwapMax=0 \
   nice -n 19 "$@"
