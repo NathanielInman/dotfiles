@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# ssh to rime or hoarfrost as `yard`, for Switchyard places (config.toml
+# [[place]] ssh). The key is broker's YARD_SSH_KEY and never touches disk: run
+# through `broker exec YARD_SSH_KEY -- yard-ssh yard@192.168.1.14 <command>`.
+# It goes into a throwaway ssh-agent for this one connection; host keys are
+# pinned in ~/.ssh/known_hosts_nas (from each NAS's API). Without a live grant
+# broker exits 77 before this runs, so the place shows down with no_grant.
+set -euo pipefail
+: "${YARD_SSH_KEY:?run through broker exec YARD_SSH_KEY -- yard-ssh}"
+eval "$(ssh-agent -s)" > /dev/null
+trap 'ssh-agent -k > /dev/null' EXIT
+printf '%s\n' "$YARD_SSH_KEY" | ssh-add -q -
+ssh -o UserKnownHostsFile="$HOME/.ssh/known_hosts_nas" -o StrictHostKeyChecking=yes \
+  -o BatchMode=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$@"
