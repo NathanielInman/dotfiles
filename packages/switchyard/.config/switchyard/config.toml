@@ -232,3 +232,14 @@ host = "yard@192.168.1.14"
 yard = "/mnt/slush/yard-peer/yard"
 attended = ["broker", "exec", "YARD_SSH_KEY", "--", "yard-ssh"]
 hooks = true
+
+# rime's peer runs the NAS jobs (TrueNAS cron until 2026-12-16) and its own
+# health, SMART, scrub, cert, off-site and exposure probes (notes repo,
+# homelab/rime/yard-peer/).
+[[peer]]
+name = "rime"
+ssh = ["broker", "exec", "YARD_LINK_KEY", "--", "yard-ssh"]
+host = "yard@192.168.1.51"
+yard = "/mnt/Iceberg/yard-peer/yard"
+attended = ["broker", "exec", "YARD_SSH_KEY", "--", "yard-ssh"]
+hooks = true
