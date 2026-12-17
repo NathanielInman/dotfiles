@@ -70,8 +70,7 @@ do_session() {
 do_user_units() {
     systemctl --user daemon-reload
     systemctl --user enable --now waybar.service
-    systemctl --user enable headset-autoswitch.service
-    systemctl --user enable workspace-mute.service tray-activate.service
+    systemctl --user enable tray-activate.service
     systemctl --user enable --now broker-cert-renew.timer
     # Telegraph is built from ~/Sites/telegraph, so it may not be installed
     # yet: enable it without starting it.
@@ -79,6 +78,9 @@ do_user_units() {
     # Concourse (~/Sites/concourse) too: the launcher's clipboard history and
     # file index.
     systemctl --user enable concourse.service
+    # Points (~/Sites/points) is the same: the output, the volume pop-up and
+    # the muted workspaces.
+    systemctl --user enable points.service
 }
 
 do_system_files() {

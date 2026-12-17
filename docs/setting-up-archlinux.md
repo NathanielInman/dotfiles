@@ -56,7 +56,7 @@ Do everything that doesn't need a running desktop from the archiso, so the first
    ./install.sh -s                       # in a chroot systemctl enables units and skips --now/daemon-reload
    ```
 
-   `systemctl --user` needs a running user manager, so enable the user units (`waybar`, `headset-autoswitch`, `workspace-mute`, `tray-activate`, `telegraph`, `broker-cert-renew.timer`, `concourse`, `hyprpolkitagent`) from the first Hyprland terminal. PipeWire's sockets are enabled by default.
+   `systemctl --user` needs a running user manager, so enable the user units (`waybar`, `points`, `tray-activate`, `telegraph`, `broker-cert-renew.timer`, `concourse`, `hyprpolkitagent`) from the first Hyprland terminal. PipeWire's sockets are enabled by default.
 
 4. **Leave the chroot**, point `resolv.conf` at resolved (arch-chroot bind-mounts over it, so do it from outside), and reboot. This is the only reboot:
 
@@ -278,7 +278,7 @@ Sound and bluetooth. PipeWire replaces PulseAudio and is enabled **per-user** la
 - `bluez` - bluetooth protocol stack
 - `bluez-utils` - provides bluetoothctl utility
 - `bluez-deprecated-tools` - `hcitool` (RSSI, link role/policy); needed by the `bt-force-central` fix below
-- `headsetcontrol` - reads the Arctis headset state from its USB base station over HID; used by `headset-autoswitch.service`
+- `headsetcontrol` - reads the Arctis headset state from its USB base station over HID; Points asks it while Coupler is away
 - `blueberry` - bluetooth GUI applet (**AUR**, install with `paru`, not pacman)
 
 ```
@@ -297,7 +297,7 @@ Three Bluetooth quirks of the TP-Link UB500 (RTL8761B) dongle are handled by `in
 
 Pairings live in `/var/lib/bluetooth/<adapter MAC>/` and the peripheral bonds to that MAC too, so swapping dongles (even the same model) means re-pairing every device.
 
-The Arctis Nova Pro Wireless is normally used through its 2.4 GHz base station, which is a plain USB Audio Class device (no vendor software; the OLED menu covers EQ/sidetone/ChatMix). Its sink exists whether or not the headset is powered, so `headset-autoswitch.service` (stowed from `packages/hyprland/.config/systemd/user/`, script `~/.config/hypr/scripts/headset-autoswitch.sh`) polls `headsetcontrol -o json` every 2s and moves the default output to the base station when the headset comes online, back to the desk speakers when it goes off. `pacman -S headsetcontrol` (also needs `jq`), then `systemctl --user enable --now headset-autoswitch.service`. The headset's Bluetooth pairing was removed to keep it from grabbing the PC; turn Bluetooth off in the base station menu unless it is wanted for a phone.
+The Arctis Nova Pro Wireless is normally used through its 2.4 GHz base station, which is a plain USB Audio Class device (no vendor software; the OLED menu covers EQ/sidetone/ChatMix). Its sink exists whether or not the headset is powered, so [Points](https://github.com/Lamproom/points) (`points.service`, stowed from `packages/points`) hears from Coupler whether the headset is on, or asks `headsetcontrol -o json` every 10s while Coupler is away, and moves the default output to the base station when the headset comes on, back to the desk speakers when it goes off. `pacman -S headsetcontrol`, then `systemctl --user enable --now points.service`. The headset's Bluetooth pairing was removed to keep it from grabbing the PC; turn Bluetooth off in the base station menu unless it is wanted for a phone.
 
 Now for installing window manager stuff (Hyprland)
 
@@ -333,12 +333,11 @@ Now for installing window manager stuff (Hyprland)
 - `yad` - lightweight GTK dialog tool for scripts (formerly used for waybar cheat-sheet popups, now replaced by Switchyard's shelf)
 - `wf-recorder` - screen recording backend for Logbook (Super+R, `logbook toggle screen`)
 - `hyprpicker` - screen color picker bound to Super+I
-- `swayosd` - on-screen volume/brightness popups, started from `autostart.lua` and driven by the media keys in `binds.lua`
 - `neovide` - GPU NeoVim GUI that `autostart.lua` opens on login (`scripts/neovide-autostart.sh`)
 - `noto-fonts-emoji` - color emoji font
 
 ```
-pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard yad blueman grim slurp swappy wf-recorder hyprlock hyprpolkitagent hyprpicker swayosd neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-hyprland qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
+pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard yad blueman grim slurp swappy wf-recorder hyprlock hyprpolkitagent hyprpicker neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-hyprland qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
 paru -S waybar-git
 ```
 
@@ -596,22 +595,17 @@ packaged unit ships `Restart=on-failure`):
 systemctl --user enable waybar
 ```
 
-The hyprland package also stows `headset-autoswitch.service` (follows the Arctis
-headset between the base station and the speakers, see the Bluetooth notes near
-the top). Enable it on machines that have the base station plugged in:
+The `points` package stows Points' user unit and its config: the output
+follows the Arctis headset between the base station and the speakers (see the
+Bluetooth notes near the top), the media keys show its volume pop-up, and every
+app whose window sits on a muted workspace stays muted until the window moves
+away. Workspace 10 is muted by default, so games that agents launch there for
+screenshots stay quiet; Super+M toggles the focused workspace. Points is built
+from `~/Sites/points` (its README has the steps):
 
 ```
-systemctl --user enable --now headset-autoswitch
-```
-
-It also stows `workspace-mute.service`, which mutes every app whose window sits
-on a muted workspace and unmutes it when the window moves away. Workspace 10 is
-muted by default, so games that agents launch there for screenshots stay quiet.
-Super+M toggles the focused workspace; the list lives in
-`~/.local/state/workspace-mute/workspaces`.
-
-```
-systemctl --user enable --now workspace-mute
+./install.sh points
+systemctl --user enable --now points
 ```
 
 To remove a package's symlinks later, run `./install.sh -u <package>`.
