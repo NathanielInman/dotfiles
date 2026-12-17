@@ -330,6 +330,7 @@ How the apps are wired into this setup, beyond their own install:
 | | `waybill` | Which tags need my hands, and the projects Waybill's lint knows |
 | | `tender` | Monthly credit services (ElevenLabs, Suno, Meshy) and the day each refills |
 | | `tablet` | An example VPN profile with the probes Tablet checks |
+| | `tannoy` | Tannoy's Change button, pointed at Points' devices |
 | | `timetable` | Where Timetable reads the calendar, and the purple clock |
 
 The companion packages configure apps from [The suite](#the-suite).

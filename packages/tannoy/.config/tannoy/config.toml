@@ -1,0 +1,6 @@
+# Tannoy (~/Sites/tannoy). Only what differs from its defaults; every key is
+# in ~/Sites/tannoy/packaging/examples/config.toml.
+
+[output]
+# The player's Change button opens Points' devices.
+command = "~/.local/bin/points pick"
