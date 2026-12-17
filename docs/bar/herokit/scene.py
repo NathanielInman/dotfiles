@@ -229,6 +229,11 @@ class Hero:
         self.rest: tuple[float, float] | None = None
         self.defs: list[str] = []
         self.pressed: list[str] = []
+        # Drawn over everything on the desk, the bar and the drawers too
+        # (Layover's saver), in desk coordinates.
+        self.over: list[str] = []
+        # (start, end) spans the cursor is hidden (a saver hides it).
+        self.cursor_hidden: list[tuple[float, float]] = []
 
     # ---- where things are
 
@@ -389,8 +394,27 @@ class Hero:
             svg.add(f'<g transform="translate({p.x:.1f},{p.bottom - d.h:.1f})">{d.svg}</g></g>')
         svg.add("</g></g>")
 
+    def crop_check(self):
+        """Stop when a resting camera cuts through one of the bar's pills: a
+        crop edge must fall in a gap between pills (or at the desk's edge),
+        never through a pill's text. Moves are exempt while they travel."""
+        views = self.views
+        for i, (start, v) in enumerate(views):
+            if v.y + v.h <= BAR_Y:
+                continue  # the bar is out of the picture
+            rest = start + (MOVE if i else 0.0)
+            end = views[i + 1][0] if i + 1 < len(views) else self.loop
+            times = {rest} | {t for t in self.bar.times if rest <= t < end}
+            for t in sorted(times):
+                for name, (x, w) in self.bar.layout(t)[1].items():
+                    for edge in (v.x, v.x + v.w):
+                        if w and x + 0.5 < edge < x + w - 0.5:
+                            sys.exit(f"herokit: at {t:.2f}s the view's edge x={edge:.1f} cuts through {name} "
+                                     f"({x:.1f} to {x + w:.1f}); move the view so its edges fall between pills")
+
     def render(self) -> str:
         """The finished SVG."""
+        self.crop_check()
         svg = self.svg
         content, svg.body = svg.body, []
         import apps  # the bar's media pill shows Tannoy's covers
@@ -416,6 +440,7 @@ class Hero:
         for p in self.panels:
             self._draw_panel(svg, p)
         svg.body += self.pressed
+        svg.body += self.over
         svg.add("</g>")
         self._draw_cursor(svg)
         return svg.render(CANVAS_W, CANVAS_H, self.alt, made_by=self.made_by)
@@ -438,5 +463,15 @@ class Hero:
                     f'opacity="0" cx="{x:.1f}" cy="{y:.1f}" r="16" fill="none" stroke="{FROST}" stroke-width="2.5"/>')
         name = svg.keyframes("transform", [(t, f"translate({x:.1f}px, {y:.1f}px)") for t, (x, y) in pts])
         sx, sy = next((p for t, p in reversed(pts) if t <= self.still), rest)
+        cursor = CURSOR
+        if self.cursor_hidden:
+            shown, t0 = [], 0.0
+            for a, b in sorted(self.cursor_hidden):
+                shown.append((t0, a))
+                t0 = b
+            shown.append((t0, self.loop))
+            op = svg.keyframes("opacity", visible_points([s for s in shown if s[1] > s[0]], fade=0.03, loop=self.loop))
+            cursor = (f'<g class="a" style="animation-name:{op}" opacity="{1 if at(shown, self.still) else 0}">'
+                      f'{CURSOR}</g>')
         svg.add(f'<g class="a" style="animation-name:{name};animation-timing-function:cubic-bezier(.45,0,.25,1)" '
-                f'transform="translate({sx:.1f} {sy:.1f})">{CURSOR}</g>')
+                f'transform="translate({sx:.1f} {sy:.1f})">{cursor}</g>')

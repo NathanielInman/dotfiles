@@ -239,7 +239,11 @@ waybar's own layout. A view is at most 1200 desk pixels across
 (`kit.MIN_ZOOM` = 1): GitHub shows a README hero about 880 px wide, which
 puts the bar's 15 px text at 11 px or more. `kit.frame(x0, y0, x1, y1)`
 fits a box with a margin, and `hero.view(v, t)` moves the camera at `t`
-(0.7 s, eased) for a hero that travels.
+(0.7 s, eased) for a hero that travels. While the bar is in the picture, a
+resting view's left and right edges must fall in the gaps between pills
+(or at the desk's edge): `render()` stops and names the pill a crop cuts
+through, at the moment it does, since a wider state can push pills into
+an edge partway through the loop.
 
 ### The drawer
 
