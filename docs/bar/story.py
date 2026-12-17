@@ -60,8 +60,8 @@ DICTATED = "// back off and retry, give up after five tries"
 
 BEATS: list[Beat] = [
     # Tannoy: the player slides out of the cover.
-    Beat(0.6, camera="panel:tannoy"),
-    Beat(1.1, click="image#tannoy-art", open=("tannoy", "song"),
+    Beat(0.3, camera="panel:tannoy"),
+    Beat(1.5, click="image#tannoy-art", open=("tannoy", "song"),
          caption=("Tannoy", "now playing, and the player slides out of the cover")),
     Beat(2.8, click="tannoy:chip:Chrome", look=("tannoy", "podcast"), set={"custom/tannoy": "podcast"},
          caption=("Tannoy", "pick which player the media keys follow")),
@@ -80,9 +80,9 @@ BEATS: list[Beat] = [
 
     # Switchyard: the build board, from its own signal.
     Beat(11.4, camera="panel:switchyard"),
-    Beat(11.8, click="custom/switchyard", open=("switchyard", "held"),
+    Beat(12.6, click="custom/switchyard", open=("switchyard", "held"),
          caption=("Switchyard", "the build board: android queues behind storefront until the line has room")),
-    Beat(14.0, look=("switchyard", "done"),
+    Beat(14.2, look=("switchyard", "done"),
          caption=("Switchyard", "storefront finishes, and android takes the main line")),
     Beat(15.8, click="outside", close="switchyard"),
 
@@ -103,24 +103,24 @@ BEATS: list[Beat] = [
     Beat(24.8, look=("request", "granted"), set={"custom/broker": "granted"},
          caption=("Signal Box", "a YubiKey touch grants it for an hour")),
     Beat(25.9, close="request"),
-    Beat(26.2, camera="panel:signalbox"),
-    Beat(26.7, click="custom/broker", open=("signalbox", "live"),
+    Beat(26.0, camera="panel:signalbox"),
+    Beat(27.2, click="custom/broker", open=("signalbox", "live"),
          caption=("Signal Box", "every secret agents can use right now, and for how long")),
-    Beat(28.6, click="signalbox:revoke-all", look=("signalbox", "empty"), set={"custom/broker": "quiet"},
+    Beat(28.8, click="signalbox:revoke-all", look=("signalbox", "empty"), set={"custom/broker": "quiet"},
          caption=("Signal Box", "Revoke all, and the lamp goes dim")),
     Beat(30.0, click="custom/broker", close="signalbox"),
 
     # Tablet: the VPN lamp, frost only while the tunnel works.
-    Beat(30.6, camera="panel:tablet"),
-    Beat(31.1, click="custom/tablet", open=("tablet", "off"),
+    Beat(30.4, camera="panel:tablet"),
+    Beat(31.6, click="custom/tablet", open=("tablet", "off"),
          caption=("Tablet", "a click opens the drawer; Connect starts the work VPN")),
-    Beat(32.1, click="tablet:card:connect", look=("tablet", "signin"), set={"custom/tablet": "signin"},
+    Beat(32.9, click="tablet:card:connect", look=("tablet", "signin"), set={"custom/tablet": "signin"},
          caption=("Tablet", "amber while the web sign-in waits")),
-    Beat(33.6, look=("tablet", "held"), set={"custom/tablet": "held"},
+    Beat(34.3, look=("tablet", "held"), set={"custom/tablet": "held"},
          caption=("Tablet", "frost once its probes answer through the tunnel")),
-    Beat(35.4, look=("tablet", "stale"), set={"custom/tablet": "stale"},
+    Beat(35.8, look=("tablet", "stale"), set={"custom/tablet": "stale"},
          caption=("Tablet", "connected, but nothing gets through: stale")),
-    Beat(37.0, click="tablet:card:reconnect", look=("tablet", "reconnected"), set={"custom/tablet": "held"},
+    Beat(37.1, click="tablet:card:reconnect", look=("tablet", "reconnected"), set={"custom/tablet": "held"},
          caption=("Tablet", "one click reconnects")),
     Beat(38.4, click="outside", close="tablet"),
 
@@ -152,8 +152,8 @@ BEATS: list[Beat] = [
          caption=("Notifications", "swaync, in the same Nord colors")),
 
     # Layover: the moon opens the idle line, and Hold keeps the screen on.
-    Beat(51.6, camera="panel:layover"),
-    Beat(52.2, click="custom/layover", open=("layover", "now"),
+    Beat(51.4, camera="panel:layover"),
+    Beat(52.6, click="custom/layover", open=("layover", "now"),
          caption=("Layover", "the idle line: a hack at 15 minutes, lock and screens off at an hour")),
     Beat(54.2, click="layover:tab:hacks", look=("layover", "hacks"),
          caption=("Layover", "every hack, with what the wear test measured")),
@@ -163,31 +163,27 @@ BEATS: list[Beat] = [
     Beat(57.8, click="outside", close="layover"),
 
     # Daypress: the leaf opens daily vector botanical wallpapers and the 12-month almanac.
-    Beat(58.2, camera="panel:daypress"),
-    Beat(58.8, click="custom/daypress", open=("daypress", "today"),
+    Beat(58.1, camera="panel:daypress"),
+    Beat(59.3, click="custom/daypress", open=("daypress", "today"),
          caption=("Daypress", "today's vector botanical plate graded to Nord with its Species Info Card")),
-    Beat(60.6, click="daypress:tab:calendar", look=("daypress", "calendar"),
+    Beat(61.0, click="daypress:tab:calendar", look=("daypress", "calendar"),
          caption=("Daypress", "12 themed months with winter evergreens, cacti and ferns")),
-    Beat(62.2, click="daypress:tab:today", look=("daypress", "today")),
-    Beat(62.8, click="daypress:today:pin", set={"custom/daypress": "pin"},
-         caption=("Daypress", "pin holds the specimen in place and turns the leaf amber")),
-    Beat(63.6, click="outside", close="daypress"),
+    Beat(62.7, click="outside", close="daypress"),
 
-    # Tender: the spark shows Antigravity's 5h quota on reset, and Lock API
-    # stops paid calls before an agent falls back to Prepay.
-    Beat(64.0, camera="panel:tender"),
-    Beat(64.5, click="custom/tender", open=("tender", "cooldown"), set={"custom/tender": "on-reset"},
+    # Tender: the spark shows Antigravity's 5h quota on reset, Lock API
+    # stops paid calls before an agent falls back to Prepay, and the ledger
+    # keeps every paid call.
+    Beat(63.1, camera="panel:tender"),
+    Beat(64.3, click="custom/tender", open=("tender", "cooldown"), set={"custom/tender": "on-reset"},
          caption=("Tender", "amber while Antigravity's 5h image quota resets")),
-    Beat(66.3, click="tender:tab:ledger", look=("tender", "ledger"),
-         caption=("Tender", "exact token cost of every paid image call in the ledger")),
-    Beat(67.9, click="tender:tab:overview", look=("tender", "cooldown")),
-    Beat(68.5, click="tender:action:lock", look=("tender", "held"), set={"custom/tender": "on-reset-locked"},
+    Beat(65.8, click="tender:action:lock", look=("tender", "held"), set={"custom/tender": "on-reset-locked"},
          caption=("Tender", "Lock API cuts off paid calls in one click")),
-    Beat(69.2, click="tender:action:lock", look=("tender", "cooldown"), set={"custom/tender": "on-reset"}),
-    Beat(69.6, click="outside", close="tender"),
+    Beat(67.3, click="tender:tab:ledger", look=("tender", "ledger"),
+         caption=("Tender", "exact token cost of every paid image call in the ledger")),
+    Beat(68.8, click="outside", close="tender"),
 
     # Audio.
-    Beat(70.0, camera=(ZOOM, "pulseaudio")),
+    Beat(69.3, camera=(ZOOM, "pulseaudio")),
     Beat(70.6, click="pulseaudio", set={"pulseaudio": "headset"},
          caption=("Volume", "click to switch to the headset")),
     Beat(71.6, camera=(ZOOM, "custom/mouse-battery")),
@@ -196,14 +192,14 @@ BEATS: list[Beat] = [
 
     # The desk: plain toggles wait behind the arrow, and what is on stays
     # in view when it closes.
-    Beat(73.0, camera=(ZOOM, "custom/desk-handle")),
-    Beat(73.5, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
+    Beat(72.8, camera=(ZOOM, "custom/desk-handle")),
+    Beat(74.0, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
          caption=("Desk", "do not disturb, the key lights and the power menu wait behind the arrow")),
-    Beat(74.6, click="custom/silence-notifications",
+    Beat(75.0, click="custom/silence-notifications",
          set={"custom/silence-notifications": "on", "custom/silence-notifications#on": "on"}, scene="toast-dismiss",
          caption=("Do not disturb", "silences notifications, and hides the song title for screen shares")),
-    Beat(75.1, set={"custom/tannoy": "hidden"}),
-    Beat(76.0, click="custom/keylights", set={"custom/keylights": "on", "custom/keylights#lit": "on"}, scene="lights-on",
+    Beat(75.5, set={"custom/tannoy": "hidden"}),
+    Beat(76.2, click="custom/keylights", set={"custom/keylights": "on", "custom/keylights#lit": "on"}, scene="lights-on",
          caption=("Key lights", "both Elgato lights in one click")),
     Beat(77.2, hover="custom/timetable", set={"group/desk-drawer": "closed"},
          caption=("Desk", "whatever is on stays in view when the drawer closes")),

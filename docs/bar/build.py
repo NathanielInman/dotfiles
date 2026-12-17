@@ -199,6 +199,29 @@ class Panels:
                 return self.place(o).screen(lk, *lk.spots[spot])
         sys.exit(f"story.py: a click on {target} at {t}s, when that panel is not open")
 
+    def beside(self, b, cam: "Camera") -> tuple[float, float]:
+        """Where a click "outside" lands: on the desktop just beside the
+        panel the beat closes, level with its middle and inside the
+        picture, so the cursor does not cross the screen to close it."""
+        names = [b.close] if isinstance(b.close, str) else (b.close or [])
+        o = next((o for o in self.openings if o.panel in names and o.t_close == b.t), None)
+        if o is None:
+            sys.exit(f"story.py: a click outside at {b.t}s closes no panel; name the panel in close=")
+        lk = scenes.look(o.panel, o.look_at(b.t - 0.01))
+        pl = self.place(o)
+        x0, y0 = cam.to_screen(pl.x, pl.bottom - lk.h, b.t)
+        x1, y1 = cam.to_screen(pl.x + lk.w, pl.bottom, b.t)
+        gap, edge = 90 * S, 60 * S
+        y = min(max((y0 + y1) / 2, edge), cam.to_screen(0, BAR_Y, b.t)[1] - edge)
+        left, right = x0 - gap, x1 + gap
+        if left >= edge and (right > W - edge or x0 >= W - x1):
+            return (left, y)
+        if right <= W - edge:
+            return (right, y)
+        if max(x0, W - x1) >= 30 * S:  # a wide panel: the strip beside it
+            return (x0 / 2, y) if x0 >= W - x1 else ((x1 + W) / 2, y)
+        return (x0 + (x1 - x0) / 4, y0 / 2)  # wider than the picture: above it
+
     def draw(self, svg: Svg):
         for o in self.openings:
             scenes.panel(svg, o, self.place(o), STILL)
@@ -344,7 +367,7 @@ def hero() -> str:
             if target is None:
                 continue
             if target == "outside":
-                p = (W * 0.3, H * 0.3)
+                p = panels.beside(b, cam)
             elif isinstance(target, str) and target in ALL:
                 touches.append((b.t, target))
                 x, w = layout(b.t - 0.01)[0][target]
@@ -360,6 +383,17 @@ def hero() -> str:
             clicks.append((b.t, p, ripple))
         if b.caption:
             captions.append((b.t, *b.caption))
+    # The cursor gets 0.5 s to reach a target and stays 0.3 s after the
+    # click, with the picture still: a click whose approach overlaps the last
+    # one, or that the camera is still moving under, reads as a twitch.
+    for (t0, _, _), (t1, _, _) in zip(clicks, clicks[1:]):
+        if t1 - 0.5 < t0 + 0.3 - 1e-6:
+            sys.exit(f"story.py: the click at {t1}s comes {t1 - t0:.1f}s after the one at {t0}s; leave at least 0.8s")
+    for t, _, _ in clicks:
+        for start, _ in cam.moves[1:]:
+            if t - 0.5 < start + MOVE - 1e-6 and start < t + 0.3 - 1e-6:
+                sys.exit(f"story.py: the click at {t}s happens while the camera moves ({start}s to "
+                         f"{start + MOVE:.1f}s); start the camera by {t - 0.5 - MOVE:.1f}s or click later")
     one = lambda k: (times.get(k) or [None])[0]  # noqa: E731
 
     svg.add('<defs>'
