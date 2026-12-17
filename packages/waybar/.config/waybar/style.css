@@ -112,7 +112,7 @@ window#waybar.empty #window {
 #custom-broker,
 #custom-tablet,
 #custom-telegraph,
-#pulseaudio,
+#custom-points,
 #custom-coupler,
 #custom-logbook,
 #custom-layover,
@@ -126,7 +126,7 @@ window#waybar.empty #window {
 }
 
 /* Hover feedback on clickable modules */
-#pulseaudio:hover,
+#custom-points:hover,
 #custom-roundhouse:hover,
 #custom-coupler:hover,
 #custom-tablet:hover,
@@ -360,11 +360,20 @@ window#waybar.empty #window {
 }
 
 /* ---- Audio ---- */
-#pulseaudio {
+#custom-points {
   color: @frost;
 }
 
-#pulseaudio.muted {
+#custom-points.muted {
+  color: @dim;
+}
+
+/* Sound goes nowhere: the default is silent, off, or there is none */
+#custom-points.amber {
+  color: @yellow;
+}
+
+#custom-points.offline {
   color: @dim;
 }
 

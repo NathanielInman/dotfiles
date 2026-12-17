@@ -146,7 +146,7 @@ SPACING = CONFIG.get("spacing", 0)
 
 PILL = CSS.get("#workspaces", "background")
 PILL_LINE = CSS.get("#workspaces", "border").split(" ", 2)[2]
-HOVER = CSS.get("#pulseaudio:hover", "background")
+HOVER = CSS.get("#custom-points:hover", "background")
 WS_HOVER = CSS.get("#workspaces button:hover", "background")
 WS_ACTIVE = CSS.get("#workspaces button.active", "background")
 BRIGHT = CSS.defines["bright"]

@@ -61,7 +61,7 @@
   "group/pill-audio": {
     "orientation": "horizontal",
     "modules": [
-      "pulseaudio",
+      "custom/points",
       "custom/coupler"
     ]
   },
@@ -157,25 +157,22 @@
     "on-scroll-down": "~/.local/bin/tannoy seek -5",
     "tooltip": true
   },
-  "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-bluetooth": "{icon} {volume}% 󰂯",
-    "format-muted": " muted",
-    "format-icons": {
-      "headphone": "󰋋",
-      "headset": "󰋎",
-      "hdmi": "󰡁",
-      "default": [
-        "",
-        "",
-        ""
-      ]
-    },
-    "tooltip-format": "Output: {desc}\nLeft: switch output · Right: switch input · Middle: mixer",
-    "on-click": "~/.config/waybar/scripts/audio-switch.sh output",
-    "on-click-right": "~/.config/waybar/scripts/audio-switch.sh input",
-    "on-click-middle": "pavucontrol"
+  // Points (~/Sites/points, config in packages/points): the output by name
+  // and its volume, amber when sound goes nowhere. Click opens the mixer,
+  // right-click the devices, middle-click mutes, scroll changes the volume.
+  "custom/points": {
+    "exec": "~/.local/bin/points bar",
+    "max-length": 32,
+    "return-type": "json",
+    "restart-interval": 5,
+    "on-click": "~/.local/bin/points toggle",
+    "on-click-right": "~/.local/bin/points toggle --view devices",
+    "on-click-middle": "~/.local/bin/points mute --quiet",
+    "on-scroll-up": "~/.local/bin/points vol +2 --quiet",
+    "on-scroll-down": "~/.local/bin/points vol -2 --quiet",
+    "tooltip": true
   },
+
   "custom/roundhouse": {
     "exec": "~/.local/bin/rh bar",
     "max-length": 28,

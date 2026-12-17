@@ -181,9 +181,9 @@ BEATS: list[Beat] = [
     Beat(68.8, click="outside", close="tender"),
 
     # Audio.
-    Beat(69.3, camera=(ZOOM, "pulseaudio")),
-    Beat(70.6, click="pulseaudio", set={"pulseaudio": "headset"},
-         caption=("Volume", "click to switch to the headset")),
+    Beat(69.3, camera=(ZOOM, "custom/points")),
+    Beat(70.6, set={"custom/points": "headset"},
+         caption=("Points", "the headset comes on and the sound goes to it")),
     Beat(71.6, camera=(ZOOM, "custom/coupler")),
     Beat(72.0, set={"custom/coupler": "low"},
          caption=("Coupler", "the battery that runs out first, amber when it needs a charge")),
@@ -232,7 +232,7 @@ BEATS: list[Beat] = [
              "custom/daypress": "armed",
              "custom/tender": "idle",
              "custom/switchyard": "idle",
-             "pulseaudio": "speakers",
+             "custom/points": "speakers",
              "custom/coupler": "ok",
          }),
 ]

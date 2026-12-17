@@ -143,15 +143,19 @@ WIDGETS: dict[str, Widget] = {
         },
         default="calm",
     ),
-    "pulseaudio": Widget(
-        "Volume",
-        "Volume and output. Click to switch the output, right-click to switch the input, middle-click for the mixer.",
-        f"{WAYBAR}/scripts/audio-switch.sh",
-        needs='PipeWire (`wpctl`), `walker`, `pavucontrol`',
+    "custom/points": Widget(
+        "Points",
+        "The lamp for [Points](https://github.com/Lamproom/points), where sound goes: the output by name and its "
+        "volume, amber when sound goes nowhere. It moves to the headset when the headset comes on and back when it "
+        "goes off, and keeps an agent's workspace muted. Click opens the mixer, right-click the devices, "
+        "middle-click mutes and scrolling sets the volume, with a pop-up for the keys.",
+        "packages/points/.config/systemd/user/points.service",
+        needs='[Points](https://github.com/Lamproom/points)',
         states={
-            "speakers": State("\uf027 42%"),
-            "headset": State("\U000f02ce 42%"),
-            "muted": State("\uf026 muted", "muted"),
+            # points-core's bar.rs: the device's glyph, its name and volume.
+            "speakers": State("\U000f04c3 Desk 42", "quiet"),
+            "headset": State("\U000f02ce Nova 42", "quiet"),
+            "muted": State("\U000f075f Desk muted", "muted"),
         },
         default="speakers",
     ),

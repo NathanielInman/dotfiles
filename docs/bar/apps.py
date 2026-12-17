@@ -38,6 +38,7 @@ HEROES = {
     "daypress": "daypress/docs/assets/hero.py",
     "tender": "tender/docs/assets/hero.py",
     "telegraph": "telegraph/docs/assets/hero.py",
+    "points": "points/docs/assets/hero.py",
     "coupler": "coupler/docs/assets/hero.py",
 }
 
