@@ -344,10 +344,10 @@ ALT = (
     "grant and Revoke all dims the lamp. The Tablet lamp opens a drawer that starts the work VPN, pulses amber "
     "through the web sign-in and turns frost; the drawer shows the tunnel held, then stale when nothing gets through, and Reconnect brings it "
     "back. Logbook's lamp turns frost when Chrome takes the mic; its drawer records the meeting on air while do not "
-    "disturb steps out of the desk drawer and hides the song, marks a moment and stops, and the transcript is ready "
-    "to copy; dictation types a comment into the editor and a swaync notification arrives. The volume switches "
-    "to the headset and the mouse battery runs low. The desk drawer slides do not disturb, the key lights and the power "
-    "menu out of its arrow, do not disturb silences the notification and the key lights warm the room, and both stay "
+    "disturb crosses out Telegraph's bell and hides the song, marks a moment and stops, and the transcript is ready "
+    "to copy; dictation types a comment into the editor and a Telegraph popup arrives. The volume switches "
+    "to the headset and the mouse battery runs low. Do not disturb on Telegraph's bell holds the popup back and hides the song, the desk drawer slides the key "
+    "lights and the power menu out of its arrow, the key lights warm the room, and both stay "
     "in view when the drawer closes. The Timetable clock names the next meeting, its drawer starts a focus block, "
     "then the clock turns amber and red to join."
 )
@@ -421,7 +421,7 @@ def hero() -> str:
     svg.add(f'<rect class="a" style="animation-name:{dim}" opacity="0" x="-{W}" y="-{H}" width="{3 * W}" height="{2 * H + BAR_Y - 6}" fill="{BG1}"/>')
     BAR.draw(svg, touches)
     panels.draw(svg)
-    # swaync's notification, top right as its config puts it.
+    # Telegraph's popup, top right where it puts them.
     if one("toast") is not None:
         gone = one("toast-dismiss") or one("toast") + 6
         scenes.toast(svg, W - 14 - scenes.TOAST_W, 14, one("toast"), gone, STILL)

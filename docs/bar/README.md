@@ -31,7 +31,7 @@ Chrome or Chromium. Set `BAR_FONT` to use another font file.
 | [`story.py`](story.py) | The hero's timeline: camera moves, clicks, state changes, panels opening, captions. |
 | [`apps.py`](apps.py) | The panels: Roundhouse's drawer, Switchyard's board, Signal Box and broker's request window, Tannoy's player, Logbook's drawer, Timetable's drawer, Tablet's drawer, Waybill's drawer and Layover's drawer, each drawn by the app's own `hero.py`. |
 | Each app's `suite.toml` ([`suite.py`](suite.py)) | The README's counts and list of the suite, the suite table (what each lamp shows, what the app replaced, its language and stow package) and each app's install steps. It sits beside the app's `hero.py`. |
-| [`scenes.py`](scenes.py) | Which states of each panel the tour shows, which module each springs out of, and the swaync notification. |
+| [`scenes.py`](scenes.py) | Which states of each panel the tour shows, which module each springs out of, and the Telegraph popup. |
 | [`svgkit.py`](svgkit.py) | The embedded font, the SVG builder and its keyframes. |
 | [`bar.py`](bar.py) | The bar itself: config.jsonc, style.css and widgets.py read once and laid out for any states over time. `build.py` and herokit both draw it. |
 | [`herokit/`](herokit) | What every app hero draws with: the canonical desk and the real bar, bar-anchor's look read from its source, the drawer widgets, the camera and the open motion. |
@@ -147,8 +147,9 @@ picks it up on the next build. To show a new state, add a function to
 Some beats trigger effects that are not a module or a panel:
 
 - `type`: dictated words appear in the editor.
-- `toast` / `toast-dismiss`: a swaync notification slides in at the top
-  right, styled from `packages/swaync/.config/swaync/style.css`, and out.
+- `toast` / `toast-dismiss`: a Telegraph popup slides in at the top
+  right, styled as Telegraph's `crates/telegraph-board/src/style.css`
+  draws one, and out.
 - `lights-on` / `lights-off`: the room warms up with the key lights.
 
 A drawer group opens and closes like a module changes state:

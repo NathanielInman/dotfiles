@@ -32,9 +32,7 @@ MAX_LENGTH = 64
 PROSE = ["README.md", "docs/*.md", "docs/bar/README.md", "rebuild/README.md"]
 # Apps checked out beside dot-files that are not in the bar yet, and why. The
 # checks skip them until the change that puts them in the bar takes them off.
-HELD = {
-    "telegraph": "replaces swaync with the switch on branch telegraph-cutover",
-}
+HELD: dict[str, str] = {}
 
 
 @dataclass

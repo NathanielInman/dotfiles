@@ -37,6 +37,7 @@ HEROES = {
     "layover": "layover/docs/assets/hero.py",
     "daypress": "daypress/docs/assets/hero.py",
     "tender": "tender/docs/assets/hero.py",
+    "telegraph": "telegraph/docs/assets/hero.py",
 }
 
 # The heroes not yet on herokit use the system's monospace (an <img> loads
@@ -253,3 +254,14 @@ def tender(state: str) -> Look:
     td = app("tender")
     svg, h, spots = td["draw_drawer"](state)
     return Look(svg, td["DRAWER_W"], h, {k: td["center"](v) for k, v in spots.items()})
+
+
+# ------------------------------------------------------------ Telegraph
+
+def telegraph(state: str) -> Look:
+    """The Telegraph drawer on "open" (the build that needs you first),
+    "cleared" (after its x) or "history"."""
+    tg = app("telegraph")
+    desk = {"open": tg["OPEN"], "cleared": tg["CLEARED"], "history": tg["PAST"]}[state]
+    svg, h, spots = tg["draw_drawer"](desk)
+    return Look(svg, tg["DRAWER_W"], h, {k: tg["center"](v) for k, v in spots.items()})

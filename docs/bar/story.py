@@ -20,7 +20,7 @@ Each beat happens at `t` seconds into the loop and may:
 - `close`: a panel's name, or a list of names, folds it back.
 - `caption`: show "Name: text" until the next caption.
 - `scene`: "type" (dictated words appear in the editor), "toast" /
-  "toast-dismiss" (a swaync notification), "lights-on" / "lights-off" (the
+  "toast-dismiss" (a Telegraph popup), "lights-on" / "lights-off" (the
   room warms up with the key lights).
 
 The looks each panel can show are in scenes.LOOKS. Every module must be
@@ -130,14 +130,12 @@ BEATS: list[Beat] = [
          caption=("Logbook", "frost: Chrome has the mic, and Logbook says so")),
     Beat(40.6, click="custom/logbook", open=("logbook", "mic")),
     Beat(42.0, click="logbook:record-meeting", look=("logbook", "onair"),
-         set={"custom/logbook": "recording", "custom/silence-notifications": "on",
-              "custom/silence-notifications#on": "on", "custom/tannoy": "hidden"},
+         set={"custom/logbook": "recording", "custom/telegraph": "quiet-dnd", "custom/tannoy": "hidden"},
          caption=("Logbook", "Record meeting: on air, and do not disturb hides the song")),
     Beat(43.6, click="logbook:mark", look=("logbook", "marked"),
          caption=("Logbook", "Mark the moment to come back to")),
     Beat(44.8, click="logbook:stop", look=("logbook", "transcribing"),
-         set={"custom/logbook": "transcribing", "custom/silence-notifications": "off",
-              "custom/silence-notifications#on": "off", "custom/tannoy": "podcast"},
+         set={"custom/logbook": "transcribing", "custom/telegraph": "quiet", "custom/tannoy": "podcast"},
          caption=("Logbook", "Stop: the transcript makes itself")),
     Beat(46.6, look=("logbook", "ready"), set={"custom/logbook": "mic"},
          caption=("Logbook", "ready to copy")),
@@ -148,8 +146,8 @@ BEATS: list[Beat] = [
     Beat(50.0, set={"custom/logbook": "off"}),
 
     # The notification arrives while the whole desktop is in view.
-    Beat(50.2, scene="toast",
-         caption=("Notifications", "swaync, in the same Nord colors")),
+    Beat(50.2, scene="toast", set={"custom/telegraph": "one"},
+         caption=("Notifications", "a Telegraph popup, in the drawers' colors")),
 
     # Layover: the moon opens the idle line, and Hold keeps the screen on.
     Beat(51.4, camera="panel:layover"),
@@ -192,13 +190,12 @@ BEATS: list[Beat] = [
 
     # The desk: plain toggles wait behind the arrow, and what is on stays
     # in view when it closes.
-    Beat(72.8, camera=(ZOOM, "custom/desk-handle")),
-    Beat(74.0, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
-         caption=("Desk", "do not disturb, the key lights and the power menu wait behind the arrow")),
-    Beat(75.0, click="custom/silence-notifications",
-         set={"custom/silence-notifications": "on", "custom/silence-notifications#on": "on"}, scene="toast-dismiss",
-         caption=("Do not disturb", "silences notifications, and hides the song title for screen shares")),
-    Beat(75.5, set={"custom/tannoy": "hidden"}),
+    Beat(72.5, camera=(ZOOM, "custom/desk-handle")),
+    Beat(73.7, click="custom/telegraph", set={"custom/telegraph": "one-dnd"}, scene="toast-dismiss",
+         caption=("Do not disturb", "right-click the bell: popups wait in the drawer, and the song title hides")),
+    Beat(74.2, set={"custom/tannoy": "hidden"}),
+    Beat(75.0, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
+         caption=("Desk", "the key lights and the power menu wait behind the arrow")),
     Beat(76.2, click="custom/keylights", set={"custom/keylights": "on", "custom/keylights#lit": "on"}, scene="lights-on",
          caption=("Key lights", "both Elgato lights in one click")),
     Beat(77.2, hover="custom/timetable", set={"group/desk-drawer": "closed"},
@@ -225,8 +222,7 @@ BEATS: list[Beat] = [
              "custom/timetable": "upcoming",
              "custom/keylights": "off",
              "custom/keylights#lit": "off",
-             "custom/silence-notifications": "off",
-             "custom/silence-notifications#on": "off",
+             "custom/telegraph": "quiet",
              "custom/tannoy": "playing",
              "custom/broker": "live",
              "custom/logbook": "off",

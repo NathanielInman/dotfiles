@@ -70,7 +70,7 @@
   "group/pill-desk": {
     "orientation": "horizontal",
     "modules": [
-      "custom/silence-notifications#on",
+      "custom/telegraph",
       "custom/keylights#lit",
       "group/desk-drawer"
     ]
@@ -84,14 +84,13 @@
     },
     "modules": [
       "custom/desk-handle",
-      "custom/silence-notifications",
       "custom/keylights",
       "custom/power-menu"
     ]
   },
   "custom/desk-handle": {
     "format": "\uf053",
-    "tooltip-format": "Do not disturb, key lights, power"
+    "tooltip-format": "Key lights, power"
   },
   "hyprland/workspaces": {
     // A dim number, then a glyph per open window: a mini list of what each
@@ -213,48 +212,22 @@
     "signal": 10,
     "on-click": "~/.config/waybar/scripts/keylights-toggle.sh"
   },
-  // swaync streams one JSON line per change; alt is notification, none,
-  // dnd-notification or dnd-none (plus inhibited-* while something inhibits).
-  // This bell lives in the desk drawer and hides while do not disturb is on,
-  // when the one below takes its place outside the drawer.
-  "custom/silence-notifications": {
-    "exec": "swaync-client -swb",
-    "return-type": "json",
+  // Telegraph (~/Sites/telegraph): the notification daemon's bell, at the
+  // front of the desk pill. One JSON line per change, no polling: dim when
+  // nothing is unread, frost with a count, amber when one waits on an
+  // answer, red only when one needs you (critical). It crosses out while do
+  // not disturb holds the popups (which also hides the song title). Click
+  // opens the drawer, right-click toggles do not disturb, middle-click
+  // dismisses everything unread.
+  "custom/telegraph": {
+    "exec": "~/.local/bin/telegraph bar",
+    "max-length": 28,
     "restart-interval": 5,
-    "format": "{icon}",
-    "format-icons": {
-      "notification": "",
-      "none": "",
-      "inhibited-notification": "",
-      "inhibited-none": "",
-      "dnd-notification": "",
-      "dnd-none": "",
-      "dnd-inhibited-notification": "",
-      "dnd-inhibited-none": ""
-    },
-    "tooltip": false,
-    "on-click": "swaync-client -d -sw",
-    "on-click-right": "swaync-client -t -sw"
-  },  // The same bell outside the drawer, only while do not disturb is on
-  // (an empty icon hides the module)
-  "custom/silence-notifications#on": {
-    "exec": "swaync-client -swb",
     "return-type": "json",
-    "restart-interval": 5,
-    "format": "{icon}",
-    "format-icons": {
-      "notification": "",
-      "none": "",
-      "inhibited-notification": "",
-      "inhibited-none": "",
-      "dnd-notification": "",
-      "dnd-none": "",
-      "dnd-inhibited-notification": "",
-      "dnd-inhibited-none": ""
-    },
-    "tooltip": false,
-    "on-click": "swaync-client -d -sw",
-    "on-click-right": "swaync-client -t -sw"
+    "on-click": "~/.local/bin/telegraph toggle",
+    "on-click-right": "~/.local/bin/telegraph dnd toggle",
+    "on-click-middle": "~/.local/bin/telegraph clear",
+    "tooltip": true
   },
   // Timetable (~/Sites/timetable, config in packages/timetable): the clock
   // with the next event beside it, from the Google Calendar feed in broker.

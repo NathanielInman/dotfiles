@@ -191,19 +191,16 @@ def panel(svg: Svg, o: Opening, p: Place, still: float) -> None:
     svg.add("</g></g>")
 
 
-# ------------------------------------------------------------ swaync
+# ------------------------------------------------------------ Telegraph
 
 TOAST_W, TOAST_H = 400, 92
-TOAST_DEFS = (
-    '<linearGradient id="toastbg" x1="0" y1="0" x2="1" y2="0">'
-    '<stop offset="0" stop-color="#445161"/><stop offset=".6" stop-color="#3b4252"/></linearGradient>'
-)
+TOAST_DEFS = ""
 
 
 def toast(svg: Svg, x: float, y: float, appear: float, dismiss: float, still: float):
-    """A swaync notification card, as packages/swaync/.config/swaync/style.css
-    draws the normal urgency: a frost accent on the left, the summary in
-    frost, the body in snow."""
+    """A Telegraph popup, as Telegraph's crates/telegraph-board/src/style.css
+    draws the normal urgency: the drawers' panel with a frost edge on the
+    left, the app's name small and dim over the summary and the body."""
     move = svg.keyframes("transform", [
         (0.0, "translateX(48px)"), (appear, "translateX(48px)"), (appear + 0.25, "translateX(0px)"),
         (dismiss, "translateX(0px)"), (dismiss + 0.3, "translateX(64px)"),
@@ -212,15 +209,13 @@ def toast(svg: Svg, x: float, y: float, appear: float, dismiss: float, still: fl
     on = 1 if appear <= still < dismiss else 0
     svg.add(f'<g class="a" style="animation-name:{move},{show}" opacity="{on}">')
     svg.add(f'<g transform="translate({x:.1f},{y:.1f})">')
-    svg.add(f'<rect width="{TOAST_W}" height="{TOAST_H}" rx="6" fill="url(#toastbg)" stroke="#5e81ac" filter="url(#shadow)"/>')
-    svg.add(f'<rect x="0" y="0" width="6" height="{TOAST_H}" rx="3" fill="{FROST}"/>')
-    svg.add(f'<rect x="3" y="0" width="5" height="{TOAST_H}" fill="{FROST}"/>')
+    svg.add(f'<rect width="{TOAST_W}" height="{TOAST_H}" rx="13" fill="#1e2024" fill-opacity=".96" stroke="#3b4252" filter="url(#shadow)"/>')
+    svg.add(f'<path d="M13,0.5 H3.5 V{TOAST_H - 0.5} H13" fill="none" stroke="{FROST}" stroke-opacity=".75" stroke-width="3"/>')
     # The app's icon.
-    svg.add(f'<rect x="20" y="16" width="60" height="60" rx="12" fill="#2e3440"/>')
-    svg.text(50, 58, "", 32, "#e01e5a", 400, "middle")
-    svg.text(96, 38, "Slack · #deploys", 15, FROST, 700)
-    svg.text(96, 62, "storefront 4.2 is on staging", 14.5, "#d8dee9")
-    svg.text(TOAST_W - 46, 38, "now", 13, "#5e81ac", 400, "end")
-    svg.add(f'<rect x="{TOAST_W - 34}" y="16" width="22" height="22" rx="4" fill="#434c5e"/>')
-    svg.text(TOAST_W - 23, 32, "×", 15, "#d8dee9", 400, "middle")
+    svg.add('<rect x="14" y="16" width="48" height="48" rx="10" fill="#2e3440"/>')
+    svg.text(38, 50, "\uf198", 26, "#e01e5a", 400, "middle")
+    svg.text(74, 28, "SLACK", 10.5, "#616e88", 700)
+    svg.text(74, 50, "#deploys", 14.5, "#eceff4", 700)
+    svg.text(74, 72, "storefront 4.2 is on staging", 13.5, "#d8dee9")
+    svg.text(TOAST_W - 18, 28, "\U000f0156", 13, "#616e88", 400, "middle")
     svg.add("</g></g>")

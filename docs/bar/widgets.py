@@ -109,13 +109,15 @@ WIDGETS: dict[str, Widget] = {
         "follow, the output device. Right-click skips, middle-click pauses, scroll seeks. While do not disturb is on "
         "only a dim note shows, so titles stay off screen shares.",
         f"{WAYBAR}/config.jsonc",
-        needs='[Tannoy](https://github.com/Lamproom/tannoy), `swaync`',
+        needs='[Tannoy](https://github.com/Lamproom/tannoy), [Telegraph](https://github.com/Lamproom/telegraph)',
         states={
             "playing": State(SONG, "playing with-art", art="song"),
             "paused": State(SONG, "paused with-art", art="song"),
             "podcast": State(PODCAST, "playing with-art", art="pod"),
             "podcast-paused": State(PODCAST, "paused with-art", art="pod"),
             "hidden": State("\U000f075a", "hidden"),
+            # Nothing playing: the module prints nothing and the pill goes.
+            "stopped": State(""),
         },
         default="playing",
     ),
@@ -303,23 +305,6 @@ WIDGETS: dict[str, Widget] = {
         },
         default="idle",
     ),
-    "custom/silence-notifications": Widget(
-        "Do not disturb",
-        "Silences notifications (swaync). It waits in the desk drawer and steps out of it while it is on, which also "
-        "hides the song title.",
-        f"{WAYBAR}/config.jsonc",
-        needs='`swaync`',
-        states={"off": State("\uf0f3", "none"), "on": State("", "dnd-none")},
-        default="off",
-    ),
-    # The bell outside the desk drawer, only while do not disturb is on.
-    "custom/silence-notifications#on": Widget(
-        "Do not disturb",
-        "",
-        f"{WAYBAR}/config.jsonc",
-        states={"off": State("", "none"), "on": State("\uf1f6", "dnd-none")},
-        default="off",
-    ),
     "custom/switchyard": Widget(
         "Switchyard",
         "The signal for [Switchyard](https://github.com/Lamproom/switchyard), the board that builds, launches and deploys "
@@ -347,6 +332,28 @@ WIDGETS: dict[str, Widget] = {
             "needs": State("\u25cf 1", "needs-you"),
         },
         default="calm",
+    ),
+    "custom/telegraph": Widget(
+        "Telegraph",
+        "The bell for [Telegraph](https://github.com/Lamproom/telegraph), the notification daemon: dim when nothing "
+        "is unread, frost with a count, amber when one waits on an answer, red only when one needs you. Click opens "
+        "the drawer of what came in, grouped by app and searchable back 30 days. Right-click is do not disturb: the "
+        "bell crosses out, popups wait in the drawer and the song title hides. Middle-click dismisses everything.",
+        "packages/telegraph/.config/systemd/user/telegraph.service",
+        needs='[Telegraph](https://github.com/Lamproom/telegraph)',
+        states={
+            "quiet": State("\U000f009c", "quiet"),
+            # The suite tour: the one notification, then do not disturb.
+            "quiet-dnd": State("\U000f009b", "quiet dnd"),
+            "one": State("\U000f009a 1", "frost"),
+            "one-dnd": State("\U000f009b 1", "frost dnd"),
+            # Telegraph's own hero.
+            "frost": State("\U000f009a 1", "frost"),
+            "amber": State("\U000f009a 2", "amber"),
+            "red": State("\U000f009a 3", "red"),
+            "dnd": State("\U000f009b 2", "amber dnd"),
+        },
+        default="quiet",
     ),
     "custom/broker": Widget(
         "Signal Box",

@@ -111,7 +111,7 @@ window#waybar.empty #window {
 #custom-waybill,
 #custom-broker,
 #custom-tablet,
-#custom-silence-notifications,
+#custom-telegraph,
 #pulseaudio,
 #custom-mouse-battery,
 #custom-logbook,
@@ -135,7 +135,7 @@ window#waybar.empty #window {
 #custom-layover:hover,
 #custom-daypress:hover,
 #custom-tender:hover,
-#custom-silence-notifications:hover,
+#custom-telegraph:hover,
 #custom-switchyard:hover,
 #custom-waybill:hover,
 #custom-broker:hover,
@@ -338,23 +338,26 @@ window#waybar.empty #window {
   }
 }
 
-/* Do not disturb (swaync-client -swb classes): a dim bell normally, a
-   brighter one with notifications waiting, amber while silenced (which
-   also hides the song title) */
-#custom-silence-notifications,
-#custom-silence-notifications.none {
+/* Telegraph lamp: dim with nothing unread, frost for routine ones, amber
+   when one waits on an answer or while do not disturb holds popups (the
+   bell is crossed out), red only when one needs you, which wins. */
+#custom-telegraph,
+#custom-telegraph.quiet,
+#custom-telegraph.offline {
   color: @dim;
 }
 
-#custom-silence-notifications.notification {
-  color: @fg;
+#custom-telegraph.frost {
+  color: @frost;
 }
 
-#custom-silence-notifications.dnd-none,
-#custom-silence-notifications.dnd-notification,
-#custom-silence-notifications.dnd-inhibited-none,
-#custom-silence-notifications.dnd-inhibited-notification {
+#custom-telegraph.amber,
+#custom-telegraph.dnd {
   color: @yellow;
+}
+
+#custom-telegraph.red {
+  color: @red;
 }
 
 /* ---- Audio ---- */
