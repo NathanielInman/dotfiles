@@ -39,9 +39,15 @@ HEROES = {
     "tender": "tender/docs/assets/hero.py",
 }
 
-# The apps' heroes use the system's monospace (an <img> loads no fonts),
-# and so do their panels here.
+# The heroes not yet on herokit use the system's monospace (an <img> loads
+# no fonts), and so do their panels here. A panel drawn with herokit sets
+# the embedded font on its own text, so this only reaches the others.
 FONT = "JetBrains Mono, DejaVu Sans Mono, Menlo, Consolas, monospace"
+
+# An app's hero imports herokit from this checkout when this build runs
+# it (a hero only adds ~/Sites/dot-files to the path when nothing has
+# loaded the kit yet), so the panel and the tour share one bar and one look.
+import herokit  # noqa: E402,F401
 
 
 @cache
