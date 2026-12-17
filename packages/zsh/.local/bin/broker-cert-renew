@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Renews the Let's Encrypt certificate of broker's phone page
 # (broker.frosty.house) once it has under 30 days left. Run daily by
-# broker-cert-renew.timer. Renewing needs the Cloudflare DNS token, so it
-# asks for it through broker's request window or the enrolled phone, and
+# broker-cert-renew.timer, so it may not ask broker for a grant (the
+# grant-rule check): it uses CLOUDFLARE_FROSTY_DNS_TOKEN, a public-tier token
+# that can only read the frosty.house zone and edit its DNS records, and
 # exits quietly the rest of the time. waybill serve shares the certificate.
 set -euo pipefail
 
@@ -12,10 +13,8 @@ if [[ -f $crt ]] && openssl x509 -checkend $((30 * 86400)) -noout -in "$crt" >/d
 	exit 0
 fi
 
-broker exec --request \
-	--reason "Renew the TLS certificate for broker's phone page (broker.frosty.house); it expires within 30 days." \
-	CLOUDFLARE_API_TOKEN -- \
-	sh -c 'CLOUDFLARE_DNS_API_TOKEN="$CLOUDFLARE_API_TOKEN" exec lego run --accept-tos --path "$1" \
+broker exec CLOUDFLARE_FROSTY_DNS_TOKEN -- \
+	sh -c 'CLOUDFLARE_DNS_API_TOKEN="$CLOUDFLARE_FROSTY_DNS_TOKEN" exec lego run --accept-tos --path "$1" \
 		--dns cloudflare --dns.resolvers 1.1.1.1:53 -d broker.frosty.house \
 		--renew-days 30 --no-random-sleep --log.format text' _ "$dir"
 
