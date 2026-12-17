@@ -10,7 +10,10 @@
 # route, which takes this machine's address in place of a token, so this
 # hook holds no secret): a new alarm, a failure that changed, and the green
 # run that closes it. Discord tells Nate; Waybill keeps it from being
-# forgotten. A post that fails is logged and changes nothing else.
+# forgotten. While rime is down the same line goes straight to Discord
+# through this desktop's own webhook ("Frosty", broker's public
+# DISCORD_FROSTY_WEBHOOK; until that is stored, the file plos-drift used).
+# A post that fails is logged and changes nothing else.
 #
 # Nothing here calls an agent. An agent sees the task when Nate starts one,
 # and may refile it under the right project.
@@ -24,7 +27,32 @@ WAYBILL="${WAYBILL:-$HOME/.local/bin/waybill}"
 BATCHER="${YARD_BATCHER:-http://192.168.1.51:30199/yard}"
 ref="yard:$YARD_TASK"
 
-# Tells #alerts, through the batcher, which folds bursts into one message.
+# Posts one line straight to Discord through this desktop's own webhook,
+# for when the batcher cannot be reached. The URL stays inside broker's
+# child (or is read from the old file), never in this script's output.
+direct() {
+  local line
+  line="$(python3 -I -c '
+import json, os, socket
+e = os.environ
+ok = e.get("YARD_OUTCOME") == "ok"
+what = "green again" if ok else "failed: " + (e.get("YARD_ERROR") or e.get("YARD_MESSAGE") or "no error line")
+text = "%s **%s** (`%s` on %s, %s run) %s\n-# rime unreachable, so not batched" % (
+    "\u2705" if ok else "\u274c", e.get("YARD_LABEL", ""), e.get("YARD_TASK", ""),
+    socket.gethostname(), e.get("YARD_TRIGGER", ""), what.splitlines()[0][:300])
+print(json.dumps({"username": "Frosty", "content": text}))')" || return 1
+  if broker ls --json 2>/dev/null | grep -q '"name": *"DISCORD_FROSTY_WEBHOOK"'; then
+    LINE=$line broker exec DISCORD_FROSTY_WEBHOOK -- sh -c \
+      'curl -fsS -m 10 -H "Content-Type: application/json" -d "$LINE" "$DISCORD_FROSTY_WEBHOOK" >/dev/null'
+  elif [[ -r $HOME/.config/plos-db/discord-webhook ]]; then
+    curl -fsS -m 10 -H 'Content-Type: application/json' -d "$line" "$(tr -d '\r\n' <"$HOME/.config/plos-db/discord-webhook")" >/dev/null
+  else
+    return 1
+  fi
+}
+
+# Tells #alerts, through the batcher, which folds bursts into one message;
+# straight to Discord when the batcher does not answer.
 discord() {
   [[ $BATCHER == off ]] && return 0
   local body
@@ -35,8 +63,9 @@ print(json.dumps({"machine": socket.gethostname(), "task": e.get("YARD_TASK", ""
     "label": e.get("YARD_LABEL", ""), "outcome": e.get("YARD_OUTCOME", ""),
     "trigger": e.get("YARD_TRIGGER", ""), "message": e.get("YARD_MESSAGE", ""),
     "error": e.get("YARD_ERROR", ""), "at": e.get("YARD_ENDED", "")}))')" &&
-    curl -fsS -m 10 -H 'Content-Type: application/json' -d "$body" "$BATCHER" >/dev/null ||
-    echo "warning: could not reach the Discord batcher at $BATCHER" >&2
+    curl -fsS -m 10 -H 'Content-Type: application/json' -d "$body" "$BATCHER" >/dev/null && return 0
+  echo "warning: could not reach the Discord batcher at $BATCHER; posting directly" >&2
+  direct || echo "warning: could not post to Discord directly either" >&2
 }
 
 # The open alarm for this job, found by its ref.
