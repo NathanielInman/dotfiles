@@ -26,6 +26,7 @@ import sys
 
 ASKS = re.compile(r"\bbroker\s+(?:exec\s+(?:[^\n]*\s)?--request|request)\b")
 MAX_BYTES = 1 << 20
+SELF = os.path.realpath(__file__)
 
 
 def run(argv):
@@ -90,6 +91,8 @@ def main():
         text = unit_text(task) if task.get("watched") else (task.get("command") or "")
         sources = [("its command", text)]
         for f in files_named(text, cwd):
+            if os.path.realpath(f) == SELF:
+                continue  # its own docstring quotes the commands it looks for
             sources.append((f.replace(os.path.expanduser("~"), "~", 1), read(f)))
         for where, body in sources:
             hits = sorted(set(names.findall(body))) if names else []
