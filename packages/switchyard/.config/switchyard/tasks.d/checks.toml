@@ -49,13 +49,14 @@ errors = ["rust", "go", "generic"]
 # Everything built from plos-db (releases, arena, personas worlds, the tools'
 # WebAssembly loaders, the game box, d20) against plos-db and plos-origins
 # master. Reads public endpoints, local checkouts and the box over ssh. Every
-# run posts to Discord's #plos (webhook in ~/.config/plos-db/discord-webhook),
+# run posts to Discord's #plos (the desktop's Frosty webhook, broker's public
+# DISCORD_FROSTY_WEBHOOK),
 # so no desktop notification; a failure still lights the board.
 [task.plos-drift]
 label = "plos drift"
 description = "every plos-db consumer level with master, posted to #plos"
 dir = "~/Sites/plos-db"
-steps = ["scripts/drift-to-discord.sh"]
+steps = ["broker exec DISCORD_FROSTY_WEBHOOK -- scripts/drift-to-discord.sh"]
 schedule = "08:00"
 catch_up = true
 notify = "never"

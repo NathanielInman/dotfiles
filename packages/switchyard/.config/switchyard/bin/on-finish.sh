@@ -12,7 +12,7 @@
 # run that closes it. Discord tells Nate; Waybill keeps it from being
 # forgotten. While rime is down the same line goes straight to Discord
 # through this desktop's own webhook ("Frosty", broker's public
-# DISCORD_FROSTY_WEBHOOK; until that is stored, the file plos-drift used).
+# DISCORD_FROSTY_WEBHOOK, which needs no grant).
 # A post that fails is logged and changes nothing else.
 #
 # Nothing here calls an agent. An agent sees the task when Nate starts one,
@@ -29,7 +29,7 @@ ref="yard:$YARD_TASK"
 
 # Posts one line straight to Discord through this desktop's own webhook,
 # for when the batcher cannot be reached. The URL stays inside broker's
-# child (or is read from the old file), never in this script's output.
+# child, never in this script's output.
 direct() {
   local line
   line="$(python3 -I -c '
@@ -41,14 +41,8 @@ text = "%s **%s** (`%s` on %s, %s run) %s\n-# rime unreachable, so not batched" 
     "\u2705" if ok else "\u274c", e.get("YARD_LABEL", ""), e.get("YARD_TASK", ""),
     socket.gethostname(), e.get("YARD_TRIGGER", ""), what.splitlines()[0][:300])
 print(json.dumps({"username": "Frosty", "content": text}))')" || return 1
-  if broker ls --json 2>/dev/null | grep -q '"name": *"DISCORD_FROSTY_WEBHOOK"'; then
-    LINE=$line broker exec DISCORD_FROSTY_WEBHOOK -- sh -c \
-      'curl -fsS -m 10 -H "Content-Type: application/json" -d "$LINE" "$DISCORD_FROSTY_WEBHOOK" >/dev/null'
-  elif [[ -r $HOME/.config/plos-db/discord-webhook ]]; then
-    curl -fsS -m 10 -H 'Content-Type: application/json' -d "$line" "$(tr -d '\r\n' <"$HOME/.config/plos-db/discord-webhook")" >/dev/null
-  else
-    return 1
-  fi
+  LINE=$line broker exec DISCORD_FROSTY_WEBHOOK -- sh -c \
+    'curl -fsS -m 10 -H "Content-Type: application/json" -d "$LINE" "$DISCORD_FROSTY_WEBHOOK" >/dev/null'
 }
 
 # Tells #alerts, through the batcher, which folds bursts into one message;
