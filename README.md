@@ -24,8 +24,8 @@
 My Arch Linux desktop: Hyprland, waybar, kitty, zsh and Neovim, and the programs I wrote to run the bar. Each tool is its own [GNU Stow](https://www.gnu.org/software/stow/) package, so you can take the bar or the editor and leave the rest. The configs stay compact and commented; the bar is where the effort went.
 
 - **Hyprland in Lua.** There is no `hyprland.conf`. Binds, rules, monitors and autostart are all [Lua files](packages/hyprland/.config/hypr). <!-- suite-summary:start -->
-- **A bar of real programs.** Twelve of the bar's seventeen widgets are apps with their own repos: a `bar` command that waybar runs, and a drawer or board that opens from the lamp. Eleven are Rust and credential-broker (Signal Box) is Go, over 210,000 lines and 1800 tests between them. The rest are five shell scripts, small enough to drop into your own waybar, and the table says what each one needs.
-- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Telegraph](https://github.com/Lamproom/telegraph) for notifications and [Timetable](https://github.com/Lamproom/timetable) for the day. The tour above opens each one. <!-- suite-summary:end -->
+- **A bar of real programs.** Thirteen of the bar's sixteen widgets are apps with their own repos: a `bar` command that waybar runs, and a drawer or board that opens from the lamp. Twelve are Rust and credential-broker (Signal Box) is Go, over 220,000 lines and 1900 tests between them. The rest are three shell scripts, small enough to drop into your own waybar, and the table says what each one needs.
+- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Coupler](https://github.com/Lamproom/coupler) for batteries, Bluetooth and key lights, [Telegraph](https://github.com/Lamproom/telegraph) for notifications and [Timetable](https://github.com/Lamproom/timetable) for the day. The tour above opens each one. <!-- suite-summary:end -->
 - **The apps talk to each other.** Opening any app's drawer closes whichever one was open, by a lamp, a key or the command line ([bar-anchor](https://github.com/Lamproom/bar-anchor)'s one-drawer rule). A stopped meeting in Logbook queues its transcript in Switchyard, behind any build. Layover won't start the saver while Logbook is on air or a meeting is minutes away, and draws at half rate while Switchyard builds. Timetable reads its calendar address from broker, and agents ask Tablet for the VPN and Waybill for my decisions instead of guessing.
 - **Pictures that can't go stale.** The animation above and the widget strips are drawn from the real config and stylesheet by [`docs/bar/build.py`](docs/bar/README.md), not screenshotted, so they change when the bar does. Each app's panel comes from that app's own README animation, so it changes when the app does.
 - **A one-reboot rebuild.** [`rebuild/`](rebuild/README.md) takes a blank machine from the Arch ISO to a working Hyprland session with every package installed.
@@ -68,30 +68,27 @@ Every widget in [`packages/waybar`](packages/waybar/.config/waybar), as it looks
 | <img src="Pictures/bar/widgets/daypress.svg" height="36" alt="Daypress"> | [Daypress](https://github.com/Lamproom/daypress) | The leaf for [Daypress](https://github.com/Lamproom/daypress), the daily vector botanical wallpaper engine: dim while active, amber while pinned or low on unseen plates, red on error. Traces curated specimens into semantic SVG plates graded in OKLCH across Nord, Gruvbox, Catppuccin, or Warm Paper with an optional Species Info Card. Click opens the Daypress drawer (Today preview, 12-month themed Calendar, and Catalog with representation bias weights); right-click advances to the next plate, middle-click pins. | [Daypress](https://github.com/Lamproom/daypress), `awww`, `potrace` |
 | <img src="Pictures/bar/widgets/tender.svg" height="36" alt="Tender"> | [Tender](https://github.com/Lamproom/tender) | The spark for [Tender](https://github.com/Lamproom/tender), tracking Antigravity's 5h Nano Banana image quota from local transcripts and Gemini API Prepay wallet saturation: frost while using included quota, amber when low or waiting on reset, orange pill while actively spending paid API, pulsing red near cap, and blue when locked. Click opens Overview and the token Ledger; middle-click locks or unlocks paid API calls, right-click opens AI Studio billing. | [Tender](https://github.com/Lamproom/tender), [broker](https://github.com/Lamproom/credential-broker) |
 | <img src="Pictures/bar/widgets/pulseaudio.svg" height="36" alt="Volume"> | [Volume](packages/waybar/.config/waybar/scripts/audio-switch.sh) | Volume and output. Click to switch the output, right-click to switch the input, middle-click for the mixer. | PipeWire (`wpctl`), `walker`, `pavucontrol` |
-| <img src="Pictures/bar/widgets/mouse-battery.svg" height="36" alt="Mouse battery"> | [Mouse battery](packages/waybar/.config/waybar/scripts/mouse-battery.sh) | The Logitech mouse's charge, amber when low, red when nearly empty. | A Logitech mouse (kernel `hidpp` driver) |
+| <img src="Pictures/bar/widgets/coupler.svg" height="36" alt="Coupler"> | [Coupler](https://github.com/Lamproom/coupler) | The lamp for [Coupler](https://github.com/Lamproom/coupler): the battery that runs out first among the mouse, the headset and anything else paired, from BlueZ, UPower and the headset's base station. Dim while every battery is fine, amber at 25%, red at 10%, frost while it charges. Click opens the drawer: every device with its battery and Connect, the key lights and their presets, and the log of connects. Right-click toggles the key lights. | [Coupler](https://github.com/Lamproom/coupler), BlueZ, UPower |
 | <img src="Pictures/bar/widgets/telegraph.svg" height="36" alt="Telegraph"> | [Telegraph](https://github.com/Lamproom/telegraph) | The bell for [Telegraph](https://github.com/Lamproom/telegraph), the notification daemon: dim when nothing is unread, frost with a count, amber when one waits on an answer, red only when one needs you. Click opens the drawer of what came in, grouped by app and searchable back 30 days. Right-click is do not disturb: the bell crosses out, popups wait in the drawer and the song title hides. Middle-click dismisses everything. | [Telegraph](https://github.com/Lamproom/telegraph) |
-| <img src="Pictures/bar/widgets/keylights.svg" height="36" alt="Key lights"> | [Key lights](packages/waybar/.config/waybar/scripts/keylights.sh) | Both Elgato Key Lights on or off in one click, over the IoT network. | Elgato Key Lights, `curl` (set the light's IP in the script) |
 | <img src="Pictures/bar/widgets/power-menu.svg" height="36" alt="Power"> | [Power](packages/waybar/.config/waybar/scripts/power-menu.sh) | Idle, lock, log out, suspend, reboot or shut down, through walker. | `walker`, `hyprlock` |
 | <img src="Pictures/bar/widgets/timetable.svg" height="36" alt="Timetable"> | [Timetable](https://github.com/Lamproom/timetable) | The clock with your next meeting beside it: amber 10 minutes out, red with Join at start time, a countdown during a focus block. Click for the [Timetable](https://github.com/Lamproom/timetable) drawer: Chicago, EET and GMT side by side, Join on workspace 2, the day with its free gaps, and focus blocks that end before the next meeting. Middle-click joins, right-click opens the calendar. | [Timetable](https://github.com/Lamproom/timetable), a Google Calendar secret iCal address in broker |
 | <img src="Pictures/bar/widgets/steam.svg" height="36" alt="Steam"> | [Steam](packages/waybar/.config/waybar/scripts/steam-friends.sh) | Steam's icon, shown while Steam runs, in place of its tray icon (which has no unread dot and ignores a click). Click floats the Friends List or hides it; right-click opens Steam's own menu: Friends, Library, Store and Settings. | `steam` |
 <!-- bar-widgets:end -->
 
-To use one widget without the rest, copy its script into `~/.config/waybar/scripts/`, its block from [`config.jsonc`](packages/waybar/.config/waybar/config.jsonc) and its `#custom-<name>` rules from [`style.css`](packages/waybar/.config/waybar/style.css). The key lights, for example:
+To use one widget without the rest, copy its script into `~/.config/waybar/scripts/`, its block from [`config.jsonc`](packages/waybar/.config/waybar/config.jsonc) and its `#custom-<name>` rules from [`style.css`](packages/waybar/.config/waybar/style.css). The power menu, for example:
 
 ```jsonc
-"custom/keylights": {
-  "exec": "~/.config/waybar/scripts/keylights.sh",
-  "return-type": "json",
-  "interval": 60,
-  "signal": 10,
-  "on-click": "~/.config/waybar/scripts/keylights-toggle.sh"
+"custom/power-menu": {
+  "format": "⏻",
+  "on-click": "~/.config/waybar/scripts/power-menu.sh",
+  "tooltip-format": "Power menu"
 }
 ```
 
 ## The suite
 
 <!-- suite:start -->
-Twelve of the widgets are front ends for apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this section from those files, so it changes when an app does.
+Thirteen of the widgets are front ends for apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this section from those files, so it changes when an app does.
 
 | App | In the bar | Replaced | Built in | Runs on | Stow here |
 |---|---|---|---|---|---|
@@ -105,6 +102,7 @@ Twelve of the widgets are front ends for apps that live in their own repos in th
 | [Layover](https://github.com/Lamproom/layover) | The moon: dim while armed, amber while something holds the screen on | `hypridle` | Rust | Linux (Windows, macOS planned) |  |
 | [Daypress](https://github.com/Lamproom/daypress) | The leaf: dim while active, amber while pinned or low stock, red on error | `wallpaper.sh` | Rust | Linux (Windows, macOS planned) |  |
 | [Tender](https://github.com/Lamproom/tender) | The spark: dim when idle, frost while using included quota, yellow on low or reset wait, orange while spending paid API, red at cap |  | Rust | Linux (Windows, macOS planned) |  |
+| [Coupler](https://github.com/Lamproom/coupler) | The battery that runs out first, amber when it needs a charge; a bulb for the key lights | `mouse-battery.sh`, `keylights.sh`, `keylights-toggle.sh`, `blueman-applet` | Rust | Linux | `coupler` |
 | [Telegraph](https://github.com/Lamproom/telegraph) | How many notifications are unread, red only when one needs you | `swaync`, `popup-watchdog.sh`, `log-notification.sh` | Rust | Linux | `telegraph` |
 | [Timetable](https://github.com/Lamproom/timetable) | The clock, with the next meeting beside it | `timezone.sh`, `pomodoro.sh` | Rust | Linux, Windows, macOS | `timetable` |
 
@@ -241,6 +239,21 @@ tender doctor
 
 </details>
 
+<details><summary>Coupler</summary>
+
+```bash
+sudo pacman -S --needed gtk4 gtk4-layer-shell bluez upower
+git clone https://github.com/Lamproom/coupler.git ~/Sites/coupler
+cd ~/Sites/coupler && cargo build --release
+install -Dm755 target/release/coupler target/release/coupler-board -t ~/.local/bin/
+cd ~/Sites/dot-files && ./install.sh coupler
+systemctl --user daemon-reload && systemctl --user enable --now coupler.service
+coupler status
+coupler devices
+```
+
+</details>
+
 <details><summary>Telegraph</summary>
 
 ```bash
@@ -283,6 +296,7 @@ How the apps are wired into this setup, beyond their own install:
 - **Tablet** checks the tunnel's DNS, which the `openvpn3-tun-dns` hook still applies ([field note](docs/openvpn3-vpn-dns.md)). Agents run `tablet why <host>` before blaming a service and `tablet need dt -- <command>` to ask for the VPN.
 - **Waybill** lives on workspace 6: the autostart line and the window rule are in `packages/hyprland`, and `waybill-board` brings that window forward. My agents work the Taskwarrior list through its `waybill` command.
 - **Layover** locks with `hyprlock` (its config is in the `hyprland` package) and starts with the session through `layover.service`.
+- **Coupler** keeps the key lights' addresses and the camera preset in `packages/coupler`, where `lightson` and `lightsoff` read them too. Pairing a new Bluetooth device still goes through `blueman-manager` or `bluetoothctl`; Coupler connects it from the drawer after that.
 - **Signal Box**, Tannoy, Logbook, Layover, Daypress and Tender need nothing stowed: their modules are already in the waybar config.
 
 ## Packages
@@ -293,6 +307,7 @@ How the apps are wired into this setup, beyond their own install:
 | | `waybar` | The bar above |
 | | `walker` | Application launcher, also used for menus |
 | | `telegraph` | Telegraph's user unit and its D-Bus activation file (the notification daemon) |
+| | `coupler` | Coupler's config (the key lights and their camera preset) and its user unit |
 | | `kitty` | Terminal |
 | | `pipewire` | rtkit wait and WirePlumber no-suspend drop-ins |
 | | `chrome` | Chrome Wayland flags |

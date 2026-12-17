@@ -184,9 +184,9 @@ BEATS: list[Beat] = [
     Beat(69.3, camera=(ZOOM, "pulseaudio")),
     Beat(70.6, click="pulseaudio", set={"pulseaudio": "headset"},
          caption=("Volume", "click to switch to the headset")),
-    Beat(71.6, camera=(ZOOM, "custom/mouse-battery")),
-    Beat(72.0, set={"custom/mouse-battery": "low"},
-         caption=("Mouse battery", "amber when it needs charging")),
+    Beat(71.6, camera=(ZOOM, "custom/coupler")),
+    Beat(72.0, set={"custom/coupler": "low"},
+         caption=("Coupler", "the battery that runs out first, amber when it needs a charge")),
 
     # The desk: plain toggles wait behind the arrow, and what is on stays
     # in view when it closes.
@@ -196,8 +196,8 @@ BEATS: list[Beat] = [
     Beat(74.2, set={"custom/tannoy": "hidden"}),
     Beat(75.0, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
          caption=("Desk", "the key lights and the power menu wait behind the arrow")),
-    Beat(76.2, click="custom/keylights", set={"custom/keylights": "on", "custom/keylights#lit": "on"}, scene="lights-on",
-         caption=("Key lights", "both Elgato lights in one click")),
+    Beat(76.2, click="custom/coupler#lights", set={"custom/coupler#lights": "on", "custom/coupler#lit": "on"},
+         scene="lights-on", caption=("Key lights", "both Elgato lights to the camera preset in one click")),
     Beat(77.2, hover="custom/timetable", set={"group/desk-drawer": "closed"},
          caption=("Desk", "whatever is on stays in view when the drawer closes")),
 
@@ -220,8 +220,8 @@ BEATS: list[Beat] = [
     Beat(87.4, scene="lights-off",
          set={
              "custom/timetable": "upcoming",
-             "custom/keylights": "off",
-             "custom/keylights#lit": "off",
+             "custom/coupler#lights": "off",
+             "custom/coupler#lit": "off",
              "custom/telegraph": "quiet",
              "custom/tannoy": "playing",
              "custom/broker": "live",
@@ -233,6 +233,6 @@ BEATS: list[Beat] = [
              "custom/tender": "idle",
              "custom/switchyard": "idle",
              "pulseaudio": "speakers",
-             "custom/mouse-battery": "ok",
+             "custom/coupler": "ok",
          }),
 ]

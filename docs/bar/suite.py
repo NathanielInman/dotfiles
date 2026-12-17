@@ -33,7 +33,6 @@ PROSE = ["README.md", "docs/*.md", "docs/bar/README.md", "rebuild/README.md"]
 # Apps checked out beside dot-files that are not in the bar yet, and why. The
 # checks skip them until the change that puts them in the bar takes them off.
 HELD: dict[str, str] = {
-    "coupler": "replaces the mouse battery, key light and blueman modules at its cutover",
     "points": "replaces headset-autoswitch.sh and swayosd at its cutover",
     "lineside": "replaces screenshot.sh, share-picker.py and hyprpicker at its cutover",
     "concourse": "replaces walker and elephant at its cutover",

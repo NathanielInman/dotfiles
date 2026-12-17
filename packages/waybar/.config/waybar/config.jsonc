@@ -62,16 +62,16 @@
     "orientation": "horizontal",
     "modules": [
       "pulseaudio",
-      "custom/mouse-battery"
+      "custom/coupler"
     ]
   },
   // Plain toggles slide out of the arrow on hover. Anything that is on stays
-  // in view: do not disturb and lit key lights leave the drawer.
+  // in view: lit key lights leave the drawer.
   "group/pill-desk": {
     "orientation": "horizontal",
     "modules": [
       "custom/telegraph",
-      "custom/keylights#lit",
+      "custom/coupler#lit",
       "group/desk-drawer"
     ]
   },
@@ -84,7 +84,7 @@
     },
     "modules": [
       "custom/desk-handle",
-      "custom/keylights",
+      "custom/coupler#lights",
       "custom/power-menu"
     ]
   },
@@ -185,32 +185,42 @@
     "on-click-right": "~/.local/bin/rh toggle --tab storage",
     "tooltip": true
   },
-  "custom/mouse-battery": {
-    "exec": "~/.config/waybar/scripts/mouse-battery.sh",
+  // Coupler (~/Sites/coupler, config in packages/coupler): the battery that
+  // runs out first, from BlueZ, UPower and the headset's base station. One
+  // JSON line per change, no polling: dim while every battery is fine,
+  // amber at 25%, red at 10%, frost while it charges. Click opens the
+  // drawer (devices with Connect, the key lights and their presets, the
+  // log), right-click toggles the key lights.
+  "custom/coupler": {
+    "exec": "~/.local/bin/coupler bar",
     "max-length": 28,
+    "restart-interval": 5,
     "return-type": "json",
-    "interval": 60,
-    "format": "{}"
+    "on-click": "~/.local/bin/coupler toggle",
+    "on-click-right": "~/.local/bin/coupler light toggle",
+    "tooltip": true
   },
-  // Key lights: the drawer holds the lamp while it is off, and
-  // custom/keylights#lit shows it beside Logbook while it is on. The toggle
-  // redraws both through pkill -RTMIN+10; the poll only catches changes made
-  // from the Elgato app or the lightson/lightsoff aliases.
-  "custom/keylights": {
-    "exec": "~/.config/waybar/scripts/keylights.sh off",
+  // Coupler's key lights bulb: the desk drawer holds it while the lights
+  // are off, and custom/coupler#lit shows it beside Telegraph while they
+  // are on (each prints nothing in the other state). A click turns them on
+  // to the default preset or off; right-click opens the drawer.
+  "custom/coupler#lights": {
+    "exec": "~/.local/bin/coupler bar --lights off",
     "max-length": 28,
+    "restart-interval": 5,
     "return-type": "json",
-    "interval": 60,
-    "signal": 10,
-    "on-click": "~/.config/waybar/scripts/keylights-toggle.sh"
+    "on-click": "~/.local/bin/coupler light toggle",
+    "on-click-right": "~/.local/bin/coupler toggle",
+    "tooltip": true
   },
-  "custom/keylights#lit": {
-    "exec": "~/.config/waybar/scripts/keylights.sh on",
+  "custom/coupler#lit": {
+    "exec": "~/.local/bin/coupler bar --lights on",
     "max-length": 28,
+    "restart-interval": 5,
     "return-type": "json",
-    "interval": 60,
-    "signal": 10,
-    "on-click": "~/.config/waybar/scripts/keylights-toggle.sh"
+    "on-click": "~/.local/bin/coupler light toggle",
+    "on-click-right": "~/.local/bin/coupler toggle",
+    "tooltip": true
   },
   // Telegraph (~/Sites/telegraph): the notification daemon's bell, at the
   // front of the desk pill. One JSON line per change, no polling: dim when

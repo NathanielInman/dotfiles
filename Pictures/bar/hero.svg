@@ -665,7 +665,7 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 </g>
 <g class="a" style="animation-name:k130" transform="translate(1337.2 0)">
 <g class="a" style="animation-name:k131" opacity="1">
-<text x="6.0" y="1062.4" font-family="bar" font-size="15.0" fill="#616E88" text-anchor="start">󰍽 80%</text>
+<text x="6.0" y="1062.4" font-family="bar" font-size="15.0" fill="#616E88" text-anchor="start">󰍽 85%</text>
 </g>
 <g class="a" style="animation-name:k132" opacity="0">
 <text x="6.0" y="1062.4" font-family="bar" font-size="15.0" fill="#EBCB8B" text-anchor="start">󰍽 18%</text>
@@ -1074,8 +1074,8 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 <text x="960.0" y="552.0" font-family="bar" font-size="32.0" fill="#c5c8c6" text-anchor="middle">click to switch to the headset</text>
 </g>
 <g class="a" style="animation-name:k253" opacity="0">
-<text x="960.0" y="488.0" font-family="barb" font-size="54.400000000000006" fill="#88c0d0" text-anchor="middle">Mouse battery</text>
-<text x="960.0" y="552.0" font-family="bar" font-size="32.0" fill="#c5c8c6" text-anchor="middle">amber when it needs charging</text>
+<text x="960.0" y="488.0" font-family="barb" font-size="54.400000000000006" fill="#88c0d0" text-anchor="middle">Coupler</text>
+<text x="960.0" y="552.0" font-family="bar" font-size="32.0" fill="#c5c8c6" text-anchor="middle">the battery that runs out first, amber when it needs a charge</text>
 </g>
 <g class="a" style="animation-name:k254" opacity="0">
 <text x="960.0" y="488.0" font-family="barb" font-size="54.400000000000006" fill="#88c0d0" text-anchor="middle">Do not disturb</text>
@@ -1087,7 +1087,7 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 </g>
 <g class="a" style="animation-name:k256" opacity="0">
 <text x="960.0" y="488.0" font-family="barb" font-size="54.400000000000006" fill="#88c0d0" text-anchor="middle">Key lights</text>
-<text x="960.0" y="552.0" font-family="bar" font-size="32.0" fill="#c5c8c6" text-anchor="middle">both Elgato lights in one click</text>
+<text x="960.0" y="552.0" font-family="bar" font-size="32.0" fill="#c5c8c6" text-anchor="middle">both Elgato lights to the camera preset in one click</text>
 </g>
 <g class="a" style="animation-name:k257" opacity="0">
 <text x="960.0" y="488.0" font-family="barb" font-size="54.400000000000006" fill="#88c0d0" text-anchor="middle">Desk</text>

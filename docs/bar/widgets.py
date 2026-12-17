@@ -155,15 +155,21 @@ WIDGETS: dict[str, Widget] = {
         },
         default="speakers",
     ),
-    "custom/mouse-battery": Widget(
-        "Mouse battery",
-        "The Logitech mouse's charge, amber when low, red when nearly empty.",
-        f"{WAYBAR}/scripts/mouse-battery.sh",
-        needs='A Logitech mouse (kernel `hidpp` driver)',
+    "custom/coupler": Widget(
+        "Coupler",
+        "The lamp for [Coupler](https://github.com/Lamproom/coupler): the battery that runs out first among the mouse, "
+        "the headset and anything else paired, from BlueZ, UPower and the headset's base station. Dim while every "
+        "battery is fine, amber at 25%, red at 10%, frost while it charges. Click opens the drawer: every device with "
+        "its battery and Connect, the key lights and their presets, and the log of connects. Right-click toggles the "
+        "key lights.",
+        "packages/coupler/.config/coupler/config.toml",
+        needs='[Coupler](https://github.com/Lamproom/coupler), BlueZ, UPower',
         states={
-            "ok": State("\U000f037d 80%", "ok"),
-            "low": State("\U000f037d 18%", "low"),
-            "charging": State("\U000f06a5 64%", "charging"),
+            "ok": State("\U000f037d 85%", "quiet"),
+            "low": State("\U000f037d 18%", "amber"),
+            "charging": State("\U000f037d 64%", "frost charging"),
+            # Coupler's own hero: the headset switched on, low.
+            "headset": State("\U000f02ce 22%", "amber"),
         },
         default="ok",
     ),
@@ -195,11 +201,12 @@ WIDGETS: dict[str, Widget] = {
         },
         default="off",
     ),
-    "custom/keylights": Widget(
+    # Coupler's key lights bulb in the desk drawer, shown only while they are off.
+    "custom/coupler#lights": Widget(
         "Key lights",
-        "Both Elgato Key Lights on or off in one click, over the IoT network.",
-        f"{WAYBAR}/scripts/keylights.sh",
-        needs="Elgato Key Lights, `curl` (set the light's IP in the script)",
+        "Both Elgato Key Lights on to the camera preset or off in one click, through Coupler.",
+        "packages/coupler/.config/coupler/config.toml",
+        needs="[Coupler](https://github.com/Lamproom/coupler), Elgato Key Lights",
         states={"off": State("\U000f0335", "off"), "on": State("", "on")},
         default="off",
     ),
@@ -211,11 +218,11 @@ WIDGETS: dict[str, Widget] = {
         states={"on": State("\uf053")},
         default="on",
     ),
-    # The same lamp outside the desk drawer, shown only while the lights are on
-    "custom/keylights#lit": Widget(
+    # The same bulb outside the desk drawer, shown only while the lights are on
+    "custom/coupler#lit": Widget(
         "Key lights",
         "",
-        f"{WAYBAR}/scripts/keylights.sh",
+        "packages/coupler/.config/coupler/config.toml",
         states={"off": State("", "off"), "on": State("\U000f06e8", "on")},
         default="off",
     ),

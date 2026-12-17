@@ -113,13 +113,12 @@ window#waybar.empty #window {
 #custom-tablet,
 #custom-telegraph,
 #pulseaudio,
-#custom-mouse-battery,
+#custom-coupler,
 #custom-logbook,
 #custom-layover,
 #custom-daypress,
 #custom-tender,
 #custom-desk-handle,
-#custom-keylights,
 #custom-power-menu {
   padding: 0 6px;
   border-radius: 7px;
@@ -129,7 +128,7 @@ window#waybar.empty #window {
 /* Hover feedback on clickable modules */
 #pulseaudio:hover,
 #custom-roundhouse:hover,
-#custom-keylights:hover,
+#custom-coupler:hover,
 #custom-tablet:hover,
 #custom-logbook:hover,
 #custom-layover:hover,
@@ -369,21 +368,27 @@ window#waybar.empty #window {
   color: @dim;
 }
 
-/* Mouse battery: information, so dim until it needs charging */
-#custom-mouse-battery {
+/* Coupler: the battery that runs out first. Information, so dim until it
+   needs charging: amber at 25%, red at 10%, frost while it charges. */
+#custom-coupler {
   color: @dim;
 }
 
-#custom-mouse-battery.low {
+#custom-coupler.amber {
   color: @yellow;
 }
 
-#custom-mouse-battery.critical {
+#custom-coupler.red {
   color: @red;
 }
 
-#custom-mouse-battery.charging {
+#custom-coupler.frost {
   color: @frost;
+}
+
+#custom-coupler.offline,
+#custom-coupler.unreachable {
+  color: #4c566a;
 }
 
 /* ---- Desk ---- */
@@ -541,13 +546,8 @@ window#waybar.empty #window {
   color: @dim;
 }
 
-/* Key lights: warm when on */
-#custom-keylights,
-#custom-keylights.off {
-  color: @dim;
-}
-
-#custom-keylights.on {
+/* Coupler's key lights bulb: warm when on */
+#custom-coupler.on {
   color: @yellow;
 }
 

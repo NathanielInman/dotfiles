@@ -38,6 +38,7 @@ HEROES = {
     "daypress": "daypress/docs/assets/hero.py",
     "tender": "tender/docs/assets/hero.py",
     "telegraph": "telegraph/docs/assets/hero.py",
+    "coupler": "coupler/docs/assets/hero.py",
 }
 
 # The heroes not yet on herokit use the system's monospace (an <img> loads
@@ -265,3 +266,14 @@ def telegraph(state: str) -> Look:
     desk = {"open": tg["OPEN"], "cleared": tg["CLEARED"], "history": tg["PAST"]}[state]
     svg, h, spots = tg["draw_drawer"](desk)
     return Look(svg, tg["DRAWER_W"], h, {k: tg["center"](v) for k, v in spots.items()})
+
+
+# ------------------------------------------------------------ Coupler
+
+def coupler(state: str) -> Look:
+    """The Coupler drawer on "low" (the headset low), "joined" (after
+    Connect), "dark" (the Lights tab) or "lit" (the camera preset on)."""
+    cp = app("coupler")
+    desk = {"low": cp["LOW"], "joined": cp["JOINED"], "dark": cp["DARK"], "lit": cp["LIT"]}[state]
+    svg, h, spots = cp["draw_drawer"](desk)
+    return Look(svg, cp["DRAWER_W"], h, {k: cp["center"](v) for k, v in spots.items()})
