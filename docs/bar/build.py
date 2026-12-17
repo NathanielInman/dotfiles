@@ -21,10 +21,9 @@ JetBrains Mono Nerd Font Propo (OFL). Needs fontTools, and the apps checked
 out beside dot-files (see apps.py).
 """
 
-import json
-import re
+
 import sys
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ next to widgets.py and story.py
@@ -33,264 +32,29 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
+import bar  # noqa: E402
 import scenes  # noqa: E402
 import suite  # noqa: E402
+from bar import (  # noqa: E402
+    ALL, ART, ART_PAD, BAR_CY, BAR_H, BAR_Y, CONFIG, CSS, DRAWERS, LEFT, PILL_LINE, RIGHT, W, H, Mod,
+    draw_module_states, parse_jsonc,
+)
 from story import BEATS, DICTATED, LOOP, MOVE, ZOOM  # noqa: E402
 from svgkit import (  # noqa: E402
     BG0, BG1, BOLD, DIM, FAINT, FG, FROST, GO, ORANGE, REG, VIOLET, WIN, WIN_BAR, WIN_LINE,
     Svg, at, esc, visible_points,
 )
-from widgets import WIDGETS, Widget  # noqa: E402
 
-WAYBAR = ROOT / "packages/waybar/.config/waybar"
 OUT = ROOT / "Pictures/bar"
 README = ROOT / "README.md"
 
 T = LOOP
 STILL = 5.0  # the moment shown with reduced motion: Roundhouse's drawer
-
-
-# ------------------------------------------------------------------ inputs
-
-def load_jsonc(path: Path):
-    """JSON with // comments and trailing commas."""
-    return parse_jsonc(path.read_text(encoding="utf-8"))
-
-
-def parse_jsonc(s: str):
-    out, i = [], 0
-    in_str = False
-    while i < len(s):
-        c = s[i]
-        if in_str:
-            out.append(c)
-            if c == "\\":
-                out.append(s[i + 1])
-                i += 1
-            elif c == '"':
-                in_str = False
-        elif c == '"':
-            in_str = True
-            out.append(c)
-        elif s.startswith("//", i):
-            i = s.find("\n", i)
-            if i < 0:
-                break
-            continue
-        elif s.startswith("/*", i):
-            i = s.find("*/", i) + 2
-            continue
-        else:
-            out.append(c)
-        i += 1
-    text = re.sub(r",(\s*[}\]])", r"\1", "".join(out))
-    data = json.loads(text)
-    return data[0] if isinstance(data, list) else data
-
-
-class Css:
-    """Just enough of style.css to color and pad modules the way waybar does."""
-
-    def __init__(self, path: Path):
-        text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
-        # @define-color names resolve wherever a value uses them
-        self.defines = dict(re.findall(r"@define-color\s+([\w-]+)\s+([^;]+);", text))
-        text = re.sub(r"@define-color[^;]*;", "", text)
-        # @keyframes blocks nest braces; they only matter by name
-        text = re.sub(r"@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*[^}]*\}", "", text)
-        self.rules = []
-        for sel, body in re.findall(r"([^{}]+)\{([^}]*)\}", text):
-            decls = {}
-            for d in body.split(";"):
-                if ":" in d:
-                    k, v = d.split(":", 1)
-                    decls[k.strip()] = v.strip()
-            for s in sel.split(","):
-                self.rules.append((s.strip(), decls))
-
-    def get(self, selector: str, prop: str):
-        found = None
-        for s, d in self.rules:
-            if s == selector and prop in d:
-                found = d[prop]
-        if found and found.startswith("@"):
-            found = self.defines.get(found[1:], found)
-        return found
-
-    def color(self, css_id: str, cls: str | None) -> str:
-        for c in reversed((cls or "").split()):
-            found = self.get(f"#{css_id}.{c}", "color")
-            if found:
-                return found
-        return self.get(f"#{css_id}", "color") or self.get("window#waybar", "color") or FG
-
-    def animated(self, css_id: str, cls: str | None) -> bool:
-        return any(self.get(f"#{css_id}.{c}", "animation") for c in (cls or "").split())
-
-    def pad(self, selector: str) -> tuple[float, float]:
-        """(left, right) padding in px from a `padding` (and `padding-left`)."""
-        p = self.get(selector, "padding")
-        left = right = 0.0
-        if p:
-            v = [float(x.rstrip("px")) for x in p.split()]
-            top_, right_, bottom_, left_ = {1: v * 4, 2: v + v, 3: v + [v[1]], 4: v}[len(v)]
-            left, right = left_, right_
-        pl = self.get(selector, "padding-left")
-        if pl is not None:
-            left = float(pl.rstrip("px"))
-        return left, right
-
-
-def css_id(module: str) -> str:
-    if module.startswith("hyprland/"):
-        return module.split("/", 1)[1]
-    # waybar leaves a "#name" suffix out of the CSS id (it becomes a class)
-    return module.split("#", 1)[0].replace("/", "-")
-
-
-CONFIG = load_jsonc(WAYBAR / "config.jsonc")
-CSS = Css(WAYBAR / "style.css")
-
-# The hero's canvas: a desktop at the bar's real size, so the bar's font
-# and padding are waybar's own and the camera zooms in to read it.
-W, H = 1920, 1080
-FS = float(CSS.get("*", "font-size").rstrip("px"))
-BAR_H = CONFIG.get("height", 34)
-BAR_X = CONFIG.get("margin-left", 6)
-BAR_W = W - BAR_X - CONFIG.get("margin-right", 6)
-BAR_Y = H - CONFIG.get("margin-bottom", 6) - BAR_H
-BAR_CY = BAR_Y + BAR_H / 2
-BASE_Y = BAR_CY + FS * 0.36
-SPACING = CONFIG.get("spacing", 0)
 S = W / 1200  # captions and the cursor read at the size the old 1200 px hero had
-
-PILL = CSS.get("#workspaces", "background")
-PILL_LINE = CSS.get("#workspaces", "border").split(" ", 2)[2]
-HOVER = CSS.get("#pulseaudio:hover", "background")
-WS_HOVER = CSS.get("#workspaces button:hover", "background")
-WS_ACTIVE = CSS.get("#workspaces button.active", "background")
-BRIGHT = CSS.defines["bright"]
-ART = CONFIG["image#tannoy-art"]["size"]
-ART_PAD = CSS.pad("#image.tannoy-art image")[0]
-TRAY_GAP = CONFIG.get("tray", {}).get("spacing", 8)
 
 
 # ------------------------------------------------------------------ the bar
-
-def rewrite_title(title: str) -> str:
-    """hyprland/window's rewrite rules, applied as waybar does (all that match)."""
-    for pat, rep in CONFIG.get("hyprland/window", {}).get("rewrite", {}).items():
-        m = re.fullmatch(pat, title)
-        if m:
-            title = m.expand(rep.replace("$", "\\"))
-    return title
-
-
-def window_glyph(cls: str) -> str:
-    ws = CONFIG.get("hyprland/workspaces", {})
-    for key, rep in ws.get("window-rewrite", {}).items():
-        m = re.fullmatch(r"class<(.*)>", key)
-        if m and re.fullmatch(m.group(1), cls):
-            return rep
-    return ws.get("window-rewrite-default", "")
-
-
-class Mod:
-    def __init__(self, name: str, widget: Widget):
-        self.name = name
-        self.w = widget
-        self.css = css_id(name)
-        self.drawer: str | None = None  # the drawer group that hides it
-
-    def lpad(self, state: str) -> float:
-        st = self.w.states.get(state)
-        left = CSS.pad(f"#{self.css}")[0]
-        for c in (st.cls or "").split() if st else []:
-            if CSS.get(f"#{self.css}.{c}", "padding-left") is not None:
-                left = CSS.pad(f"#{self.css}.{c}")[0]
-        return left
-
-    def text_width(self, state: str) -> float:
-        st = self.w.states[state]
-        widest = max(REG.width(f, FS) for f in st.frames)
-        return 0.0 if widest == 0 else widest + REG.width(st.tail, FS)
-
-    def width(self, t: float) -> float:
-        if self.drawer and state_at(self.drawer, t) != "open":
-            return 0.0
-        k = self.w.kind
-        if k == "workspaces":
-            l, r = CSS.pad("#workspaces")
-            return l + r + sum(ws_button(n, wins)[1] for n, wins, _ in self.w.items)
-        if k == "window":
-            l, r = CSS.pad("#window")
-            return l + r + REG.width(rewrite_title(self.w.items[0]), FS)
-        if k == "tray":
-            l, r = CSS.pad("#tray")
-            return l + r + sum(REG.width(g, FS) for g, _ in self.w.items) + TRAY_GAP * (len(self.w.items) - 1)
-        if k == "image":
-            other = self.w.items[0]
-            return ART_PAD + ART if ALL[other].w.states[state_at(other, t)].art else 0.0
-        state = state_at(self.name, t)
-        tw = self.text_width(state)
-        if tw == 0:
-            return 0.0
-        return self.lpad(state) + tw + CSS.pad(f"#{self.css}")[1]
-
-
-def ws_button(n: str, wins: list[str]) -> tuple[str, float]:
-    """A workspace button's label after window-rewrite, and its width with
-    its padding and margin."""
-    label = "".join(window_glyph(c) for c in wins)
-    pl, pr = CSS.pad("#workspaces button")
-    return label, 1 + pl + REG.width(n + label, FS) + pr + 1
-
-
-@dataclass
-class Entry:
-    """One top-level item of the bar: a pill of modules."""
-    name: str
-    mods: list[str]
-    pad: tuple[float, float]  # the group's own padding inside its border
-
-
-DRAWERS: dict[str, list[str]] = {}  # drawer group -> the modules it hides
-
-
-def expand(name: str) -> list[str]:
-    g = CONFIG.get(name, {})
-    members = g.get("modules", [])
-    if "drawer" not in g:
-        return [m for n in members for m in (expand(n) if n.startswith("group/") else [n])]
-    # The first module is the drawer's handle; the rest slide out beside it.
-    DRAWERS[name] = members[1:]
-    lead, rest = members[0], members[1:]
-    return rest + [lead] if not g["drawer"].get("transition-left-to-right", True) else [lead] + rest
-
-
-def entries(names: list[str]) -> list[Entry]:
-    out = []
-    for n in names:
-        if n.startswith("group/"):
-            out.append(Entry(n, expand(n), CSS.pad(f"#{n.split('/', 1)[1]}")))
-        else:
-            out.append(Entry(n, [n], (0.0, 0.0)))
-    return out
-
-
-LEFT = entries(CONFIG.get("modules-left", []) + CONFIG.get("modules-center", []))
-RIGHT = entries(CONFIG.get("modules-right", []))
-missing = [m for e in LEFT + RIGHT for m in e.mods if m not in WIDGETS]
-if missing:
-    sys.exit(
-        "build.py: these modules are in config.jsonc but not in docs/bar/widgets.py:\n  "
-        + "\n  ".join(missing)
-        + "\nAdd an entry for each (name, what it does, its states), then run again."
-    )
-ALL = {m: Mod(m, WIDGETS[m]) for e in LEFT + RIGHT for m in e.mods}
-for g, hidden in DRAWERS.items():
-    for m in hidden:
-        ALL[m].drawer = g
+# bar.py reads the real bar; the story gives each module its states.
 
 # Each module's (and drawer's) states over the loop.
 CHANGES: dict[str, list[tuple[float, str]]] = {m: [(0.0, ALL[m].w.default)] for m in ALL}
@@ -312,74 +76,9 @@ for m, ch in CHANGES.items():
         sys.exit(f"story.py: {m} ends the loop as {ch[-1][1]!r}; set it back to {default!r}")
 
 
-def state_at(m: str, t: float) -> str:
-    s = CHANGES[m][0][1]
-    for when, st in CHANGES[m]:
-        if when <= t + 1e-9:
-            s = st
-    return s
-
-
-def segments(m: str):
-    ch = CHANGES[m]
-    out = []
-    for i, (a, s) in enumerate(ch):
-        b = ch[i + 1][0] if i + 1 < len(ch) else T
-        if b > a:
-            out.append((a, b, s))
-    return out
-
-
-def entry_width(e: Entry, t: float) -> tuple[float, list[float]]:
-    ws = [ALL[m].width(t) for m in e.mods]
-    if not any(ws):
-        return 0.0, ws
-    return 1 + e.pad[0] + sum(ws) + e.pad[1] + 1, ws
-
-
-def layout(t: float):
-    """Where everything is at time t: {module: (x, w)}, {entry: (x, w)}."""
-    mods, pills = {}, {}
-
-    def place(e: Entry, x: float, ew: float, ws: list[float]):
-        pills[e.name] = (x, ew)
-        mx = x + 1 + e.pad[0]
-        for m, w in zip(e.mods, ws):
-            mods[m] = (mx, w)
-            mx += w
-
-    x = BAR_X
-    for e in LEFT:
-        ew, ws = entry_width(e, t)
-        place(e, x, ew, ws)
-        if ew:
-            x += ew + SPACING
-    x = BAR_X + BAR_W
-    for e in reversed(RIGHT):
-        ew, ws = entry_width(e, t)
-        if ew:
-            x -= ew
-        place(e, x, ew, ws)
-        if ew:
-            x -= SPACING
-    return mods, pills
-
-
-TIMES = sorted({0.0} | {t for ch in CHANGES.values() for t, _ in ch})
-
-
-def center(m: str, t: float) -> float:
-    x, w = layout(t)[0][m]
-    return x + w / 2
-
-
-def overlap_check():
-    for t in TIMES:
-        _, pills = layout(t)
-        left_end = max(x + w for e, (x, w) in pills.items() if any(e == le.name for le in LEFT) and w)
-        right_start = min(x for e, (x, w) in pills.items() if any(e == re_.name for re_ in RIGHT) and w)
-        if right_start - left_end < 24:
-            sys.exit(f"build.py: at {t}s the bar's right side runs into its left side; shorten a state's text")
+BAR = bar.Timeline(CHANGES, T, STILL)
+state_at, segments, layout, center = BAR.state_at, BAR.segments, BAR.layout, BAR.center
+TIMES = BAR.times
 
 
 # ------------------------------------------------------------------ camera
@@ -503,138 +202,6 @@ class Panels:
     def draw(self, svg: Svg):
         for o in self.openings:
             scenes.panel(svg, o, self.place(o), STILL)
-
-
-# ------------------------------------------------------------------ pieces
-
-def draw_module_states(svg: Svg, m: Mod, x0: float, y0: float, timeline=None, loop=T, still=STILL, art_w=0.0):
-    """The module's text for each state (and frame), shown when it is active.
-    Coordinates are relative to the module's left edge; `art_w` moves the
-    text of states with a cover past it (the strips draw the cover inline)."""
-    w = m.w
-    base_y = y0 + BAR_H / 2 + FS * 0.36
-    segs = timeline if timeline is not None else segments(m.name)
-    for state, st in w.states.items():
-        mine = [(a, b) for a, b, s in segs if s == state]
-        if not mine or not any(f for f in st.frames):
-            continue
-        color = CSS.color(m.css, st.cls)
-        pulse = ' class="pulse"' if CSS.animated(m.css, st.cls) else ""
-        lp = m.lpad(state) + (art_w if st.art else 0.0)
-        for i, frame in enumerate(st.frames):
-            if len(st.frames) == 1:
-                ivs = mine
-            else:
-                ivs = []
-                for a, b in mine:
-                    k = 0
-                    while a + k * st.every < b:
-                        if k % len(st.frames) == i:
-                            ivs.append((a + k * st.every, min(b, a + (k + 1) * st.every)))
-                        k += 1
-            if not ivs:
-                continue
-            static = len(segs) == 1 and len(st.frames) == 1
-            if static:
-                svg.add("<g>")
-            else:
-                name = svg.keyframes("opacity", visible_points(ivs, loop=loop))
-                svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(ivs, still) else 0}">')
-            svg.text(x0 + lp, base_y, frame, FS, color, extra=pulse)
-            if st.tail:
-                svg.text(x0 + lp + REG.width(frame, FS), base_y, st.tail, FS, CSS.color(m.css, None))
-            svg.add("</g>")
-
-
-def draw_cover(svg: Svg, m: Mod, x0: float, y0: float, timeline=None, loop=T, still=STILL):
-    """The image module: the followed module's cover, state by state."""
-    other = ALL[m.w.items[0]]
-    segs = timeline if timeline is not None else segments(other.name)
-    for art in sorted({other.w.states[s].art for _, _, s in segs} - {None}):
-        ivs = [(a, b) for a, b, s in segs if other.w.states[s].art == art]
-        name = svg.keyframes("opacity", visible_points(ivs, fade=0.12, loop=loop))
-        svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(ivs, still) else 0}">')
-        svg.add(f'<use href="#{art}" x="{x0 + ART_PAD:.1f}" y="{y0 + (BAR_H - ART) / 2:.1f}" width="{ART}" height="{ART}"/>')
-        svg.add("</g>")
-
-
-def geometry_rects(svg: Svg, boxes: list[tuple[float, float, float]], y: float, h: float, rx: float, fill: str, stroke=None):
-    """A rect that snaps between (t, x, w) geometries: one per distinct box,
-    shown while it applies."""
-    spans: dict[tuple[float, float], list[tuple[float, float]]] = {}
-    for i, (t, x, w) in enumerate(boxes):
-        end = boxes[i + 1][0] if i + 1 < len(boxes) else T
-        if w and end > t:
-            spans.setdefault((round(x, 1), round(w, 1)), []).append((t, end))
-    line = f' stroke="{stroke}"' if stroke else ""
-    for (x, w), ivs in spans.items():
-        if len(spans) == 1 and ivs == [(0.0, T)]:
-            svg.add(f'<rect x="{x + .5:.1f}" y="{y + .5:.1f}" width="{w - 1:.1f}" height="{h - 1:.1f}" rx="{rx}" fill="{fill}"{line}/>')
-            continue
-        name = svg.keyframes("opacity", visible_points(ivs, fade=0.06, loop=T))
-        svg.add(f'<rect class="a" style="animation-name:{name}" opacity="{1 if at(ivs, STILL) else 0}" '
-                f'x="{x + .5:.1f}" y="{y + .5:.1f}" width="{w - 1:.1f}" height="{h - 1:.1f}" rx="{rx}" fill="{fill}"{line}/>')
-
-
-def draw_bar(svg: Svg, touches: list[tuple[float, str]]):
-    lays = [(t, layout(t)) for t in TIMES]
-    # The pills.
-    for e in LEFT + RIGHT:
-        boxes = [(t, *lay[1][e.name]) for t, lay in lays]
-        geometry_rects(svg, boxes, BAR_Y, BAR_H, 10, PILL, PILL_LINE)
-    # The modules, each moving as the pills around it grow and shrink.
-    for m in ALL.values():
-        xs = [(t, lay[0][m.name][0]) for t, lay in lays]
-        x_still = layout(STILL)[0][m.name][0]
-        if len({round(x, 2) for _, x in xs}) > 1:
-            pts = []
-            for i, (t, x) in enumerate(xs):
-                if i:
-                    pts.append((t, f"translate({xs[i - 1][1]:.1f}px, 0px)"))
-                pts.append((t + (0.06 if i else 0), f"translate({x:.1f}px, 0px)"))
-            name = svg.keyframes("transform", pts)
-            svg.add(f'<g class="a" style="animation-name:{name}" transform="translate({x_still:.1f} 0)">')
-        else:
-            svg.add(f'<g transform="translate({xs[0][1]:.1f} 0)">')
-        # A drawer's modules show only while it is open.
-        if m.drawer:
-            ivs = [(a, b) for a, b, s in segments(m.drawer) if s == "open"]
-            name = svg.keyframes("opacity", visible_points(ivs, fade=0.2, loop=T))
-            svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(ivs, STILL) else 0}">')
-        # Hover feedback around each click or hover on this module.
-        for t, target in touches:
-            if target == m.name:
-                w = layout(t - 0.01)[0][m.name][1] or layout(t + 0.3)[0][m.name][1]
-                name = svg.keyframes("opacity", visible_points([(t - 0.4, t + 0.45)], fade=0.12))
-                svg.add(f'<rect class="a" style="animation-name:{name}" opacity="0" x="0" y="{BAR_Y + 4}" '
-                        f'width="{w:.1f}" height="{BAR_H - 8}" rx="7" fill="{HOVER}"/>')
-        kind = m.w.kind
-        if kind == "workspaces":
-            x = CSS.pad("#workspaces")[0]
-            pl = CSS.pad("#workspaces button")[0]
-            for n, wins, active in m.w.items:
-                label, bw = ws_button(n, wins)
-                if active:
-                    svg.add(f'<rect x="{x + 1:.1f}" y="{BAR_Y + 5}" width="{bw - 2:.1f}" height="{BAR_H - 10}" rx="7" fill="{WS_ACTIVE}"/>')
-                color = BRIGHT if active else FG
-                svg.text(x + 1 + pl, BASE_Y, n, FS, color, extra=' fill-opacity=".55"')
-                svg.text(x + 1 + pl + REG.width(n, FS), BASE_Y, label, FS, color)
-                x += bw
-        elif kind == "window":
-            svg.text(CSS.pad("#window")[0], BASE_Y, rewrite_title(m.w.items[0]), FS, CSS.color("window", None))
-        elif kind == "tray":
-            x = CSS.pad("#tray")[0]
-            for g, color in m.w.items:
-                svg.text(x, BASE_Y, g, FS, color)
-                x += REG.width(g, FS) + TRAY_GAP
-        elif kind == "image":
-            draw_cover(svg, m, 0.0, BAR_Y)
-        else:
-            draw_module_states(svg, m, 0.0, BAR_Y)
-        if m.drawer:
-            svg.add("</g>")
-        svg.add("</g>")
-
 
 def code_line(svg: Svg, x, y, parts, size):
     for s, color in parts:
@@ -766,7 +333,7 @@ ALT = (
 def hero() -> str:
     svg = Svg(T)
     svg.css.append(scenes.css())
-    overlap_check()
+    BAR.overlap_check()
     panels = Panels()
     cam = Camera(panels)
     touches, clicks, captions, times = [], [], [], {}
@@ -818,7 +385,7 @@ def hero() -> str:
     # The desktop dims as the camera closes in.
     dim = svg.keyframes("opacity", [(t, f"{min(0.72, 0.72 * (cam.at(t)[0] - 1) / (ZOOM - 1)):.3f}") for t in samples])
     svg.add(f'<rect class="a" style="animation-name:{dim}" opacity="0" x="-{W}" y="-{H}" width="{3 * W}" height="{2 * H + BAR_Y - 6}" fill="{BG1}"/>')
-    draw_bar(svg, touches)
+    BAR.draw(svg, touches)
     panels.draw(svg)
     # swaync's notification, top right as its config puts it.
     if one("toast") is not None:
@@ -902,7 +469,7 @@ def strip(m: Mod):
             name = svg.keyframes("opacity", visible_points(ivs, loop=loop))
             svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(ivs, 0.0) else 0}">'
                     f'<use href="#{art}" x="{4 + ART_PAD:.1f}" y="{4 + (BAR_H - ART) / 2:.1f}" width="{ART}" height="{ART}"/></g>')
-    draw_module_states(svg, m, 4, 4, timeline=timeline, loop=loop, still=0.0, art_w=art_w)
+    draw_module_states(svg, m, 4, 4, timeline, loop, 0.0, art_w=art_w)
     return svg.render(round(width, 1), height, f"{m.w.name}: " + ", ".join(states), scale=1.5)
 
 
