@@ -6,6 +6,12 @@
 # (a count and the latest log) and add a visit only when the error changes.
 # The next green run of the job, by hand or not, closes it.
 #
+# The same moments go to Discord's #alerts through rime's batcher (its /yard
+# route, which takes this machine's address in place of a token, so this
+# hook holds no secret): a new alarm, a failure that changed, and the green
+# run that closes it. Discord tells Nate; Waybill keeps it from being
+# forgotten. A post that fails is logged and changes nothing else.
+#
 # Nothing here calls an agent. An agent sees the task when Nate starts one,
 # and may refile it under the right project.
 #
@@ -15,7 +21,23 @@
 set -uo pipefail
 
 WAYBILL="${WAYBILL:-$HOME/.local/bin/waybill}"
+BATCHER="${YARD_BATCHER:-http://192.168.1.51:30199/yard}"
 ref="yard:$YARD_TASK"
+
+# Tells #alerts, through the batcher, which folds bursts into one message.
+discord() {
+  [[ $BATCHER == off ]] && return 0
+  local body
+  body="$(python3 -I -c '
+import json, os, socket
+e = os.environ
+print(json.dumps({"machine": socket.gethostname(), "task": e.get("YARD_TASK", ""),
+    "label": e.get("YARD_LABEL", ""), "outcome": e.get("YARD_OUTCOME", ""),
+    "trigger": e.get("YARD_TRIGGER", ""), "message": e.get("YARD_MESSAGE", ""),
+    "error": e.get("YARD_ERROR", ""), "at": e.get("YARD_ENDED", "")}))')" &&
+    curl -fsS -m 10 -H 'Content-Type: application/json' -d "$body" "$BATCHER" >/dev/null ||
+    echo "warning: could not reach the Discord batcher at $BATCHER" >&2
+}
 
 # The open alarm for this job, found by its ref.
 open_task() {
@@ -29,10 +51,16 @@ for t in json.load(sys.stdin):
 
 when() { date -d "@${1%.*}" '+%a %b %-d %H:%M'; }
 
-id="$(open_task)" || { echo "error: waybill find failed" >&2; exit 1; }
+if ! id="$(open_task)"; then
+  echo "error: waybill find failed" >&2
+  # Discord hears of a failure even when Waybill can't.
+  [[ $YARD_OUTCOME == failed && $YARD_TRIGGER != manual ]] && discord
+  exit 1
+fi
 
 if [[ $YARD_OUTCOME == ok ]]; then
   [[ -z $id ]] && exit 0
+  discord
   "$WAYBILL" done "$id" "green again $(when "$YARD_ENDED") ($YARD_TRIGGER run)"
   exit
 fi
@@ -76,6 +104,10 @@ trap 'rm -f "$file"' EXIT
   echo "Filed by Switchyard's on-finish hook. If the cause belongs to a project,"
   echo "refile it there and keep the alarm tag until it is fixed."
 } >"$file"
+
+if [[ -z $id || $error != "$last_error" ]]; then
+  discord
+fi
 
 if [[ -z $id ]]; then
   title="Fix $YARD_LABEL"
