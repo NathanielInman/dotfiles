@@ -60,6 +60,7 @@ projects = [
   "homelab",
   "switchyard",
   "tannoy",
+  "telegraph",
   "timetable",
   "logbook",
   "roundhouse",
