@@ -43,4 +43,7 @@ test_if home-backup 'rebuild/(home-backup\.(sh|exclude)|40-first-boot\.sh|config
 
 export BAR_APPS="${BAR_APPS:-$HOME/Sites}"
 compgen -G "$BAR_APPS/*/docs/assets/suite.toml" >/dev/null || exit 0
-python3 -B "$root/docs/bar/build.py" --check
+# Unset what git exports to hooks (GIT_DIR in a worktree): build.py runs
+# `git -C` in each app's repo, which GIT_DIR would point back at this one.
+env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX \
+  python3 -B "$root/docs/bar/build.py" --check
