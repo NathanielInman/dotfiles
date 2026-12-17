@@ -1,0 +1,7 @@
+# Telegraph answers for org.freedesktop.Notifications. This directory is
+# read before /usr/share/dbus-1/services, so this file wins over swaync's,
+# dunst's or mako's. dbus-broker starts the unit; Exec is for dbus-daemon.
+[D-BUS Service]
+Name=org.freedesktop.Notifications
+Exec=/usr/bin/sh -c 'exec "$HOME/.local/bin/telegraph" daemon'
+SystemdService=telegraph.service
