@@ -153,10 +153,6 @@ foreign_author = "act"
 
 # systemd timers other repos and the distro install, watched read-only.
 [[timer]]
-unit = "plos-origins-pull-backups"
-label = "plos backups pull"
-
-[[timer]]
 unit = "broker-cert-renew"
 label = "broker cert renew"
 
