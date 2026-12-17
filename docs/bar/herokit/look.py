@@ -33,9 +33,10 @@ LOOK_CSS = ANCHOR / "src/look.css"
 # which may differ where no stylesheet says otherwise.
 THEME = """
 button { min-height: 24px; min-width: 16px; padding: 4px 9px; border: 1px solid #1b1b1b; border-radius: 5px; }
+flowboxchild { padding: 3px; }
 """
 
-INHERITED = {"color", "font-size", "font-weight", "font-family", "letter-spacing", "font-feature-settings"}
+INHERITED = {"color", "font-size", "font-weight", "font-family", "letter-spacing", "font-feature-settings", "line-height"}
 
 
 # ------------------------------------------------------------------ colors
@@ -197,8 +198,11 @@ def _px(v: str | None, default: float = 0.0) -> float:
     v = v.strip()
     if v in ("0", "none", "auto", "normal"):
         return 0.0 if v != "auto" else default
-    m = re.match(r"(-?[\d.]+)(px)?", v)
-    return float(m.group(1)) if m else default
+    m = re.match(r"(-?[\d.]+)(px|pt)?", v)
+    if not m:
+        return default
+    # GTK sets type in pt at 96 dpi: 7.5pt is 10px (Roundhouse's stylesheet).
+    return float(m.group(1)) * (4 / 3 if m.group(2) == "pt" else 1)
 
 
 def _box(v: str | None) -> list[float]:
@@ -364,14 +368,16 @@ def _tokens(v: str) -> list[str]:
 class Look:
     """The drawers' shared look, then `app_css` (a path or CSS text) on top,
     as GTK loads them. `defines` adds @define-color names an app sets at
-    runtime (Waybill's @wb_ colors)."""
+    runtime (Waybill's @wb_ colors). With `shared=False` only `app_css`
+    applies (the palette's tokens still resolve): for a panel that is a web
+    page loading neither GTK's theme nor look.css (Signal Box's ui.html)."""
 
-    def __init__(self, app_css: Path | str | None = None, defines: dict[str, str] | None = None):
+    def __init__(self, app_css: Path | str | None = None, defines: dict[str, str] | None = None, shared=True):
         if not LOOK_CSS.exists():
             raise SystemExit(f"herokit: {LOOK_CSS} is missing; clone bar-anchor beside dot-files or set BAR_APPS")
         self.tokens, self.panel_alpha = palette()
         self.defines: dict[str, str] = {f"ba_{k}": v.hex for k, v in self.tokens.items()}
-        sheets = [THEME, LOOK_CSS.read_text(encoding="utf-8")]
+        sheets = [THEME, LOOK_CSS.read_text(encoding="utf-8")] if shared else []
         if app_css is not None:
             text = app_css.read_text(encoding="utf-8") if isinstance(app_css, Path) else app_css
             sheets.append(text)
@@ -443,7 +449,7 @@ class Look:
             spec = self._specified(nodes[: i + 1])
             props = {k: v for k, v in props.items() if k in INHERITED}
             # currentColor in an inherited color means the parent's color
-            if spec.get("color") == "currentColor":
+            if spec.get("color") in ("currentColor", "inherit"):
                 spec = {**spec, "color": props["color"]}
             props.update(spec)
         return Style(props, self)

@@ -40,6 +40,16 @@ def line_height(size: float) -> float:
     return size * (REG.ascent + REG.descent)
 
 
+def css_line_height(st: Style, size: float) -> float | None:
+    """A stylesheet's `line-height` (a multiple of the size, or px), or None
+    for Pango's own. A web page's panel (Signal Box) sets one; GTK drawers
+    don't."""
+    v = (st.get("line-height") or "normal").strip()
+    if v == "normal":
+        return None
+    return float(v[:-2]) if v.endswith("px") else float(v) * size
+
+
 def text_width(s: str, size: float, bold=False, spacing=0.0) -> float:
     return font(bold).width(s, size) + spacing * len(shown(s))
 
@@ -214,7 +224,8 @@ Span = tuple  # (text, color or None, bold or None)
 class Label(Widget):
     """A GTK label. `text` is a string, or spans: (text, color, bold) where
     color is a palette token ("caution"), "#rrggbb" or None for the label's
-    own, as Pango markup colors a run. `wrap` wraps at words (at most
+    own, as Pango markup colors a run; a fourth item, True, sets the run in
+    italics (oblique: the embedded font has no italic face). `wrap` wraps at words (at most
     `lines` lines, the last ellipsized); `ellipsize` cuts one line to fit;
     `max_chars` is GTK's max-width-chars."""
     node = "label"
@@ -224,6 +235,7 @@ class Label(Widget):
         super().__init__(cls, **kw)
         self.spans: list[Span] = [(text, None, None)] if isinstance(text, str) else [
             (s[0], s[1] if len(s) > 1 else None, s[2] if len(s) > 2 else None) for s in text]
+        self.italic = [False] * len(self.spans) if isinstance(text, str) else [len(s) > 3 and bool(s[3]) for s in text]
         self.text = "".join(s[0] for s in self.spans)
         self.wrap, self.lines, self.ellipsize = wrap, lines, ellipsize
         self.xalign, self.max_chars = xalign, max_chars
@@ -262,6 +274,9 @@ class Label(Widget):
 
     def content_h(self, ctx, path, w):
         size = self._font(ctx, path)[0]
+        css = css_line_height(ctx.look.style(*path), size)
+        if css is not None:  # a browser stacks line boxes without rounding
+            return css * len(self._lines(ctx, path, w))
         return math.ceil(line_height(size) * len(self._lines(ctx, path, w)))
 
     def draw_content(self, ctx, path, x, y, w, h):
@@ -270,6 +285,11 @@ class Label(Widget):
         lines = self._lines(ctx, path, w)
         lh = line_height(size)
         block = math.ceil(lh * len(lines))
+        css = css_line_height(st, size)
+        if css is not None:  # CSS line boxes: the glyphs centered in each (half-leading)
+            block = css * len(lines)
+            y += (css - lh) / 2
+            lh = css
         top = y + (h - block) / 2  # GTK centers a label's text in its allocation
         # Each line's runs: the spans, cut where the lines broke.
         at = 0
@@ -277,11 +297,12 @@ class Label(Widget):
             lw = text_width(line, size, bold, sp)
             cx = x + (w - lw) * self.xalign
             base = top + lh * i + REG.ascent * size
-            for text, color, b in self._runs(at, line):
+            for text, color, b, italic in self._runs(at, line):
                 c = st.color if color is None else _color(ctx.look, color)
                 bb = bold if b is None else b
                 if text:
-                    ctx.out.append(svg_text(cx, base, text, size, c, bb, sp))
+                    ctx.out.append(svg_text(cx, base, text, size, c, bb, sp,
+                                            extra=' font-style="italic"' if italic else ""))
                 cx += text_width(text, size, bb, sp)
             at += len(line) + 1
 
@@ -290,17 +311,17 @@ class Label(Widget):
         `at` of the text (an ellipsis keeps the last run's look)."""
         out, pos = [], 0
         body = line[:-1] if line.endswith(ELLIPSIS) and not self.text[at:].startswith(line) else line
-        for text, color, b in self.spans:
+        for (text, color, b), italic in zip(self.spans, self.italic):
             a, z = pos, pos + len(text)
             pos = z
             lo, hi = max(a, at), min(z, at + len(body))
             if lo < hi:
-                out.append([self.text[lo:hi], color, b])
+                out.append([self.text[lo:hi], color, b, italic])
         if body != line:
             if out:
                 out[-1][0] += ELLIPSIS
             else:
-                out.append([ELLIPSIS, None, None])
+                out.append([ELLIPSIS, None, None, False])
         return out
 
 
