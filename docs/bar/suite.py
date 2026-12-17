@@ -35,6 +35,7 @@ PROSE = ["README.md", "docs/*.md", "docs/bar/README.md", "rebuild/README.md"]
 HELD: dict[str, str] = {
     "coupler": "replaces the mouse battery, key light and blueman modules at its cutover",
     "points": "replaces headset-autoswitch.sh and swayosd at its cutover",
+    "lineside": "replaces screenshot.sh, share-picker.py and hyprpicker at its cutover",
 }
 
 
