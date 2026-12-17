@@ -148,13 +148,13 @@ hl.on("window.open", function(w)
   end
 end)
 
--- Blur belongs to the bar, its drawers, Walker, Telegraph's popups and SwayOSD (all styled as
+-- Blur belongs to the bar, its drawers, Concourse, Telegraph's popups and SwayOSD (all styled as
 -- the bar's pills) only (see decoration.blur in options.lua): no window blurs,
 -- so Slack's GTK menus keep no halo.
 hl.window_rule({ name = "no-window-blur", match = { class = ".*" }, no_blur = true })
 hl.layer_rule({
   name         = "bar-blur",
-  match        = { namespace = "^(waybar|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|coupler|walker|swayosd)$" },
+  match        = { namespace = "^(waybar|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|coupler|concourse|swayosd)$" },
   blur         = true,
   ignore_alpha = 0.3,
 })

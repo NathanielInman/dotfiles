@@ -379,9 +379,9 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/power-menu": Widget(
         "Power",
-        "Idle, lock, log out, suspend, reboot or shut down, through walker.",
+        "Idle, lock, log out, suspend, reboot or shut down, through Concourse.",
         f"{WAYBAR}/scripts/power-menu.sh",
-        needs='`walker`, `hyprlock`',
+        needs='`concourse`, `hyprlock`',
         states={"on": State("\u23fb")},
         default="on",
     ),

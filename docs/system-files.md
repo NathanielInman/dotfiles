@@ -51,7 +51,7 @@ Rebuilds hyprpm plugins after every Hyprland upgrade so boot doesn't complain ab
 
 ## Hidden desktop entries
 
-`usr/share/applications/` holds `.desktop` overrides, mostly `NoDisplay=true`, to keep unwanted apps out of walker. Copy them to `/usr/share/applications/` by hand.
+`usr/share/applications/` holds `.desktop` overrides, mostly `NoDisplay=true`, to keep unwanted apps out of the launcher (Concourse). Copy them to `/usr/share/applications/` by hand.
 
 ## Desktop headroom and SysRq
 

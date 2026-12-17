@@ -69,7 +69,6 @@ do_session() {
 
 do_user_units() {
     systemctl --user daemon-reload
-    command -v elephant >/dev/null && elephant service enable
     systemctl --user enable --now waybar.service
     systemctl --user enable headset-autoswitch.service
     systemctl --user enable workspace-mute.service tray-activate.service
@@ -77,6 +76,9 @@ do_user_units() {
     # Telegraph is built from ~/Sites/telegraph, so it may not be installed
     # yet: enable it without starting it.
     systemctl --user enable telegraph.service
+    # Concourse (~/Sites/concourse) too: the launcher's clipboard history and
+    # file index.
+    systemctl --user enable concourse.service
 }
 
 do_system_files() {
@@ -345,7 +347,7 @@ do_switchyard() {
 
 rb_init first-boot "$RB_LOG_DIR"
 step critical session "Running as $RB_USER inside the desktop session" do_session
-step minor user_units "Enable waybar, elephant and the desktop helpers" do_user_units
+step minor user_units "Enable waybar, Concourse and the desktop helpers" do_user_units
 step minor system_files "install.sh -y -s (deferred bits)" do_system_files
 step minor theme "GTK theme and dark mode" do_theme
 step minor snapshot_menu "First limine-snapper-sync run" do_snapshot_menu

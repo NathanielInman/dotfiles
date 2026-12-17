@@ -9,23 +9,24 @@ local mod = "SUPER"
 -- Applications
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd("kitty"), { description = "Terminal · kitty shell console" })
 hl.bind(mod .. " + T", hl.dsp.exec_cmd("kitty --class float-term"), { description = "Floating terminal · kitty shell console popup" })
-hl.bind(mod .. " + D", hl.dsp.exec_cmd("walker"), { description = "App launcher · walker run open start apps" })
+hl.bind(mod .. " + D", hl.dsp.exec_cmd("~/.local/bin/concourse"), { description = "App launcher · concourse run open start apps tasks repos" })
 -- Switchyard board, centered on the focused monitor (the waybar signal opens it above itself)
 hl.bind(mod .. " + Y", hl.dsp.exec_cmd("~/.local/bin/yard toggle --center"), { description = "Switchyard board · tasks builds deploys" })
 hl.bind(mod .. " + P", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh"), { description = "Screenshot a region · capture snip print screen" })
 hl.bind(mod .. " + CTRL + P", hl.dsp.exec_cmd("grim ~/Pictures/Screenshots/fullscreen-$(date +%Y%m%d-%H%M%S).png"), { description = "Screenshot the whole screen · capture print fullscreen" })
 hl.bind(mod .. " + E", hl.dsp.exec_cmd("thunar"), { description = "File manager · thunar folders explorer browse" })
-hl.bind(mod .. " + V", hl.dsp.exec_cmd("walker --provider files"), { description = "Find files · walker search open" })
+hl.bind(mod .. " + V", hl.dsp.exec_cmd("~/.local/bin/concourse files"), { description = "Find files · concourse search open" })
 hl.bind(mod .. " + C", hl.dsp.exec_cmd("galculator"), { description = "Calculator · galculator math" })
--- Clipboard history: elephant records it, walker shows it with the launcher's theme
-hl.bind(mod .. " + ALT + V", hl.dsp.exec_cmd("walker --provider clipboard"), { description = "Clipboard history · paste copy yank clip" })
+-- Clipboard history: Concourse's daemon records it (concourse.service), the box shows it
+hl.bind(mod .. " + ALT + V", hl.dsp.exec_cmd("~/.local/bin/concourse clip"), { description = "Clipboard history · paste copy yank clip" })
 hl.bind(mod .. " + N", hl.dsp.exec_cmd("~/.local/bin/telegraph toggle"), { description = "Notifications drawer · notification history alerts telegraph" })
 hl.bind(mod .. " + ALT + B", hl.dsp.exec_cmd("~/.local/bin/coupler toggle"), { description = "Devices drawer · bluetooth battery headset mouse coupler" })
 hl.bind(mod .. " + ALT + K", hl.dsp.exec_cmd("~/.local/bin/coupler light toggle"), { description = "Key lights on or off · elgato camera lighting coupler" })
 hl.bind(mod .. " + Escape", hl.dsp.exec_cmd("hyprlock --immediate-render"), { description = "Lock screen · hyprlock away" })
 -- Key bind cheat sheet: Switchyard's shelf lists every bind (shelf.binds)
 hl.bind(mod .. " + Slash", hl.dsp.exec_cmd("~/.local/bin/yard toggle --center"), { description = "Key bind cheat sheet · hotkeys shortcuts keys help" })
-hl.bind("ALT + Tab", hl.dsp.exec_cmd("walker --provider windows"), { description = "Switch windows · window list alt-tab" })
+-- Each Tab while Alt is held steps to the next window; letting go of Alt switches
+hl.bind("ALT + Tab", hl.dsp.exec_cmd("~/.local/bin/concourse toggle windows --alt-tab"), { description = "Switch windows · window list alt-tab" })
 hl.bind("code:191", hl.dsp.exec_cmd("voxtype record start"), { description = "Dictation, hold to talk · voice speech voxtype transcribe" })
 hl.bind("code:191", hl.dsp.exec_cmd("voxtype record stop"), { release = true, description = "Dictation, release to type · voice speech voxtype transcribe" })
 hl.bind("code:192", hl.dsp.exec_cmd("~/.local/bin/logbook toggle meeting"), { description = "Record a meeting, transcribed when it stops · audio transcribe notes logbook" })
@@ -85,7 +86,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("~/.local/bin/tannoy previous"), { desc
 -- Utilities
 hl.bind(mod .. " + R", hl.dsp.exec_cmd("~/.local/bin/logbook toggle screen"), { description = "Record screen · video capture screencast logbook" })
 hl.bind(mod .. " + I", hl.dsp.exec_cmd("hyprpicker -a -n"), { description = "Pick a color · eyedropper colour hex" })
-hl.bind(mod .. " + O", hl.dsp.exec_cmd("walker --provider symbols"), { description = "Symbols and emoji · unicode glyph" })
+hl.bind(mod .. " + O", hl.dsp.exec_cmd("~/.local/bin/concourse symbols"), { description = "Symbols and emoji · unicode glyph" })
 
 -- Mouse bindings
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Drag window · move mouse" })

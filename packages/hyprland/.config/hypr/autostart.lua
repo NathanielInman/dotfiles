@@ -25,7 +25,8 @@ hl.on("hyprland.start", function()
   -- Layover's: layover.service under graphical-session.target.
   -- swayosd-server occasionally segfaults; relaunch it so volume/mute keys keep working
   hl.exec_cmd("bash -c 'until swayosd-server; do sleep 1; done'")
-  hl.exec_cmd("walker --gapplication-service")
+  -- The launcher is Concourse: concourse.service keeps clipboard history and
+  -- the file index, and the box starts on the first Super+D.
   -- voxtype runs as a systemd user service (voxtype.service, enabled via
   -- `systemctl --user enable voxtype`) so it restarts if PipeWire drops it
 

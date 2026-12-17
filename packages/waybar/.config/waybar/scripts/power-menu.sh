@@ -1,6 +1,6 @@
 #!/bin/bash
 
-chosen=$(echo -e "Idle\nLock\nLogout\nSuspend\nReboot\nShutdown" | walker --dmenu --placeholder "Power")
+chosen=$(echo -e "Idle\nLock\nLogout\nSuspend\nReboot\nShutdown" | ~/.local/bin/concourse --dmenu --placeholder "Power")
 
 case "$chosen" in
     # Screens off now instead of waiting for Layover's hour; the next

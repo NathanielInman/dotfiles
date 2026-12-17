@@ -35,7 +35,7 @@ PROSE = ["README.md", "docs/*.md", "docs/bar/README.md", "rebuild/README.md"]
 HELD: dict[str, str] = {
     "points": "replaces headset-autoswitch.sh and swayosd at its cutover",
     "lineside": "replaces screenshot.sh, share-picker.py and hyprpicker at its cutover",
-    "concourse": "replaces walker and elephant at its cutover",
+    "concourse": "replaced walker; its clipboard lamp joins the bar once it has a hero panel and a tour beat",
 }
 
 
