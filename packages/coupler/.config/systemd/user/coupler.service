@@ -1,0 +1,19 @@
+# Coupler (~/Sites/coupler): batteries, Bluetooth and key lights. The bar's
+# lamp starts the daemon too if this has not; a second one exits 75.
+[Unit]
+Description=Coupler: batteries, Bluetooth and key lights
+Documentation=https://github.com/Lamproom/coupler
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/coupler daemon
+Restart=always
+RestartSec=2
+# 75: another Coupler already holds the lock. Not a failure to retry.
+RestartPreventExitStatus=75
+SuccessExitStatus=75
+
+[Install]
+WantedBy=graphical-session.target

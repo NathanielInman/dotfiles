@@ -1,0 +1,31 @@
+# Coupler (~/Sites/coupler): batteries, Bluetooth and key lights. Every key
+# is optional; packaging/examples/config.toml there lists them all. The
+# daemon rereads this file on save.
+
+[headset]
+# The Arctis Nova Pro's base station, over hidraw. Points reads `connected`
+# from `coupler watch --json` to switch the audio.
+enabled = true
+poll_seconds = 2
+
+[lights]
+# A click on the bulb, right-click on the lamp and `lightson`.
+default = "camera"
+
+# The Elgato Key Lights at their UniFi DHCP reservations on the IoT VLAN
+# (the main LAN may reach it), so no mDNS is involved.
+[[light]]
+name = "left"
+address = "192.168.20.90"
+role = "key"     # off to the side
+
+[[light]]
+name = "right"
+address = "192.168.20.91"
+role = "fill"    # near the camera axis: as a key it lights the face flat
+
+[[preset]]
+name = "camera"
+key = 36
+fill = 11
+mireds = 312     # 3200K, tuned on camera 16 Nov; 344 turned skin orange
