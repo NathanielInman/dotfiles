@@ -162,28 +162,34 @@ setup_system() {
         fi
     fi
 
-    # openvpn3-tun-dns@tun0 — attach CloudConnexa DNS to the tunnel link.
+    # openvpn3-tun-dns@<iface>: attach CloudConnexa DNS to the tunnel link.
     # netcfg doesn't apply the VPN-pushed DNS, so internal DT hosts won't resolve
-    # without this. WantedBy the tun0 device unit, so it re-runs on every connect.
+    # without this. A udev rule starts it for every tun*/ovpn* device, so it
+    # re-runs on every connect whatever name openvpn3 gives the tunnel.
     if command -v openvpn3 &> /dev/null; then
         local tundns_script_src="$DOTFILES_DIR/scripts/openvpn3-tun-dns"
         local tundns_script_dst="/usr/local/bin/openvpn3-tun-dns"
         local tundns_unit_src="$DOTFILES_DIR/etc/systemd/system/openvpn3-tun-dns@.service"
         local tundns_unit_dst="/etc/systemd/system/openvpn3-tun-dns@.service"
+        local tundns_udev_src="$DOTFILES_DIR/etc/udev/rules.d/80-openvpn3-tun-dns.rules"
+        local tundns_udev_dst="/etc/udev/rules.d/80-openvpn3-tun-dns.rules"
         if [[ -x "$tundns_script_dst" ]] && cmp -s "$tundns_script_src" "$tundns_script_dst" \
-            && [[ -f "$tundns_unit_dst" ]] && cmp -s "$tundns_unit_src" "$tundns_unit_dst" \
-            && systemctl is-enabled openvpn3-tun-dns@tun0.service &>/dev/null; then
-            echo -e "  ${GREEN}[configured]${NC} openvpn3-tun-dns@tun0 DNS hook"
+            && cmp -s "$tundns_unit_src" "$tundns_unit_dst" \
+            && cmp -s "$tundns_udev_src" "$tundns_udev_dst"; then
+            echo -e "  ${GREEN}[configured]${NC} openvpn3-tun-dns DNS hook"
         else
             echo -n -e "  ${YELLOW}[available]${NC} Install openvpn3 tunnel DNS hook (resolves internal DT hosts)? [y/N] "
             if confirm; then
                 sudo install -Dm755 "$tundns_script_src" "$tundns_script_dst"
                 sudo install -Dm644 "$tundns_unit_src" "$tundns_unit_dst"
+                sudo install -Dm644 "$tundns_udev_src" "$tundns_udev_dst"
+                # The old trigger was a per-device enable on tun0 only.
+                sudo systemctl disable openvpn3-tun-dns@tun0.service &>/dev/null || true
                 sudo systemctl daemon-reload
-                sudo systemctl enable openvpn3-tun-dns@tun0.service
-                echo -e "  ${GREEN}[configured]${NC} openvpn3-tun-dns@tun0 DNS hook"
+                udev_reload
+                echo -e "  ${GREEN}[configured]${NC} openvpn3-tun-dns DNS hook"
             else
-                echo -e "  ${YELLOW}[skipped]${NC} openvpn3-tun-dns@tun0 DNS hook"
+                echo -e "  ${YELLOW}[skipped]${NC} openvpn3-tun-dns DNS hook"
             fi
         fi
     fi

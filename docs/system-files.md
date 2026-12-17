@@ -33,9 +33,9 @@ Four fixes for one TP-Link UB500 dongle:
 
 ## VPN DNS
 
-`scripts/openvpn3-tun-dns`, `etc/systemd/system/openvpn3-tun-dns@.service`
+`scripts/openvpn3-tun-dns`, `etc/systemd/system/openvpn3-tun-dns@.service`, `etc/udev/rules.d/80-openvpn3-tun-dns.rules`
 
-`openvpn3` doesn't apply the DNS server the VPN pushes, so internal hosts don't resolve. This attaches the resolver to `tun0` on every connect. Write-up: [openvpn3-vpn-dns.md](openvpn3-vpn-dns.md).
+`openvpn3` doesn't apply the DNS server the VPN pushes, so internal hosts don't resolve. This attaches the resolver to the tunnel (`tun0`, `tun1`, ... or `ovpnN`) on every connect. Write-up: [openvpn3-vpn-dns.md](openvpn3-vpn-dns.md).
 
 ## Network share hangs shutdown
 

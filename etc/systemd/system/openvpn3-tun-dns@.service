@@ -5,9 +5,9 @@
 # openvpn3-service-netcfg brings the tunnel up but never attaches the VPN-pushed
 # DNS to the link in systemd-resolved, so internal hosts (e.g.
 # *.internal.digitalturbine.com) don't resolve. This service fills
-# that gap: it is WantedBy the tun device unit, so systemd starts it every time
-# the kernel creates the interface (each VPN connect), and BindsTo stops it when
-# the interface goes away.
+# that gap: /etc/udev/rules.d/80-openvpn3-tun-dns.rules starts it every time the
+# kernel creates a tun*/ovpn* interface (each VPN connect, whatever its name),
+# and BindsTo stops it when the interface goes away.
 Description=Apply CloudConnexa DNS to openvpn3 tunnel %i
 BindsTo=sys-subsystem-net-devices-%i.device
 After=sys-subsystem-net-devices-%i.device
@@ -17,5 +17,3 @@ Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/local/bin/openvpn3-tun-dns %i
 
-[Install]
-WantedBy=sys-subsystem-net-devices-%i.device

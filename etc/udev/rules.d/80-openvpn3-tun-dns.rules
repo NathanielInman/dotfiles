@@ -1,0 +1,5 @@
+# Start openvpn3-tun-dns@<iface>.service for every VPN tunnel device, whatever
+# its name. openvpn3 takes the next free name (tun1, tun2, ...) when it
+# reconnects before the old device is gone, and kernel DCO would name it ovpnN;
+# the old per-device enable on tun0 missed those (2026-12-17).
+ACTION=="add", SUBSYSTEM=="net", KERNEL=="tun[0-9]*|ovpn[0-9]*", TAG+="systemd", ENV{SYSTEMD_WANTS}+="openvpn3-tun-dns@%k.service"

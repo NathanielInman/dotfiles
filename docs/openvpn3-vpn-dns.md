@@ -21,7 +21,7 @@ netcfg. So we apply the DNS ourselves.
 ## Diagnosing
 
 ```sh
-# Tunnel up? (should show Device: tun0, "Client connected")
+# Tunnel up? (shows Device: tunN, "Client connected"; use that name below)
 openvpn3 sessions-list
 
 # Is DNS attached to the tunnel? BROKEN if there is no "DNS" scope / no servers.
@@ -44,10 +44,12 @@ names upstream.
 1. `scripts/openvpn3-tun-dns` -> `/usr/local/bin/openvpn3-tun-dns`
    Runs `resolvectl dns/domain/default-route` to point the tunnel at the
    CloudConnexa resolvers and route only `~digitalturbine.com` and `~digitalturbine.io` lookups through it.
-2. `etc/systemd/system/openvpn3-tun-dns@.service`, enabled as
-   `openvpn3-tun-dns@tun0.service`. It is `WantedBy` the `tun0` **device unit**,
-   so systemd runs it automatically every time the kernel (re)creates the
-   interface - i.e. on every VPN connect.
+2. `etc/systemd/system/openvpn3-tun-dns@.service`, a template instanced by
+   interface name.
+3. `etc/udev/rules.d/80-openvpn3-tun-dns.rules`, which adds
+   `openvpn3-tun-dns@<iface>.service` to `SYSTEMD_WANTS` for every `tun*` and
+   `ovpn*` device, so systemd runs the hook every time the kernel creates the
+   interface - i.e. on every VPN connect, whatever name it gets.
 
 It also persists `openvpn3-admin netcfg-service --config-set systemd-resolved true`.
 
@@ -61,23 +63,20 @@ on top regardless.
 
 ## When it could still need attention
 
-- **Interface renamed off `tun0`.** The trigger is bound to `tun0`. The mainline
-  `ovpn.ko` DCO module is present; if openvpn3 ever switches to kernel DCO and
-  names the interface differently (e.g. `ovpn0`), `@tun0` won't fire. Fix:
-  re-enable for the new name (`systemctl enable openvpn3-tun-dns@<iface>.service`),
-  or replace the per-device enable with a udev rule matching `tun*`/`ovpn*`:
-
-  ```
-  # /etc/udev/rules.d/90-openvpn3-tun-dns.rules
-  ACTION=="add", SUBSYSTEM=="net", KERNEL=="tun*|ovpn*", \
-    TAG+="systemd", ENV{SYSTEMD_WANTS}+="openvpn3-tun-dns@$name.service"
-  ```
+- **Interface named something other than `tunN` or `ovpnN`.** The hook used to
+  be enabled per device on `tun0` only. On 2026-12-17 openvpn3 reconnected
+  before the old device was gone, named the new one `tun1`, and the hook never
+  ran; the udev rule replaced it. If a future openvpn3 picks another name, add
+  it to the `KERNEL==` match in `etc/udev/rules.d/80-openvpn3-tun-dns.rules`.
 
 - **CloudConnexa changes resolver IPs, or DT adds zones outside
   `*.digitalturbine.com` and `*.digitalturbine.io`.** Edit the `DNS_SERVERS` / `ROUTE_DOMAINS` arrays at the
   top of `scripts/openvpn3-tun-dns`.
 
 ## Manual one-shot (if the hook is ever missing)
+
+`sudo systemctl start openvpn3-tun-dns@tun1.service` (with the current device
+name), or by hand:
 
 ```sh
 sudo resolvectl dns tun0 100.127.255.250 100.96.0.1
