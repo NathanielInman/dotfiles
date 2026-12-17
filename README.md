@@ -307,6 +307,7 @@ How the apps are wired into this setup, beyond their own install:
 | | `waybar` | The bar above |
 | | `concourse` | Concourse's user unit (the launcher's daemon: clipboard history and the file index) |
 | | `telegraph` | Telegraph's user unit and its D-Bus activation file (the notification daemon) |
+| | `points` | Points' user unit and where each device's sound goes |
 | | `coupler` | Coupler's config (the key lights and their camera preset) and its user unit |
 | | `kitty` | Terminal |
 | | `pipewire` | rtkit wait and WirePlumber no-suspend drop-ins |

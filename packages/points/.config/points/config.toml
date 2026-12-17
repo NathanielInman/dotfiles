@@ -1,0 +1,46 @@
+# Points on this desk: where sound goes. Every key is in
+# ~/Sites/points/packaging/examples/config.toml.
+
+[device.arctis]
+name = "Arctis"
+sink = ["alsa_output.usb-SteelSeries_Arctis_Nova_Pro_Wireless*"]
+source = ["alsa_input.usb-SteelSeries_Arctis_Nova_Pro_Wireless*"]
+icon = "headset"
+# The base station's sink stays while the headset is off: Coupler says
+# whether it is on.
+present = "headset"
+coupler = "arctis"
+
+[device.arctis-bt]
+name = "Arctis BT"
+# The Bluetooth sink is there only while the headset is linked.
+sink = ["bluez_output.28_9A_4B_3D_60_CB*"]
+icon = "headphones"
+
+[device.desk]
+name = "Desk"
+# The desk speakers on the Scarlett's line outs.
+sink = ["alsa_output.usb-Focusrite_Scarlett_Solo_4th_Gen_*HiFi__Line1__sink"]
+icon = "speaker"
+
+[device.monitor]
+name = "Monitor"
+sink = ["alsa_output.pci-*hdmi*"]
+icon = "monitor"
+
+[device.agents]
+name = "Agents"
+# The null sink agent sessions reach through PULSE_SINK.
+sink = ["agents_mute"]
+silent = true
+
+[device.yeti]
+name = "Yeti X"
+source = ["alsa_input.usb-Blue_Microphones_Yeti_X*"]
+
+[route]
+output = ["arctis", "arctis-bt", "desk", "monitor"]
+input = ["yeti"]
+
+[workspaces]
+muted = ["10"]
