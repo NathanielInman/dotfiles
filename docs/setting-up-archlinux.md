@@ -315,7 +315,7 @@ Now for installing window manager stuff (Hyprland)
 - `ttf-jetbrains-mono-nerd` - additional fallback fonts
 - `awww` - wallpaper daemon for Wayland (fork of swww; binaries `awww`/`awww-daemon`, which the configs call)
 - `wl-clipboard` - command-line clipboard utilities for Wayland (wl-copy, wl-paste)
-- `blueman` - Bluetooth manager with system tray applet
+- `blueman` - Bluetooth manager, kept for pairing new devices (`blueman-manager`); Coupler replaced its tray applet
 - `grim` - screenshot utility for Wayland
 - `slurp` - region selection tool for Wayland screenshots
 - `swappy` - screenshot annotation tool
@@ -345,17 +345,17 @@ paru -S waybar-git walker elephant-all
 
 Enable the polkit agent with `systemctl --user enable --now hyprpolkitagent.service`. walker needs the `elephant` daemon running as a user service. `elephant service enable` writes `~/.config/systemd/user/elephant.service` and enables it. `autostart.lua` also starts `hyprland-session.target`, which is stowed with the `hyprland` package (`packages/hyprland/.config/systemd/user/`), so it doesn't need to be created by hand.
 
-The Elgato Key Lights are driven over their built-in HTTP API with nothing but `curl` (already installed) - no extra packages or helper CLIs. The `lightson`/`lightsoff` shell aliases (in `.zshrc`) and the waybar keylights widget (`custom/keylights`, with its status script `keylights.sh` and on-click `keylights-toggle.sh`) all hit the same endpoint: `PUT http://<addr>:9123/elgato/lights` with `{"numberOfLights":1,"lights":[{"on":0|1,"brightness":0-100,"temperature":143-344}]}` to set state, and `GET` of the same path to read it.
+The Elgato Key Lights are driven by [Coupler](https://github.com/Lamproom/coupler) over their built-in HTTP API - no extra packages or helper CLIs. Coupler replaced the waybar keylights widget and its `keylights.sh` and `keylights-toggle.sh` scripts: its bulb in the bar, its drawer, `coupler light camera` and the `lightson`/`lightsoff` shell aliases (in `.zshrc` and `env.nu`, now calling Coupler) all go through one daemon, which sends `PUT http://<addr>:9123/elgato/lights` with `{"numberOfLights":1,"lights":[{"on":0|1,"brightness":0-100,"temperature":143-344}]}` and reads the same path with `GET`.
 
 > A common approach is the `keylightctl` CLI, but it rediscovers the lights over mDNS on every invocation and caches nothing, which is unreliable on a multi-homed host (this machine has two NICs on the same subnet, so its mDNS library frequently queries the wrong interface and finds no lights). It is deliberately not used here.
 
-Instead the lights are addressed at their fixed IPv4 addresses (`192.168.20.90` for left/key at brightness 36, `192.168.20.91` for right/fill at brightness 11, both at 312 mireds / 3200K). Confirm a light answers with:
+Instead the lights are addressed at their fixed IPv4 addresses (`192.168.20.90` for left/key at brightness 36, `192.168.20.91` for right/fill at brightness 11, both at 312 mireds / 3200K), set in `packages/coupler/.config/coupler/config.toml` as the `camera` preset. Confirm a light answers with:
 
 ```
 curl http://192.168.20.90:9123/elgato/accessory-info
 ```
 
-If lights ever change, update the two addresses in `.zshrc`, `packages/nushell/.config/nushell/env.nu`, and `packages/waybar/.config/waybar/scripts/keylights*.sh`.
+If lights ever change, update the two addresses in `packages/coupler/.config/coupler/config.toml`; Coupler rereads it on save.
 
 No display manager is needed. Hyprland auto-launches via `.zshrc` when logging in on tty1, and getty autologin handles the login (configured below).
 

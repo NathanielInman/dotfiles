@@ -22,23 +22,10 @@ carapace _carapace nushell | save --force ~/.cache/carapace/init.nu
 # GOOGLE_CLOUD_PROJECT set via local environment; tokens like GL_TOKEN live in broker
 export-env { $env.PNPM_HOME = $"($env.HOME)/.local/share/pnpm" }
 export-env { $env.PATH = ($env.PATH | split row (char esep) | prepend $env.PNPM_HOME ) }
-# Elgato Key Lights, addressed by fixed IPv4 (no mDNS discovery).
-# The left light (192.168.20.90) is key at 36, the right (192.168.20.91)
-# is fill at 11, both at 312 mireds (3200K); keep in step with .zshrc and
-# keylights-toggle.sh.
-def _keylight [addr: string, on: int, brightness: int] {
-  http put -t application/json $"http://($addr):9123/elgato/lights" {
-    numberOfLights: 1, lights: [{on: $on, brightness: $brightness, temperature: 312}]
-  } | ignore
-}
-def lightson [] {
-  _keylight "192.168.20.90" 1 36
-  _keylight "192.168.20.91" 1 11
-}
-def lightsoff [] {
-  _keylight "192.168.20.90" 0 36
-  _keylight "192.168.20.91" 0 11
-}
+# Elgato Key Lights, through Coupler: the addresses and the camera preset
+# live in ~/.config/coupler/config.toml (packages/coupler).
+def lightson [] { ^coupler light camera }
+def lightsoff [] { ^coupler light off }
 
 # pnpm
 $env.PNPM_HOME = ($env.HOME | path join ".local/share/pnpm")

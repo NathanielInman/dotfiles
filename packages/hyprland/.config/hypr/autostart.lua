@@ -17,7 +17,8 @@ hl.on("hyprland.start", function()
   -- after an in-place glibc upgrade invalidates its mapped libraries.
   hl.exec_cmd("systemctl --user start waybar.service")
 
-  hl.exec_cmd("blueman-applet")
+  -- Batteries, Bluetooth and the key lights are Coupler's: coupler.service
+  -- under graphical-session.target, in place of blueman-applet.
   hl.exec_cmd("awww-daemon")
   hl.exec_cmd("sleep 1 && ~/.local/bin/daypress apply")
   -- Idle (the saver at 15 minutes, lock and screens off at an hour) is
