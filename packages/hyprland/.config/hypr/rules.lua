@@ -12,14 +12,6 @@ for _, class in ipairs({
   hl.window_rule({ name = "float-" .. class, match = { class = class }, float = true })
 end
 
--- scripts/share-picker.py, the screen share picker with thumbnails
-hl.window_rule({
-  name  = "share-picker",
-  match = { class = "dev.nate.share-picker" },
-  float  = true,
-  center = true,
-})
-
 -- Chrome's "<site> is sharing your screen." bar is its own small floating
 -- window with no class. Park it on a special workspace nobody opens; stop
 -- sharing from the site instead. Its title names a window or tab when
@@ -154,7 +146,10 @@ end)
 hl.window_rule({ name = "no-window-blur", match = { class = ".*" }, no_blur = true })
 hl.layer_rule({
   name         = "bar-blur",
-  match        = { namespace = "^(waybar|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|coupler|concourse|points|points-osd)$" },
+  match        = { namespace = "^(waybar|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|lineside|coupler|concourse|points|points-osd)$" },
   blur         = true,
   ignore_alpha = 0.3,
 })
+-- Lineside's picker covers each monitor with the frozen frame: it must be
+-- there at once, not fade in over the live screen.
+hl.layer_rule({ name = "lineside-picker", match = { namespace = "^lineside-picker$" }, no_anim = true })

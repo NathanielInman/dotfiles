@@ -12,8 +12,8 @@ hl.bind(mod .. " + T", hl.dsp.exec_cmd("kitty --class float-term"), { descriptio
 hl.bind(mod .. " + D", hl.dsp.exec_cmd("~/.local/bin/concourse"), { description = "App launcher · concourse run open start apps tasks repos" })
 -- Switchyard board, centered on the focused monitor (the waybar signal opens it above itself)
 hl.bind(mod .. " + Y", hl.dsp.exec_cmd("~/.local/bin/yard toggle --center"), { description = "Switchyard board · tasks builds deploys" })
-hl.bind(mod .. " + P", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh"), { description = "Screenshot a region · capture snip print screen" })
-hl.bind(mod .. " + CTRL + P", hl.dsp.exec_cmd("grim ~/Pictures/Screenshots/fullscreen-$(date +%Y%m%d-%H%M%S).png"), { description = "Screenshot the whole screen · capture print fullscreen" })
+hl.bind(mod .. " + P", hl.dsp.exec_cmd("~/.local/bin/lineside region"), { description = "Screenshot a region, two clicks · capture snip print screen lineside" })
+hl.bind(mod .. " + CTRL + P", hl.dsp.exec_cmd("~/.local/bin/lineside monitor --focused"), { description = "Screenshot this monitor · capture print fullscreen lineside" })
 hl.bind(mod .. " + E", hl.dsp.exec_cmd("thunar"), { description = "File manager · thunar folders explorer browse" })
 hl.bind(mod .. " + V", hl.dsp.exec_cmd("~/.local/bin/concourse files"), { description = "Find files · concourse search open" })
 hl.bind(mod .. " + C", hl.dsp.exec_cmd("galculator"), { description = "Calculator · galculator math" })
@@ -85,7 +85,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("~/.local/bin/tannoy previous"), { desc
 
 -- Utilities
 hl.bind(mod .. " + R", hl.dsp.exec_cmd("~/.local/bin/logbook toggle screen"), { description = "Record screen · video capture screencast logbook" })
-hl.bind(mod .. " + I", hl.dsp.exec_cmd("hyprpicker -a -n"), { description = "Pick a color · eyedropper colour hex" })
+hl.bind(mod .. " + I", hl.dsp.exec_cmd("~/.local/bin/lineside colour --notify"), { description = "Pick a color, copied as hex · eyedropper colour lineside" })
 hl.bind(mod .. " + O", hl.dsp.exec_cmd("~/.local/bin/concourse symbols"), { description = "Symbols and emoji · unicode glyph" })
 
 -- Mouse bindings

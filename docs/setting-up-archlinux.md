@@ -315,9 +315,9 @@ Now for installing window manager stuff (Hyprland)
 - `awww` - wallpaper daemon for Wayland (fork of swww; binaries `awww`/`awww-daemon`, which the configs call)
 - `wl-clipboard` - command-line clipboard utilities for Wayland (wl-copy, wl-paste)
 - `blueman` - Bluetooth manager, kept for pairing new devices (`blueman-manager`); Coupler replaced its tray applet
-- `grim` - screenshot utility for Wayland
-- `slurp` - region selection tool for Wayland screenshots
-- `swappy` - screenshot annotation tool
+- `grim` - screenshot utility for Wayland; Lineside runs it for every shot
+- `slurp` - region selection tool for Wayland; Logbook falls back to it when Lineside is not installed
+- `swappy` - screenshot annotation tool; Lineside's Edit opens shots in it
 - `hyprlock` - screen locker for Hyprland
 - `hyprpolkitagent` - polkit authentication agent: the password dialog for `pkexec`, privileged mounts and settings panels. Without one these fail with "No authentication agent found" and no prompt ever appears. Runs as a user service (`systemctl --user enable --now hyprpolkitagent.service`), which `graphical-session.target` starts through `hyprland-session.target`
 - `pamixer` - pulseaudio/pipewire CLI mixer
@@ -332,7 +332,7 @@ Now for installing window manager stuff (Hyprland)
 - `xdg-utils` - for helpful things such as mime detection
 - `yad` - lightweight GTK dialog tool for scripts (formerly used for waybar cheat-sheet popups, now replaced by Switchyard's shelf)
 - `wf-recorder` - screen recording backend for Logbook (Super+R, `logbook toggle screen`)
-- `hyprpicker` - screen color picker bound to Super+I
+- `hyprpicker` - screen color picker, kept installed; Lineside's `lineside colour` replaced it on Super+I
 - `neovide` - GPU NeoVim GUI that `autostart.lua` opens on login (`scripts/neovide-autostart.sh`)
 - `noto-fonts-emoji` - color emoji font
 
