@@ -1,7 +1,7 @@
 # Linux Scripts
 
 ## Finding a window
-There are times where you want to find the `class`, `title` or other attributes of running programs to write Hyprland window rules (`~/.config/hypr/rules.lua`) or swaync notification rules.
+There are times where you want to find the `class`, `title` or other attributes of running programs to write Hyprland window rules (`~/.config/hypr/rules.lua`) or to tell notifications apart.
 
 ```
 # attributes of the currently focused window

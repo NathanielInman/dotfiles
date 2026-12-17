@@ -158,7 +158,6 @@ steam
 stow
 sudo
 swappy
-swaync
 swayosd
 task
 terminus-font

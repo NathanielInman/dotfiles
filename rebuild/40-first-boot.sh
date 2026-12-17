@@ -73,7 +73,10 @@ do_user_units() {
     systemctl --user enable --now waybar.service
     systemctl --user enable headset-autoswitch.service
     systemctl --user enable workspace-mute.service tray-activate.service
-    systemctl --user enable --now swaync-popup-watchdog.timer broker-cert-renew.timer
+    systemctl --user enable --now broker-cert-renew.timer
+    # Telegraph is built from ~/Sites/telegraph, so it may not be installed
+    # yet: enable it without starting it.
+    systemctl --user enable telegraph.service
 }
 
 do_system_files() {
