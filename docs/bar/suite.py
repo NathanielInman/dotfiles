@@ -30,6 +30,11 @@ REPLACED = re.compile(r"replac|retir|in place of|instead of", re.I)
 # The longest any one module of the bar may be, in characters.
 MAX_LENGTH = 64
 PROSE = ["README.md", "docs/*.md", "docs/bar/README.md", "rebuild/README.md"]
+# Apps checked out beside dot-files that are not in the bar yet, and why. The
+# checks skip them until the change that puts them in the bar takes them off.
+HELD = {
+    "telegraph": "replaces swaync with the switch on branch telegraph-cutover",
+}
 
 
 @dataclass
@@ -66,6 +71,8 @@ def load() -> list[App]:
     out = []
     for place in PLACES:
         for path in sorted(APPS.glob(f"*/{place}/suite.toml")):
+            if path.parents[len(Path(place).parts)].name in HELD:
+                continue
             data = tomllib.loads(path.read_text(encoding="utf-8"))
             unknown = sorted(set(data) - {f.name for f in fields(App)})
             for key in unknown:
