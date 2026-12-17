@@ -215,3 +215,20 @@ volumes = { roms = "/mnt/Iceberg/roms" }
 # places are full or down: a repo's job skips here without them.
 [here]
 volumes = { dxt = "~/Rime/detect-extract-terminate", det33_enemies = "~/Rime/DET-33/enemies" }
+
+# Peers (since 2026-12-16, fleet-schedules step 3): the other machines'
+# Switchyard daemons, linked over SSH. Their runs show here as <peer>.<id>,
+# copied into History, and with hooks = true their failures file Waybill
+# alarms here (on-finish.sh leaves Discord to the peer, which posts its own).
+# The link reads with broker's public YARD_LINK_KEY (no grant), whose
+# authorized_keys line on the box forces `yard link`; run, stop and ack go
+# over the attended link with YARD_SSH_KEY, so they need a grant.
+# hoarfrost's peer runs its probes of rime's apps, the internet and the plos
+# box (notes repo, homelab/hoarfrost/yard-peer/).
+[[peer]]
+name = "hoarfrost"
+ssh = ["broker", "exec", "YARD_LINK_KEY", "--", "yard-ssh"]
+host = "yard@192.168.1.14"
+yard = "/mnt/slush/yard-peer/yard"
+attended = ["broker", "exec", "YARD_SSH_KEY", "--", "yard-ssh"]
+hooks = true
