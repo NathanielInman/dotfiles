@@ -18,6 +18,10 @@
 # Nothing here calls an agent. An agent sees the task when Nate starts one,
 # and may refile it under the right project.
 #
+# Another machine's runs come here too (as peer.task, with YARD_PEER set)
+# when its [[peer]] has hooks = true: their alarms are filed here, since
+# only this desktop has Waybill.
+#
 # Switchyard passes YARD_TASK, YARD_LABEL, YARD_OUTCOME (ok|failed),
 # YARD_TRIGGER (manual|schedule|timer), YARD_MESSAGE, YARD_ERROR, YARD_LOG,
 # YARD_ENDED. Its output lands in ~/.local/state/switchyard/hooks.log.
@@ -49,6 +53,9 @@ print(json.dumps({"username": "Frosty", "content": text}))')" || return 1
 # straight to Discord when the batcher does not answer.
 discord() {
   [[ $BATCHER == off ]] && return 0
+  # A peer's run (YARD_PEER, from a [[peer]] with hooks = true) was already
+  # posted by that machine: here it only files the Waybill alarm.
+  [[ -n ${YARD_PEER:-} ]] && return 0
   local body
   body="$(python3 -I -c '
 import json, os, socket
