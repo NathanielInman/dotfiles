@@ -154,7 +154,7 @@ end)
 hl.window_rule({ name = "no-window-blur", match = { class = ".*" }, no_blur = true })
 hl.layer_rule({
   name         = "bar-blur",
-  match        = { namespace = "^(waybar|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|walker|swayosd)$" },
+  match        = { namespace = "^(waybar|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|coupler|walker|swayosd)$" },
   blur         = true,
   ignore_alpha = 0.3,
 })

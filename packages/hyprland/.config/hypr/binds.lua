@@ -20,6 +20,8 @@ hl.bind(mod .. " + C", hl.dsp.exec_cmd("galculator"), { description = "Calculato
 -- Clipboard history: elephant records it, walker shows it with the launcher's theme
 hl.bind(mod .. " + ALT + V", hl.dsp.exec_cmd("walker --provider clipboard"), { description = "Clipboard history · paste copy yank clip" })
 hl.bind(mod .. " + N", hl.dsp.exec_cmd("~/.local/bin/telegraph toggle"), { description = "Notifications drawer · notification history alerts telegraph" })
+hl.bind(mod .. " + ALT + B", hl.dsp.exec_cmd("~/.local/bin/coupler toggle"), { description = "Devices drawer · bluetooth battery headset mouse coupler" })
+hl.bind(mod .. " + ALT + K", hl.dsp.exec_cmd("~/.local/bin/coupler light toggle"), { description = "Key lights on or off · elgato camera lighting coupler" })
 hl.bind(mod .. " + Escape", hl.dsp.exec_cmd("hyprlock --immediate-render"), { description = "Lock screen · hyprlock away" })
 -- Key bind cheat sheet: Switchyard's shelf lists every bind (shelf.binds)
 hl.bind(mod .. " + Slash", hl.dsp.exec_cmd("~/.local/bin/yard toggle --center"), { description = "Key bind cheat sheet · hotkeys shortcuts keys help" })
