@@ -25,6 +25,17 @@ schedule = "03:35"
 catch_up = true
 errors = ["generic"]
 
+# Nothing scheduled or timer-started may lean on a person's broker grant:
+# every such task's command, and the scripts it names, against broker's
+# private tier. See the script's header for fixes.
+[task.grant-rule]
+label = "grant rule"
+description = "no scheduled or timer job needs a broker grant"
+steps = ["scripts/check-scheduled-grants.py"]
+schedule = "03:40"
+catch_up = true
+errors = ["generic"]
+
 # Each app's own pre-push check, for the builds that got past it.
 [task.platform-sweep]
 label = "platform sweep"
