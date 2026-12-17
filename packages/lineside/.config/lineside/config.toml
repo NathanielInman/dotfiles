@@ -1,0 +1,16 @@
+# Lineside (~/Sites/lineside). Every key is optional; packaging/examples in
+# that repo lists them all with their defaults.
+
+[shots]
+dir = "~/Pictures/Screenshots"
+
+[shim]
+# Agents and prompts read ~/Downloads/current.png and last.png.
+enabled = true
+dir = "~/Downloads"
+
+[share]
+# Screen shares take the left monitor without asking, as the share picker
+# Lineside replaced did since 2026-12-09; Chrome's second ask reuses it.
+ask = false
+monitor = "leftmost"

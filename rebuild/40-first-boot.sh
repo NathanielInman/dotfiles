@@ -81,6 +81,8 @@ do_user_units() {
     # Points (~/Sites/points) is the same: the output, the volume pop-up and
     # the muted workspaces.
     systemctl --user enable points.service
+    # Lineside (~/Sites/lineside) too: screenshots and the share picker.
+    systemctl --user enable lineside.service
 }
 
 do_system_files() {
