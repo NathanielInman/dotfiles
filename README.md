@@ -24,8 +24,8 @@
 My Arch Linux desktop: Hyprland, waybar, kitty, zsh and Neovim, and the programs I wrote to run the bar. Each tool is its own [GNU Stow](https://www.gnu.org/software/stow/) package, so you can take the bar or the editor and leave the rest. The configs stay compact and commented; the bar is where the effort went.
 
 - **Hyprland in Lua.** There is no `hyprland.conf`. Binds, rules, monitors and autostart are all [Lua files](packages/hyprland/.config/hypr). <!-- suite-summary:start -->
-- **A bar of real programs.** Fourteen of the bar's sixteen widgets are apps with their own repos: a `bar` command that waybar runs, and a drawer or board that opens from the lamp. Thirteen are Rust and credential-broker (Signal Box) is Go, over 230,000 lines and 1900 tests between them. The rest are two shell scripts, small enough to drop into your own waybar, and the table says what each one needs.
-- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Points](https://github.com/Lamproom/points) for where sound goes, [Coupler](https://github.com/Lamproom/coupler) for batteries, Bluetooth and key lights, [Telegraph](https://github.com/Lamproom/telegraph) for notifications and [Timetable](https://github.com/Lamproom/timetable) for the day. The tour above opens each one. <!-- suite-summary:end -->
+- **A bar of real programs.** Fifteen of the bar's seventeen widgets are apps with their own repos: a `bar` command that waybar runs, and a drawer or board that opens from the lamp. Fourteen are Rust and credential-broker (Signal Box) is Go, over 240,000 lines and 2000 tests between them. The rest are two shell scripts, small enough to drop into your own waybar, and the table says what each one needs.
+- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Points](https://github.com/Lamproom/points) for where sound goes, [Coupler](https://github.com/Lamproom/coupler) for batteries, Bluetooth and key lights, [Telegraph](https://github.com/Lamproom/telegraph) for notifications, [Lineside](https://github.com/Lamproom/lineside) for screenshots and [Timetable](https://github.com/Lamproom/timetable) for the day. The tour above opens each one. <!-- suite-summary:end -->
 - **The apps talk to each other.** Opening any app's drawer closes whichever one was open, by a lamp, a key or the command line ([bar-anchor](https://github.com/Lamproom/bar-anchor)'s one-drawer rule). A stopped meeting in Logbook queues its transcript in Switchyard, behind any build. Layover won't start the saver while Logbook is on air or a meeting is minutes away, and draws at half rate while Switchyard builds. Timetable reads its calendar address from broker, and agents ask Tablet for the VPN and Waybill for my decisions instead of guessing.
 - **Pictures that can't go stale.** The animation above and the widget strips are drawn from the real config and stylesheet by [`docs/bar/build.py`](docs/bar/README.md), not screenshotted, so they change when the bar does. Each app's panel comes from that app's own README animation, so it changes when the app does.
 - **A one-reboot rebuild.** [`rebuild/`](rebuild/README.md) takes a blank machine from the Arch ISO to a working Hyprland session with every package installed.
@@ -70,6 +70,7 @@ Every widget in [`packages/waybar`](packages/waybar/.config/waybar), as it looks
 | <img src="Pictures/bar/widgets/points.svg" height="36" alt="Points"> | [Points](https://github.com/Lamproom/points) | The lamp for [Points](https://github.com/Lamproom/points), where sound goes: the output by name and its volume, amber when sound goes nowhere. It moves to the headset when the headset comes on and back when it goes off, and keeps an agent's workspace muted. Click opens the mixer, right-click the devices, middle-click mutes and scrolling sets the volume, with a pop-up for the keys. | [Points](https://github.com/Lamproom/points) |
 | <img src="Pictures/bar/widgets/coupler.svg" height="36" alt="Coupler"> | [Coupler](https://github.com/Lamproom/coupler) | The lamp for [Coupler](https://github.com/Lamproom/coupler): the battery that runs out first among the mouse, the headset and anything else paired, from BlueZ, UPower and the headset's base station. Dim while every battery is fine, amber at 25%, red at 10%, frost while it charges. Click opens the drawer: every device with its battery and Connect, the key lights and their presets, and the log of connects. Right-click toggles the key lights. | [Coupler](https://github.com/Lamproom/coupler), BlueZ, UPower |
 | <img src="Pictures/bar/widgets/telegraph.svg" height="36" alt="Telegraph"> | [Telegraph](https://github.com/Lamproom/telegraph) | The bell for [Telegraph](https://github.com/Lamproom/telegraph), the notification daemon: dim when nothing is unread, frost with a count, amber when one waits on an answer, red only when one needs you. Click opens the drawer of what came in, grouped by app and searchable back 30 days. Right-click is do not disturb: the bell crosses out, popups wait in the drawer and the song title hides. Middle-click dismisses everything. | [Telegraph](https://github.com/Lamproom/telegraph) |
+| <img src="Pictures/bar/widgets/lineside.svg" height="36" alt="Lineside"> | [Lineside](https://github.com/Lamproom/lineside) | The lamp for [Lineside](https://github.com/Lamproom/lineside), screenshots: a camera and how many shots I took today, frost for a few minutes after one and amber while an agent waits for one. Super+P freezes the screen and takes a region in two clicks, and each shot is named for the app it shows. Click opens the shelf of shots, where one is copied, edited or sent to the agent that asked; right-click takes a region. | [Lineside](https://github.com/Lamproom/lineside), `grim`, `wl-copy` |
 | <img src="Pictures/bar/widgets/power-menu.svg" height="36" alt="Power"> | [Power](packages/waybar/.config/waybar/scripts/power-menu.sh) | Idle, lock, log out, suspend, reboot or shut down, through Concourse. | `concourse`, `hyprlock` |
 | <img src="Pictures/bar/widgets/timetable.svg" height="36" alt="Timetable"> | [Timetable](https://github.com/Lamproom/timetable) | The clock with your next meeting beside it: amber 10 minutes out, red with Join at start time, a countdown during a focus block. Click for the [Timetable](https://github.com/Lamproom/timetable) drawer: Chicago, EET and GMT side by side, Join on workspace 2, the day with its free gaps, and focus blocks that end before the next meeting. Middle-click joins, right-click opens the calendar. | [Timetable](https://github.com/Lamproom/timetable), a Google Calendar secret iCal address in broker |
 | <img src="Pictures/bar/widgets/steam.svg" height="36" alt="Steam"> | [Steam](packages/waybar/.config/waybar/scripts/steam-friends.sh) | Steam's icon, shown while Steam runs, in place of its tray icon (which has no unread dot and ignores a click). Click floats the Friends List or hides it; right-click opens Steam's own menu: Friends, Library, Store and Settings. | `steam` |
@@ -88,7 +89,7 @@ To use one widget without the rest, copy its script into `~/.config/waybar/scrip
 ## The suite
 
 <!-- suite:start -->
-Fourteen of the widgets are front ends for apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this section from those files, so it changes when an app does.
+Fifteen of the widgets are front ends for apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this section from those files, so it changes when an app does.
 
 | App | In the bar | Replaced | Built in | Runs on | Stow here |
 |---|---|---|---|---|---|
@@ -105,6 +106,7 @@ Fourteen of the widgets are front ends for apps that live in their own repos in 
 | [Points](https://github.com/Lamproom/points) | The device you're hearing and its volume, amber when sound goes nowhere | `headset-autoswitch.sh`, `workspace-mute.py`, `audio-switch.sh`, `swayosd` | Rust | Linux | `points` |
 | [Coupler](https://github.com/Lamproom/coupler) | The battery that runs out first, amber when it needs a charge; a bulb for the key lights | `mouse-battery.sh`, `keylights.sh`, `keylights-toggle.sh`, `blueman-applet` | Rust | Linux | `coupler` |
 | [Telegraph](https://github.com/Lamproom/telegraph) | How many notifications are unread, red only when one needs you | `swaync`, `popup-watchdog.sh`, `log-notification.sh` | Rust | Linux | `telegraph` |
+| [Lineside](https://github.com/Lamproom/lineside) | How many shots you took today, amber while an agent waits for one | `screenshot.sh`, `share-picker.py`, `share-picker.sh` | Rust | Linux | `lineside` |
 | [Timetable](https://github.com/Lamproom/timetable) | The clock, with the next meeting beside it | `timezone.sh`, `pomodoro.sh` | Rust | Linux, Windows, macOS | `timetable` |
 
 Install an app, then stow its package here if it has one. Each block runs on Arch after `sudo pacman -S --needed base-devel git stow rustup && rustup default stable`:
@@ -287,6 +289,22 @@ notify-send Telegraph 'It works'
 
 </details>
 
+<details><summary>Lineside</summary>
+
+```bash
+sudo pacman -S --needed gtk4 gtk4-layer-shell grim wl-clipboard
+git clone https://github.com/Lamproom/lineside.git ~/Sites/lineside
+cd ~/Sites/lineside && cargo build --release
+install -Dm755 target/release/lineside target/release/lineside-board -t ~/.local/bin/
+systemctl --user daemon-reload && systemctl --user enable --now lineside.service
+systemctl --user restart xdg-desktop-portal-hyprland
+cd ~/Sites/dot-files && ./install.sh lineside
+lineside status
+lineside last --path
+```
+
+</details>
+
 <details><summary>Timetable</summary>
 
 ```bash
@@ -313,6 +331,7 @@ How the apps are wired into this setup, beyond their own install:
 - **Waybill** lives on workspace 6: the autostart line and the window rule are in `packages/hyprland`, and `waybill-board` brings that window forward. My agents work the Taskwarrior list through its `waybill` command.
 - **Layover** locks with `hyprlock` (its config is in the `hyprland` package) and starts with the session through `layover.service`.
 - **Coupler** keeps the key lights' addresses and the camera preset in `packages/coupler`, where `lightson` and `lightsoff` read them too. Pairing a new Bluetooth device still goes through `blueman-manager` or `bluetoothctl`; Coupler connects it from the drawer after that.
+- **Lineside** answers the screen-share portal through `custom_picker_binary` in `packages/hyprland`'s `xdph.conf`, and Super+P, Super+Ctrl+P and Super+I in `binds.lua`. Agents read `lineside last --path` (or `~/Downloads/current.png`, which it keeps) and ask for a shot with `lineside request`.
 - **Signal Box**, Tannoy, Logbook, Layover, Daypress and Tender need nothing stowed: their modules are already in the waybar config.
 
 ## Packages
@@ -325,6 +344,7 @@ How the apps are wired into this setup, beyond their own install:
 | | `telegraph` | Telegraph's user unit and its D-Bus activation file (the notification daemon) |
 | | `points` | Points' user unit and where each device's sound goes |
 | | `coupler` | Coupler's config (the key lights and their camera preset) and its user unit |
+| | `lineside` | Lineside's config (screen shares take the left monitor without asking) and its user unit |
 | | `kitty` | Terminal |
 | | `pipewire` | rtkit wait and WirePlumber no-suspend drop-ins |
 | | `chrome` | Chrome Wayland flags |

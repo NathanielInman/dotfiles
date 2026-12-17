@@ -366,6 +366,28 @@ WIDGETS: dict[str, Widget] = {
         },
         default="quiet",
     ),
+    "custom/lineside": Widget(
+        "Lineside",
+        "The lamp for [Lineside](https://github.com/Lamproom/lineside), screenshots: a camera and how many shots I "
+        "took today, frost for a few minutes after one and amber while an agent waits for one. Super+P freezes the "
+        "screen and takes a region in two clicks, and each shot is named for the app it shows. Click opens the shelf "
+        "of shots, where one is copied, edited or sent to the agent that asked; right-click takes a region.",
+        "packages/lineside/.config/lineside/config.toml",
+        needs='[Lineside](https://github.com/Lamproom/lineside), `grim`, `wl-copy`',
+        states={
+            # The suite tour has no room for the camera until Tannoy's
+            # title hides, then shows the first shot of the day.
+            "away": State(""),
+            "fresh": State("\U000f0100 1", "frost"),
+            # Lineside's own hero.
+            "quiet": State("\U000f0100 3", "quiet"),
+            "amber": State("\U000f0100 1?", "amber"),
+            "frost": State("\U000f0100 4", "frost"),
+            # Opening the drawer clears frost.
+            "seen": State("\U000f0100 4", "quiet"),
+        },
+        default="away",
+    ),
     "custom/broker": Widget(
         "Signal Box",
         "The lamp for [Signal Box](https://github.com/Lamproom/credential-broker#signal-box): the secrets agents can use "

@@ -71,6 +71,7 @@
     "orientation": "horizontal",
     "modules": [
       "custom/telegraph",
+      "custom/lineside",
       "custom/coupler#lit",
       "group/desk-drawer"
     ]
@@ -234,6 +235,19 @@
     "on-click": "~/.local/bin/telegraph toggle",
     "on-click-right": "~/.local/bin/telegraph dnd toggle",
     "on-click-middle": "~/.local/bin/telegraph clear",
+    "tooltip": true
+  },
+  // Lineside (~/Sites/lineside, config in packages/lineside): screenshots.
+  // A camera and today's count: frost for a few minutes after a shot, amber
+  // while an agent waits for one (`lineside request`). Click opens the
+  // shelf, right-click takes a region (Super+P does too).
+  "custom/lineside": {
+    "exec": "~/.local/bin/lineside bar",
+    "max-length": 16,
+    "restart-interval": 5,
+    "return-type": "json",
+    "on-click": "~/.local/bin/lineside toggle",
+    "on-click-right": "~/.local/bin/lineside region",
     "tooltip": true
   },
   // Timetable (~/Sites/timetable, config in packages/timetable): the clock

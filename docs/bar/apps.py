@@ -40,6 +40,7 @@ HEROES = {
     "telegraph": "telegraph/docs/assets/hero.py",
     "points": "points/docs/assets/hero.py",
     "coupler": "coupler/docs/assets/hero.py",
+    "lineside": "lineside/docs/assets/hero.py",
 }
 
 # The heroes not yet on herokit use the system's monospace (an <img> loads
@@ -278,3 +279,14 @@ def coupler(state: str) -> Look:
     desk = {"low": cp["LOW"], "joined": cp["JOINED"], "dark": cp["DARK"], "lit": cp["LIT"]}[state]
     svg, h, spots = cp["draw_drawer"](desk)
     return Look(svg, cp["DRAWER_W"], h, {k: cp["center"](v) for k, v in spots.items()})
+
+
+# ------------------------------------------------------------ Lineside
+
+def lineside(state: str) -> Look:
+    """The Lineside drawer on "open" (today's shots), "week" (This week) or
+    "asking" (an agent waits for a shot)."""
+    ls = app("lineside")
+    desk = {"open": ls["OPEN"], "week": ls["WEEKLY"], "asking": ls["ASKING"]}[state]
+    svg, h, spots = ls["draw_drawer"](desk)
+    return Look(svg, ls["DRAWER_W"], h, {k: ls["center"](v) for k, v in spots.items()})

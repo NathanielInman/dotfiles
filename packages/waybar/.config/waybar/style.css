@@ -359,6 +359,28 @@ window#waybar.empty #window {
   color: @red;
 }
 
+/* Lineside lamp: dim when quiet, frost for a few minutes after a shot,
+   amber while an agent waits for one. */
+#custom-lineside {
+  padding: 0 6px;
+  border-radius: 7px;
+  margin: 3px 0;
+  color: @dim;
+}
+
+#custom-lineside:hover {
+  background: rgba(129, 161, 193, 0.18);
+}
+
+#custom-lineside.frost,
+#custom-lineside.picking {
+  color: @frost;
+}
+
+#custom-lineside.amber {
+  color: @yellow;
+}
+
 /* ---- Audio ---- */
 #custom-points {
   color: @frost;

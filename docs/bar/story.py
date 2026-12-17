@@ -36,7 +36,7 @@ desktop only for what happens out on it: dictation and the notification.
 
 from dataclasses import dataclass, field
 
-LOOP = 89.0  # seconds
+LOOP = 90.4  # seconds
 MOVE = 0.7  # camera travel time
 ZOOM = 2.3
 
@@ -194,35 +194,38 @@ BEATS: list[Beat] = [
     Beat(73.7, click="custom/telegraph", set={"custom/telegraph": "one-dnd"}, scene="toast-dismiss",
          caption=("Do not disturb", "right-click the bell: popups wait in the drawer, and the song title hides")),
     Beat(74.2, set={"custom/tannoy": "hidden"}),
-    Beat(75.0, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
+    Beat(75.0, set={"custom/lineside": "fresh"},
+         caption=("Lineside", "Super+P takes a region in two clicks; amber while an agent waits for a shot")),
+    Beat(76.4, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
          caption=("Desk", "the key lights and the power menu wait behind the arrow")),
-    Beat(76.2, click="custom/coupler#lights", set={"custom/coupler#lights": "on", "custom/coupler#lit": "on"},
+    Beat(77.6, click="custom/coupler#lights", set={"custom/coupler#lights": "on", "custom/coupler#lit": "on"},
          scene="lights-on", caption=("Key lights", "both Elgato lights to the camera preset in one click")),
-    Beat(77.2, hover="custom/timetable", set={"group/desk-drawer": "closed"},
+    Beat(78.6, hover="custom/timetable", set={"group/desk-drawer": "closed"},
          caption=("Desk", "whatever is on stays in view when the drawer closes")),
 
     # Timetable: the clock says what's next.
-    Beat(78.2, camera="panel:timetable", set={"custom/timetable": "next"},
+    Beat(79.6, camera="panel:timetable", set={"custom/timetable": "next"},
          caption=("Timetable", "the clock names the next meeting")),
-    Beat(79.6, click="custom/timetable", open=("timetable", "next"),
+    Beat(81.0, click="custom/timetable", open=("timetable", "next"),
          caption=("Timetable", "three zones, Join, and the day with its free gaps")),
-    Beat(81.4, click="timetable:focus", look=("timetable", "focus"), set={"custom/timetable": "focus"},
+    Beat(82.8, click="timetable:focus", look=("timetable", "focus"), set={"custom/timetable": "focus"},
          caption=("Timetable", "a focus block that ends before the next meeting")),
-    Beat(83.2, click="outside", close="timetable"),
-    Beat(83.6, camera=(ZOOM, "custom/timetable")),
-    Beat(84.2, set={"custom/timetable": "soon"},
+    Beat(84.6, click="outside", close="timetable"),
+    Beat(85.0, camera=(ZOOM, "custom/timetable")),
+    Beat(85.6, set={"custom/timetable": "soon"},
          caption=("Timetable", "amber 10 minutes out")),
-    Beat(85.3, set={"custom/timetable": "now"},
+    Beat(86.7, set={"custom/timetable": "now"},
          caption=("Timetable", "red at start time; middle-click joins on workspace 2")),
-    Beat(86.6, camera=(1.0, None)),
+    Beat(88.0, camera=(1.0, None)),
 
     # Back to rest.
-    Beat(87.4, scene="lights-off",
+    Beat(88.8, scene="lights-off",
          set={
              "custom/timetable": "upcoming",
              "custom/coupler#lights": "off",
              "custom/coupler#lit": "off",
              "custom/telegraph": "quiet",
+             "custom/lineside": "away",
              "custom/tannoy": "playing",
              "custom/broker": "live",
              "custom/logbook": "off",
