@@ -87,7 +87,12 @@ WIDGETS: dict[str, Widget] = {
         "The focused window's title.",
         f"{WAYBAR}/config.jsonc",
         kind="window",
-        items=["~/Sites/ledger"],
+        # The raw title of the focused window, as Hyprland reports it; the
+        # bar applies config.jsonc's rewrite rules, which pick the glyph
+        # ("~/..." is Neovide, "nate@FROSTYARCH:..." a kitty shell). A hero
+        # whose story focuses another window adds its title here as a state.
+        states={"ledger": State("~/Sites/ledger"), "storefront": State("nate@FROSTYARCH:~/Sites/storefront")},
+        default="ledger",
     ),
     "custom/tannoy": Widget(
         "Tannoy",

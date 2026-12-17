@@ -20,7 +20,7 @@ state) changes. A still picture is a timeline with one change per module.
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from svgkit import FG, REG, Svg, at, visible_points
@@ -204,7 +204,7 @@ class Mod:
         if k == "workspaces":
             l, r = CSS.pad("#workspaces")
             return l + r + sum(ws_button(n, wins)[1] for n, wins, _ in self.w.items)
-        if k == "window":
+        if k == "window" and not self.w.states:
             l, r = CSS.pad("#window")
             return l + r + REG.width(rewrite_title(self.w.items[0]), FS)
         if k == "tray":
@@ -270,6 +270,13 @@ if missing:
         + "\nAdd an entry for each (name, what it does, its states), then run again."
     )
 ALL = {m: Mod(m, WIDGETS[m]) for e in LEFT + RIGHT for m in e.mods}
+# A window title given as states (the raw title each focused window has)
+# is drawn like any module's text, after the config's rewrite rules, so a
+# hero's bar names the window it shows focused.
+for _m in ALL.values():
+    if _m.w.kind == "window" and _m.w.states:
+        _m.w = replace(_m.w, states={k: replace(st, text=[rewrite_title(f) for f in st.frames])
+                                     for k, st in _m.w.states.items()})
 for g, hidden in DRAWERS.items():
     for m in hidden:
         ALL[m].drawer = g
@@ -468,7 +475,7 @@ class Timeline:
                     svg.text(x + 1 + pl, BASE_Y, n, FS, color, extra=' fill-opacity=".55"')
                     svg.text(x + 1 + pl + REG.width(n, FS), BASE_Y, label, FS, color)
                     x += bw
-            elif kind == "window":
+            elif kind == "window" and not m.w.states:
                 svg.text(CSS.pad("#window")[0], BASE_Y, rewrite_title(m.w.items[0]), FS, CSS.color("window", None))
             elif kind == "tray":
                 x = CSS.pad("#tray")[0]
