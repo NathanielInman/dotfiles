@@ -73,12 +73,12 @@ hl.bind(mod .. " + Equal", hl.dsp.layout("colresize +conf"), { description = "Wi
 -- Waybar toggle
 hl.bind(mod .. " + B", hl.dsp.exec_cmd("killall -SIGUSR1 waybar"), { description = "Show or hide the bar · waybar panel" })
 
--- Media keys
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume +5"), { repeating = true, description = "Volume up · sound audio louder" })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume -5"), { repeating = true, description = "Volume down · sound audio quieter" })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"), { description = "Mute · sound audio volume" })
-hl.bind(mod .. " + M", hl.dsp.exec_cmd("~/.config/hypr/scripts/workspace-mute.py toggle"), { description = "Mute this workspace's apps, again to unmute · sound audio silence background agents" })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"), { description = "Mute microphone · mic input" })
+-- Media keys. Points (~/Sites/points) shows the volume pop-up.
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("~/.local/bin/points vol +5"), { repeating = true, description = "Volume up · sound audio louder" })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("~/.local/bin/points vol -5"), { repeating = true, description = "Volume down · sound audio quieter" })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("~/.local/bin/points mute"), { description = "Mute · sound audio volume" })
+hl.bind(mod .. " + M", hl.dsp.exec_cmd("~/.local/bin/points mute-workspace"), { description = "Mute this workspace's apps, again to unmute · sound audio silence background agents" })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("~/.local/bin/points mute --input"), { description = "Mute microphone · mic input" })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("~/.local/bin/tannoy play-pause"), { description = "Play or pause · music media tannoy" })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("~/.local/bin/tannoy next"), { description = "Next track · music media skip" })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("~/.local/bin/tannoy previous"), { description = "Previous track · music media" })

@@ -23,8 +23,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("sleep 1 && ~/.local/bin/daypress apply")
   -- Idle (the saver at 15 minutes, lock and screens off at an hour) is
   -- Layover's: layover.service under graphical-session.target.
-  -- swayosd-server occasionally segfaults; relaunch it so volume/mute keys keep working
-  hl.exec_cmd("bash -c 'until swayosd-server; do sleep 1; done'")
+  -- The volume pop-up is Points': points.service under graphical-session.target.
   -- The launcher is Concourse: concourse.service keeps clipboard history and
   -- the file index, and the box starts on the first Super+D.
   -- voxtype runs as a systemd user service (voxtype.service, enabled via
