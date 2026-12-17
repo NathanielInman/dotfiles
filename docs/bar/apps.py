@@ -105,66 +105,47 @@ def scoped(svg: str, prefix: str) -> str:
 
 # ------------------------------------------------------------ Roundhouse
 
-def roundhouse(level="calm", tab="machine") -> Look:
-    """The drawer on `tab` with the lamp at `level`."""
+def roundhouse(level="calm") -> Look:
+    """The drawer on its Machine tab with the lamp "calm", or at "act"
+    because everything is stalling on memory."""
     rh = app("roundhouse")
-    out: list[str] = []
-    rh["drawer"](out.append, tab=tab, level=level, clip="rh")
-    return Look("".join(out), rh["DRAWER_W"], rh["drawer_height"](tab, level), dict(rh["DRAWER_SPOTS"]))
+    svg, h, spots = rh["draw_drawer"](level)
+    return Look(svg, rh["DRAWER_W"], h, {k: rh["center"](v) for k, v in spots.items()})
 
 
 # ------------------------------------------------------------ Switchyard
 
 def switchyard(story: str) -> Look:
-    """The board at a moment of the tour's story: "build" (storefront on the
-    main line, android queued behind it), "held" (android waits for memory
-    on Switchyard's own gate) or "done" (storefront finished, android on
-    the main line)."""
+    """The board on its Overview at a moment of the tour's story: "build"
+    (storefront on the main line, ledger-api and android queued behind
+    it), "held" (android queued behind storefront, which holds most of the
+    line's memory) or "done" (storefront finished, android on the main
+    line)."""
     sy = app("switchyard")
-    task, tasks = sy["task"], sy["TASKS"]
-    held = task("android", "APK to emulator", "waiting for 16 GB free (11 GB available)", "waiting", "g")
-    queued = tasks["android"][0]
-    tiles = {
-        "build": {"storefront": tasks["storefront"][0], "android": queued},
-        "held": {"storefront": tasks["storefront"][0], "android": held},
-        "done": {"storefront": tasks["storefront"][1], "android": tasks["android"][1]},
-    }[story]
-    mainline = "android" if story == "done" else "storefront"
-    pen = sy["Pen"]()
-    h = sy["BH_GRID"]
-    sy["board_panel"](pen, h)
-    sy["board_header"](pen)
-    label, used, cap, waiting = sy["MAINLINE"][mainline]
-    sy["board_mainline"](pen, label, used, cap, waiting)
-    for i, name in enumerate(sy["ORDER"]):
-        t = tiles.get(name) or tasks[name][1 if name == "ledger-api" else 0]
-        if name == "ledger-api":
-            t = tasks[name][2]  # idle: this tour has no failure to show
-        sy["board_tile"](pen, sy["GX"][i % 4], sy["GY"][i // 4], t)
-    sy["board_recent"](pen, sy["RECENT"])
-    sy["board_footer"](pen, h, sy["GRID_HINTS"])
-    spots = {k: v for k, v in sy["BOARD_SPOTS"].items()}
-    svg = f'<g filter="url(#shadow)">{"".join(pen.out[:1])}</g>' + "".join(pen.out[1:])
-    return Look(svg, sy["BW"], h, spots)
+    d = sy["tour"](story)
+    return Look(d.svg, d.w, d.h, {k: d.center(k) for k in d.spots})
 
 
 # ------------------------------------------------------------ Signal Box
 
-def signal_box(state="live", h=580) -> Look:
-    """The Signal Box panel: "live", "register" or "empty" (after Revoke
-    all), `h` tall (the page takes the monitor's free height, up to 640)."""
+def signal_box(state="live") -> Look:
+    """The Signal Box panel, 640 tall like the page on a 1080p screen:
+    "live", "register", "hover", "revoked" or "empty" (after Revoke all)."""
     sb = app("broker")
-    return Look(sb["sb_panel"](state, h, None, f"sb-{state}"), sb["SB_W"], h, dict(sb["SB_SPOTS"]))
+    svg, h, spots = sb["draw_drawer"](state)
+    return Look(svg, sb["DRAWER_W"], h, {k: sb["center"](v) for k, v in spots.items()})
 
 
 def request_window(done=False) -> Look:
     """broker's request window: waiting for a YubiKey touch, or granted."""
     sb = app("broker")
-    return Look(sb["request_window"](done), sb["RW"], sb["RH_DONE"] if done else sb["RH"])
+    svg, h, spots = sb["draw_request"](done)
+    return Look(svg, sb["REQUEST_W"], h, {k: sb["center"](v) for k, v in spots.items()})
 
 
 def broker_defs() -> str:
-    return app("broker")["SB_DEFS"]
+    """The request window's touch pulse (its panels carry their own defs)."""
+    return app("broker")["PULSE_CSS"]
 
 
 # ------------------------------------------------------------ Tannoy
@@ -207,30 +188,11 @@ def timetable_defs() -> str:
 
 def logbook(moment: str) -> Look:
     """The drawer's Now tab at a moment of the tour: "mic" (Chrome has the
-    mic), "onair", "marked", "transcribing" or "ready"."""
+    mic), "onair", "marked", "transcribing" or "ready", as Logbook's hero
+    gives them (its MOMENTS)."""
     lb = app("logbook")
-    Now, Meeting, Job, Row = lb["Now"], lb["Meeting"], lb["Job"], lb["Row"]
-    older = [
-        Row("meeting", "today 10:02", "30 min · transcript ready", "Copy"),
-        Row("screen", "today 09:15", "2:14 · recording-20261110-091532.mp4", "Open"),
-        Row("meeting", "yesterday 14:30", "31 min · 2 marks · transcript ready", "Copy"),
-    ]
-    chrome = [("chrome", "Google Chrome", "Shure MV7")]
-    new = "24 min · 1 mark"
-    base = dict(others=chrome, recent=older, total=18, today=2)
-    after = dict(others=chrome, total=19, today=3)
-    s = {
-        "mic": Now("mic", **base),
-        "onair": Now("recording", Meeting("00:24:12", chunk=2), **base),
-        "marked": Now("recording", Meeting("00:24:13", chunk=2, marks=["00:24:13"]), **base),
-        "transcribing": Now("transcribing", job=Job("today 14:08", "switchyard", 2, 3, "~1 min left", 0.62),
-                            recent=[Row("meeting", "today 14:08", f"{new} · transcribing")] + older, **after),
-        "ready": Now("mic", recent=[Row("meeting", "today 14:08", f"{new} · transcript ready", "Copy")] + older, **after),
-    }[moment]
-    pen = StrPen()
-    spots = lb["drawer"](pen, s)
-    w, h = lb["drawer_size"](s)
-    return Look(pen.svg(), w, h, spots)
+    svg, h, spots = lb["draw_drawer"](lb["MOMENTS"][moment])
+    return Look(svg, lb["DRAWER_W"], h, {k: lb["center"](v) for k, v in spots.items()})
 
 
 def logbook_css() -> str:
@@ -242,19 +204,10 @@ def logbook_css() -> str:
 def tablet(state: str) -> Look:
     """The drawer at a moment of the tour: "off" (Connect), "signin" (the web
     sign-in waits), "held" (the work VPN up, both probes answering), "stale" (connected, nothing gets through) or
-    "checks" (the Checks tab)."""
+    "checks" (the Checks tab), "reconnected" (held again after Reconnect). The
+    boards are the hero's own TOUR, drawn on herokit."""
     tb = app("tablet")
-    board = tb["Board"]
-    s = {
-        "off": board("off", phase="off"),
-        "signin": board("signin", phase="signin", reason="waiting for the web sign-in"),
-        "held": board("held", big="4s"),
-        "stale": board("stale", phase="stale", big="5m", probes=tb["PROBES_BAD"], reason=tb["STALE_REASON"],
-                       graph=tb["STALE_GRAPH"]),
-        "reconnected": board("held", big="1s", graph=tuple(reversed(tb["STALE_GRAPH"]))),
-        "checks": board("held", tab="checks"),
-    }[state]
-    svg, h, spots = tb["draw_drawer"](s)
+    svg, h, spots = tb["draw_drawer"](tb["TOUR"][state])
     return Look(svg, tb["DRAWER_W"], h, {k: tb["center"](v) for k, v in spots.items()})
 
 
@@ -288,8 +241,9 @@ def layover(tab: str) -> Look:
 def daypress(tab: str) -> Look:
     """The Daypress drawer on "today", "calendar" or "catalog"."""
     dp = app("daypress")
-    svg, h, spots = dp["draw_drawer"]({"today": "Today", "calendar": "Calendar", "catalog": "Catalog"}[tab])
-    return Look(svg, dp["DRAWER_W"], h, {k: dp["center"](v) for k, v in spots.items()})
+    # Each tab's own width: Today's theme pills make it 412 px, the others 404.
+    d = dp["drawn"]({"today": "Today", "calendar": "Calendar", "catalog": "Catalog"}[tab])
+    return Look(d.svg, d.w, d.h, {k: dp["center"](v) for k, v in d.spots.items()})
 
 
 # ------------------------------------------------------------ Tender

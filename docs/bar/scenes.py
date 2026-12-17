@@ -69,7 +69,7 @@ LOOKS = {
     "waybill": {k: (lambda k=k: apps.waybill(k)) for k in ("asked", "ruled")},
     "layover": {k: (lambda k=k: apps.layover(k)) for k in ("now", "hacks", "history")},
     "daypress": {k: (lambda k=k: apps.daypress(k)) for k in ("today", "calendar", "catalog")},
-    "tender": {k: (lambda k=k: apps.tender(k)) for k in ("cooldown", "api", "locked", "ledger")},
+    "tender": {k: (lambda k=k: apps.tender(k)) for k in ("cooldown", "held", "api", "locked", "ledger")},
     "timetable": {
         "next": lambda: apps.timetable(14, 33),
         "focus": lambda: apps.timetable(14, 33, 25),

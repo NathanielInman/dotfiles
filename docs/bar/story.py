@@ -81,7 +81,7 @@ BEATS: list[Beat] = [
     # Switchyard: the build board, from its own signal.
     Beat(11.4, camera="panel:switchyard"),
     Beat(11.8, click="custom/switchyard", open=("switchyard", "held"),
-         caption=("Switchyard", "the build board: android waits until there is memory for it")),
+         caption=("Switchyard", "the build board: android queues behind storefront until the line has room")),
     Beat(14.0, look=("switchyard", "done"),
          caption=("Switchyard", "storefront finishes, and android takes the main line")),
     Beat(15.8, click="outside", close="switchyard"),
@@ -169,19 +169,21 @@ BEATS: list[Beat] = [
     Beat(60.6, click="daypress:tab:calendar", look=("daypress", "calendar"),
          caption=("Daypress", "12 themed months with winter evergreens, cacti and ferns")),
     Beat(62.2, click="daypress:tab:today", look=("daypress", "today")),
-    Beat(62.8, click="daypress:today:pin", set={"custom/daypress": "pinned"},
+    Beat(62.8, click="daypress:today:pin", set={"custom/daypress": "pin"},
          caption=("Daypress", "pin holds the specimen in place and turns the leaf amber")),
     Beat(63.6, click="outside", close="daypress"),
 
-    # Tender: the spark shows Antigravity 5h quota, Prepay API spend and Lock API.
+    # Tender: the spark shows Antigravity's 5h quota on reset, and Lock API
+    # stops paid calls before an agent falls back to Prepay.
     Beat(64.0, camera="panel:tender"),
-    Beat(64.5, click="custom/tender", open=("tender", "api"), set={"custom/tender": "api-active"},
-         caption=("Tender", "orange when spending Gemini API Prepay while Antigravity resets")),
+    Beat(64.5, click="custom/tender", open=("tender", "cooldown"), set={"custom/tender": "on-reset"},
+         caption=("Tender", "amber while Antigravity's 5h image quota resets")),
     Beat(66.3, click="tender:tab:ledger", look=("tender", "ledger"),
          caption=("Tender", "exact token cost of every paid image call in the ledger")),
-    Beat(67.9, click="tender:tab:overview", look=("tender", "api")),
-    Beat(68.5, click="tender:action:lock", look=("tender", "locked"), set={"custom/tender": "locked"},
+    Beat(67.9, click="tender:tab:overview", look=("tender", "cooldown")),
+    Beat(68.5, click="tender:action:lock", look=("tender", "held"), set={"custom/tender": "on-reset-locked"},
          caption=("Tender", "Lock API cuts off paid calls in one click")),
+    Beat(69.2, click="tender:action:lock", look=("tender", "cooldown"), set={"custom/tender": "on-reset"}),
     Beat(69.6, click="outside", close="tender"),
 
     # Audio.
@@ -224,7 +226,7 @@ BEATS: list[Beat] = [
     # Back to rest.
     Beat(87.4, scene="lights-off",
          set={
-             "custom/timetable": "free",
+             "custom/timetable": "upcoming",
              "custom/keylights": "off",
              "custom/keylights#lit": "off",
              "custom/silence-notifications": "off",
