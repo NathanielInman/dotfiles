@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ssh to rime or hoarfrost as `yard`, for Switchyard places and links
 # (config.toml [[place]] ssh, [[peer]] ssh and attended). The key comes from
-# broker and never touches disk: YARD_SSH_KEY (private, a grant) for places
-# and attended links, `broker exec YARD_SSH_KEY -- yard-ssh yard@192.168.1.14
-# <command>`; YARD_LINK_KEY (public, no grant) for the read-only links, whose
-# authorized_keys line forces `yard link`. It goes into a throwaway ssh-agent
-# for this one connection; host keys are pinned in ~/.ssh/known_hosts_nas
-# (from each NAS's API). Without a live grant broker exits 77 before this
-# runs, so the place shows down with no_grant.
+# broker and never touches disk: YARD_SSH_KEY for places and attended links,
+# `broker exec YARD_SSH_KEY -- yard-ssh yard@192.168.1.14 <command>`, forced
+# on each box to `yard link --attended`; YARD_LINK_KEY for the read-only
+# links, forced to `yard link`. Both are in broker's public tier (no grant;
+# YARD_SSH_KEY since 2026-12-17) and accepted only from this desktop. It goes
+# into a throwaway ssh-agent for this one connection; host keys are pinned in
+# ~/.ssh/known_hosts_nas (from each NAS's API).
 set -euo pipefail
 key="${YARD_SSH_KEY:-${YARD_LINK_KEY:-}}"
 [[ -n $key ]] || { echo "yard-ssh: run through broker exec YARD_SSH_KEY (or YARD_LINK_KEY) -- yard-ssh" >&2; exit 2; }

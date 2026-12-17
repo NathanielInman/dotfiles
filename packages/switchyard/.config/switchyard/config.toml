@@ -176,17 +176,22 @@ on_finish = "~/.config/switchyard/bin/on-finish.sh"
 # in Docker on the NAS boxes first, here only when they're full or down and
 # the repo lists "here". This desktop is the one I work at, so it comes last.
 # Since 0.7.0 (fleet step 8) a place is a peer: the job goes over that peer's
-# attended link (YARD_SSH_KEY, so it needs a grant until the key is public)
-# and the box's own [serve] table says what it offers (work folder, cores,
-# memory, volumes); see notes homelab/<box>/yard-peer/config/config.toml.
+# attended link and the box's own [serve] table says what it offers (work
+# folder, cores, memory, volumes); see notes
+# homelab/<box>/yard-peer/config/config.toml. The attended key, YARD_SSH_KEY,
+# is in broker's public tier since 2026-12-17 (no grant), and each box forces
+# it to `yard link --attended` from this desktop, so both places take
+# scheduled work too (unattended = true).
 # hoarfrost: Ryzen 5800XT, 64 GB, idle otherwise, its throwaway pool slush.
 # rime: 3700X, 32 GB, serves Plex, Immich and Liner Notes, so it offers under
 # half of it.
 [[place]]
 name = "hoarfrost"
+unattended = true
 
 [[place]]
 name = "rime"
+unattended = true
 
 # The same volume names on this desktop, for a job that spills here when the
 # places are full or down: a repo's job skips here without them.
@@ -199,7 +204,8 @@ volumes = { dxt = "~/Rime/detect-extract-terminate", det33_enemies = "~/Rime/DET
 # alarms here (on-finish.sh leaves Discord to the peer, which posts its own).
 # The link reads with broker's public YARD_LINK_KEY (no grant), whose
 # authorized_keys line on the box forces `yard link`; run, stop and ack go
-# over the attended link with YARD_SSH_KEY, so they need a grant.
+# over the attended link with YARD_SSH_KEY (public since 2026-12-17, forced
+# to `yard link --attended`), so nothing here needs a grant.
 # hoarfrost's peer runs its probes of rime's apps, the internet and the plos
 # box (notes repo, homelab/hoarfrost/yard-peer/).
 [[peer]]
