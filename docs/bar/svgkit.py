@@ -193,6 +193,18 @@ def visible_points(intervals, fade=0.07, loop=None):
     return pts
 
 
+def swap_points(start: float, end: float, fade: float, first: bool, last: bool):
+    """Opacity points for one look of a panel that changes looks: it fades
+    in over `fade` on top of the look before it, and stays fully opaque
+    until the look after it has finished fading in over it, then goes. Two
+    looks crossfading against each other would leave the panel half see-through
+    halfway (a flicker on every change, worst on a ticking clock)."""
+    pts = [(0.0, "1")] if first else [(0.0, "0"), (start, "0"), (start + fade, "1")]
+    if not last:
+        pts += [(end + fade, "1"), (end + fade + 0.001, "0")]
+    return pts
+
+
 def at(intervals, t):
     return any(a <= t < b for a, b in intervals)
 

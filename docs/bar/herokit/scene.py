@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 import bar
 from bar import BAR_CY, BAR_H, BAR_Y, H, W
-from svgkit import BG0, BG1, DIM, FROST, WIN, WIN_BAR, WIN_LINE, Svg, at, visible_points
+from svgkit import BG0, BG1, DIM, FROST, WIN, WIN_BAR, WIN_LINE, Svg, at, swap_points, visible_points
 
 from .ui import Drawn
 
@@ -387,7 +387,8 @@ class Hero:
             until = p.looks[i + 1][0] if i + 1 < len(p.looks) else self.loop
             span = [(0.0 if i == 0 else when, until)]
             if len(p.looks) > 1:
-                name = svg.keyframes("opacity", visible_points(span, fade=0.04, loop=self.loop))
+                last = i + 1 == len(p.looks)
+                name = svg.keyframes("opacity", swap_points(when, until, 0.04, i == 0, last))
                 svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(span, self.still) else 0}">')
             else:
                 svg.add("<g>")

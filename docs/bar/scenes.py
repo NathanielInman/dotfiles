@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from functools import cache
 
 import apps
-from svgkit import FROST, Svg, at, visible_points
+from svgkit import FROST, Svg, at, swap_points, visible_points
 
 PULSE_CSS = (
     ".pulse { animation: pulse 1.4s ease-in-out infinite; }\n"
@@ -180,7 +180,10 @@ def panel(svg: Svg, o: Opening, p: Place, still: float) -> None:
         if len(o.looks) > 1:
             # The first look is there from the start, so the spring opens
             # on it; the last stays through the fold.
-            shown_during(svg, [(0.0 if i == 0 else when, until if i + 1 < len(o.looks) else svg.loop)], still, fade=0.14)
+            last = i + 1 == len(o.looks)
+            span = [(0.0 if i == 0 else when, svg.loop if last else until)]
+            name = svg.keyframes("opacity", swap_points(when, until, 0.14, i == 0, last))
+            svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(span, still) else 0}">')
         else:
             svg.add("<g>")
         svg.add(f'<g transform="translate({p.x:.1f},{p.bottom - lk.h:.1f})">{body}</g>')
