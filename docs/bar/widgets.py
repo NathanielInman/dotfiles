@@ -91,7 +91,15 @@ WIDGETS: dict[str, Widget] = {
         # bar applies config.jsonc's rewrite rules, which pick the glyph
         # ("~/..." is Neovide, "nate@FROSTYARCH:..." a kitty shell). A hero
         # whose story focuses another window adds its title here as a state.
-        states={"ledger": State("~/Sites/ledger"), "storefront": State("nate@FROSTYARCH:~/Sites/storefront")},
+        states={"ledger": State("~/Sites/ledger"), "storefront": State("nate@FROSTYARCH:~/Sites/storefront"),
+                # Logbook's hero: meeting notes in Neovide.
+                "notes": State("~/Sites/notes"),
+                # Signal Box's hero: broker's request window, focused while it asks.
+                "request": State("broker request"),
+                # Switchyard's hero: the file a failed build points into.
+                "ledger-api": State("~/Sites/ledger-api"),
+                # Layover's hero: a kitty shell in the Layover checkout.
+                "layover": State("nate@FROSTYARCH:~/Sites/layover")},
         default="ledger",
     ),
     "custom/tannoy": Widget(
@@ -106,6 +114,7 @@ WIDGETS: dict[str, Widget] = {
             "playing": State(SONG, "playing with-art", art="song"),
             "paused": State(SONG, "paused with-art", art="song"),
             "podcast": State(PODCAST, "playing with-art", art="pod"),
+            "podcast-paused": State(PODCAST, "paused with-art", art="pod"),
             "hidden": State("\U000f075a", "hidden"),
         },
         default="playing",
@@ -126,8 +135,9 @@ WIDGETS: dict[str, Widget] = {
         needs='[Roundhouse](https://github.com/Lamproom/roundhouse)',
         states={
             "calm": State("\U000f0765", "calm"),
-            "heads-up": State("\U000f0765", "heads-up"),
-            "act": State("\U000f0765", "act"),
+            # rh-core's config.rs: a lamp glyph per level.
+            "heads-up": State("\U000f0028", "heads-up"),
+            "act": State("\U000f0029", "act"),
         },
         default="calm",
     ),
@@ -171,6 +181,13 @@ WIDGETS: dict[str, Widget] = {
             "recording": State(
                 [f"\U000f044a 00:24:{12 + i:02d}" for i in range(30)], "recording"
             ),
+            # A meeting's first seconds on air, then the same clock skipping
+            # ahead (a time lapse) to where "recording" picks up.
+            "recording-start": State([f"\U000f044a 00:00:{i:02d}" for i in range(30)], "recording"),
+            "recording-skip": State(
+                [f"\U000f044a 00:{m:02d}:{s:02d}" for m, s in ((3, 20), (6, 40), (10, 0), (13, 20), (16, 40), (20, 0))],
+                "recording", every=0.15,
+            ),
             "dictating": State("\U000f036c listening", "dictating"),
             "transcribing": State(["\U000f051f 1/3", "\U000f051f 2/3", "\U000f051f 3/3"], "transcribing", every=2.0),
         },
@@ -210,9 +227,13 @@ WIDGETS: dict[str, Widget] = {
         needs='[Tablet](https://github.com/Lamproom/tablet), `openvpn3`',
         states={
             "off": State("\U000f0319", "off"),
+            # An agent's `tablet need` waits on you (pulses, as connecting does).
+            "asking": State("\U000f0319 asked", "asking"),
             "connecting": State("\U000f0319 \u2026", "connecting"),
             "signin": State("\U000f0319 sign in", "signin"),
             "held": State("\U000f0318", "held"),
+            # Up, and no probe has answered through it yet: plain, not frost.
+            "unchecked": State("\U000f0318", "unchecked"),
             "stale": State("\U000f0319 stale", "stale"),
         },
         default="off",
@@ -231,6 +252,9 @@ WIDGETS: dict[str, Widget] = {
             "armed": State("\U000f0594", "armed"),
             "warn": State("\U000f0594", "warn"),
             "error": State("\U000f0594", "error"),
+            # `layover hold 1h`: your hold is red (lamp.hold = "error" as
+            # shipped), with the time it has left beside the moon.
+            "held": State("\U000f0594 1h", "error"),
         },
         default="armed",
     ),
@@ -245,7 +269,8 @@ WIDGETS: dict[str, Widget] = {
         needs='[Daypress](https://github.com/Lamproom/daypress), `awww`, `potrace`',
         states={
             "armed": State("\U000f032a", "armed"),
-            "pinned": State("\U000f032a", "pinned"),
+            # What `daypress bar` prints while a plate is pinned (lamp.rs).
+            "pin": State("\U000f032a pin", "pinned"),
             "low": State("\U000f032a ?", "low"),
             "error": State("\U000f032a !", "error"),
         },
@@ -263,11 +288,18 @@ WIDGETS: dict[str, Widget] = {
         states={
             "idle": State("\U000f0ae2", "idle"),
             "ok": State("\U000f0ae2 64", "ok"),
-            "low": State("\U000f0ae2 14 \u00b7 13:16", "low"),
-            "cooldown": State("\U000f0ae2 \U000f045013:16", "cooldown"),
+            "low": State("\U000f0ae2 14 \u00b7 16:05", "low"),
+            "cooldown": State("\U000f0ae2 \U000f045016:05", "cooldown"),
             "locked": State("\U000f0ae2 LOCK", "locked"),
-            "api-active": State("API $14/$100 \u00b7 \U000f045013:16", "api-active"),
+            "api-active": State("API $14/$100 \u00b7 \U000f045016:05", "api-active"),
+            # Lock API appends LOCK to whatever the lamp shows (lamp.rs).
+            "api-locked": State("API $14/$100 \u00b7 \U000f045016:05 \u00b7 LOCK", "api-active"),
             "api-critical": State("API $92/$100", "api-critical"),
+            # Tender's hero, at the desk's 14:32: Antigravity's 5h window is on reset
+            # until 16:05, and Lock API appends LOCK to whatever the lamp shows
+            # (lamp.rs: the class stays cooldown).
+            "on-reset": State("\U000f0ae2 \U000f045016:05", "cooldown"),
+            "on-reset-locked": State("\U000f0ae2 \U000f045016:05 \u00b7 LOCK", "cooldown"),
         },
         default="idle",
     ),
@@ -348,13 +380,16 @@ WIDGETS: dict[str, Widget] = {
         "packages/timetable/.config/timetable/config.toml",
         needs='[Timetable](https://github.com/Lamproom/timetable), a Google Calendar secret iCal address in broker',
         states={
-            "free": State("free until 15:00", "free", tail=DAY + "14:32"),
+            # Free only while nothing starts within bar.next_minutes (60).
+            "free": State("free until 15:00", "free", tail=DAY + "13:47"),
+            # The desk's resting moment: Standup at 15:00 is 28 minutes out.
+            "upcoming": State("\U000f00ed Standup in 28m", "next", tail=DAY + "14:32"),
             "next": State("\U000f00ed Standup in 27m", "next", tail=DAY + "14:33"),
             "focus": ticking("\U000f051b Focus", 25, 0, 30, "focus", tail=DAY + "14:33"),
             "soon": State("\U000f00ed Standup in 2m", "soon", tail=DAY + "14:58"),
-            "now": State("\U000f0567 Standup \u00b7 Join", "now", tail=DAY + "15:00"),
+            "now": State("\U000f0567 Standup \u00b7 Join", "now pulse", tail=DAY + "15:00"),
         },
-        default="free",
+        default="upcoming",
     ),
     "custom/steam": Widget(
         "Steam",
