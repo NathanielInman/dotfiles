@@ -19,7 +19,7 @@ hl.bind(mod .. " + V", hl.dsp.exec_cmd("walker --provider files"), { description
 hl.bind(mod .. " + C", hl.dsp.exec_cmd("galculator"), { description = "Calculator · galculator math" })
 -- Clipboard history: elephant records it, walker shows it with the launcher's theme
 hl.bind(mod .. " + ALT + V", hl.dsp.exec_cmd("walker --provider clipboard"), { description = "Clipboard history · paste copy yank clip" })
-hl.bind(mod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"), { description = "Notification history · notifications alerts swaync" })
+hl.bind(mod .. " + N", hl.dsp.exec_cmd("~/.local/bin/telegraph toggle"), { description = "Notifications drawer · notification history alerts telegraph" })
 hl.bind(mod .. " + Escape", hl.dsp.exec_cmd("hyprlock --immediate-render"), { description = "Lock screen · hyprlock away" })
 -- Key bind cheat sheet: Switchyard's shelf lists every bind (shelf.binds)
 hl.bind(mod .. " + Slash", hl.dsp.exec_cmd("~/.local/bin/yard toggle --center"), { description = "Key bind cheat sheet · hotkeys shortcuts keys help" })
