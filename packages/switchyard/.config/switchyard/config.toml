@@ -175,37 +175,18 @@ on_finish = "~/.config/switchyard/bin/on-finish.sh"
 # Places (since 2026-12-16): heavy execs from repos with a [remote] table run
 # in Docker on the NAS boxes first, here only when they're full or down and
 # the repo lists "here". This desktop is the one I work at, so it comes last.
-# The key is broker's YARD_SSH_KEY: with no live grant both places show down
-# (no_grant) in `yard places`; agents ask for one with
-# `broker request --for 8h --reason "..." YARD_SSH_KEY`. The `yard` user on
-# each NAS may only sudo docker (homelab skill). hoarfrost: Ryzen 5800XT,
-# 64 GB, idle otherwise, its throwaway pool slush. rime: 3700X, 32 GB, serves
-# Plex, Immich and Liner Notes, so it gets under half of it: 16 threads and
-# ~14 GB free on 2026-12-16, with Godot selfplay jobs at 1 core and ~110 MB each.
+# Since 0.7.0 (fleet step 8) a place is a peer: the job goes over that peer's
+# attended link (YARD_SSH_KEY, so it needs a grant until the key is public)
+# and the box's own [serve] table says what it offers (work folder, cores,
+# memory, volumes); see notes homelab/<box>/yard-peer/config/config.toml.
+# hoarfrost: Ryzen 5800XT, 64 GB, idle otherwise, its throwaway pool slush.
+# rime: 3700X, 32 GB, serves Plex, Immich and Liner Notes, so it offers under
+# half of it.
 [[place]]
 name = "hoarfrost"
-ssh = ["broker", "exec", "YARD_SSH_KEY", "--", "yard-ssh"]
-host = "yard@192.168.1.14"
-work = "/mnt/slush/yard"
-docker = ["sudo", "-n", "docker"]
-cores = 14
-mem = "48G"
-max_jobs = 6
-# rime's NFS exports, read only to hoarfrost alone (homelab skill): roms is
-# share 1; dxt and det33_enemies (shares 2 and 3, all users mapped to ninman)
-# are detect-extract-terminate's mob bake inputs.
-volumes = { roms = "nfs://192.168.1.51/mnt/Iceberg/roms?nfsvers=4.1", dxt = "nfs://192.168.1.51/mnt/Iceberg/private/detect-extract-terminate?nfsvers=4.1", det33_enemies = "nfs://192.168.1.51/mnt/Iceberg/private/DET-33/enemies?nfsvers=4.1" }
 
 [[place]]
 name = "rime"
-ssh = ["broker", "exec", "YARD_SSH_KEY", "--", "yard-ssh"]
-host = "yard@192.168.1.51"
-work = "/mnt/Iceberg/yard"
-docker = ["sudo", "-n", "docker"]
-cores = 6
-mem = "10G"
-max_jobs = 4
-volumes = { roms = "/mnt/Iceberg/roms" }
 
 # The same volume names on this desktop, for a job that spills here when the
 # places are full or down: a repo's job skips here without them.
