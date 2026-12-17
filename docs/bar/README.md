@@ -63,6 +63,9 @@ has drifted from the bar and the apps:
 - a script or program an app replaced (its `retired` list) still named in
   the README or `docs/`, outside a line that says it was replaced;
 - a README that `build.py` would write differently;
+- an app hero on herokit that still draws its own bar geometry, pills,
+  font stack or panel colors (an error), and, as a warning, an app hero
+  not on herokit yet;
 - and, as a warning only, a desktop screenshot older than the bar's modules.
 
 It runs before each commit once a clone turns the hook on

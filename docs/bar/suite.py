@@ -319,6 +319,38 @@ def checks_out_lf(root: Path) -> bool:
     )
 
 
+# What a hero that draws its own bar or drawer chrome has in it: its own
+# bar geometry, pills, font stack or panel colors. A hero on herokit gets
+# all of these from the kit.
+OWN_CHROME = [
+    (re.compile(r"^\s*BAR_[YH]\s*=", re.M), "its own bar geometry (BAR_Y / BAR_H)"),
+    (re.compile(r"^\s*def pill\(", re.M), "its own pills"),
+    (re.compile(r"JetBrains Mono, DejaVu Sans Mono"), "the viewer's system monospace instead of the embedded font"),
+    (re.compile(r"^\s*(PANEL|PANEL_LINE|PILL|PILL_LINE)\s*(,\s*\w+\s*)*=\s*[\"(]#?", re.M),
+     "its own panel or pill colors"),
+]
+USES_KIT = re.compile(r"^\s*(import herokit|from herokit import)", re.M)
+
+
+def hero_chrome(heroes: dict[str, Path]) -> tuple[list[str], list[str]]:
+    """(errors, warnings) for the app heroes' bars and drawer chrome. A hero
+    not on herokit yet is a warning; one on herokit that still draws its
+    own bar or chrome is an error, since the two would drift apart."""
+    errors, warnings = [], []
+    for name, path in sorted(heroes.items()):
+        if not path.exists():
+            continue
+        src = path.read_text(encoding="utf-8")
+        own = [what for pat, what in OWN_CHROME if pat.search(src)]
+        where = path.relative_to(APPS) if path.is_relative_to(APPS) else path
+        if not USES_KIT.search(src):
+            warnings.append(f"{where} draws its own bar and drawer chrome instead of docs/bar/herokit; "
+                            "move it onto the kit (docs/bar/README.md, App heroes)")
+        elif own:
+            errors.append(f"{where} uses herokit but still draws {', '.join(own)}; take them from the kit")
+    return errors, warnings
+
+
 def problems(apps, config, beats, parse, fresh: str) -> tuple[list[str], list[str]]:
     """(errors, warnings). Errors fail `build.py --check`; warnings are
     reported but need a person (a screenshot)."""
@@ -368,4 +400,7 @@ def problems(apps, config, beats, parse, fresh: str) -> tuple[list[str], list[st
     shot = screenshot(flatten(config, config.get("modules-right", [])), parse)
     if shot:
         warnings.append(shot)
+    e, w = hero_chrome({name: APPS / h for name, h in HEROES.items()})
+    errors += e
+    warnings += w
     return errors, warnings
