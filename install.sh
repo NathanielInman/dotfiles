@@ -558,3 +558,17 @@ if (( ${#FAILED[@]} )); then
     exit 1
 fi
 echo -e "${GREEN}Done!${NC}"
+
+# The bar and the key binds run the suite's apps by name, so without them the
+# desktop comes up with dead keys and empty pills. Say so here.
+if [[ "$ACTION" != "unstow" && " ${PACKAGES[*]} " =~ \ (waybar|hyprland)\  ]]; then
+    missing=()
+    while read -r app; do
+        command -v "$app" &> /dev/null || missing+=("$app")
+    done < <(grep -oE '[a-z-]+ bar"' "$PACKAGES_DIR/waybar/.config/waybar/config.jsonc" | cut -d' ' -f1 | sort -u)
+    if (( ${#missing[@]} )); then
+        echo ""
+        echo -e "${YELLOW}Not installed:${NC} ${missing[*]}"
+        echo "The bar and the key binds use them. On Arch: ./install.sh paru && paru -Sy --pkgbuilds && paru -S lamproom"
+    fi
+fi
