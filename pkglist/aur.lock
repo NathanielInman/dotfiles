@@ -4,7 +4,6 @@ gnome-bluetooth gnome-bluetooth c56367bc85d08783f0c7e581dc041cdd17710dbf
 android-sdk-cmdline-tools-latest android-sdk-cmdline-tools-latest a4dc012c8e672aa5e062d683a1eb5ab8b677f9ba
 blueberry blueberry 24b4c9d9c26acfe7185ea0687011cc5240edab0c
 didyoumean didyoumean ec9b8752402a144a2b5bdb42d6f18531e8284a7f
-elephant-all elephant-all bbd3635ab43c909450747010df3b4e78cb392fba
 fselect fselect 951611c2f8ef24c767c61ec9f59fa3ab306fc2b7
 gdbuspp gdbuspp c89917c70e124f0b671a91269ce9d0f6869a5abb
 godot-mono-export-templates-linux godot-mono-export-templates-linux b7733c778a3dfd9c27b4e28268face2506878807
@@ -31,5 +30,4 @@ udict-bin udict-bin e49e098359ee328bdbc3895051cdad0ff5317a23
 vfox vfox fd593c4157650f48ed0dbd6711fc2c14aef926fc
 voxtype-bin voxtype-bin 3615a8d4d9da1d96052d272eeb0de96ba020f98a
 vscode-langservers-extracted vscode-langservers-extracted 6a5dd717ba64ba85fbaed3f33e34f3184a127b44
-walker walker a801f3cc3be208a8cd188b2072087af1a413aecf
 waybar-git waybar-git f29c0731c4e15a95f56b56f92b6221c5b6d3eb35

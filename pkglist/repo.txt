@@ -50,6 +50,7 @@ elixir
 eza
 f3
 fastfetch
+fd
 ffmpegthumbnailer
 file-roller
 fkill
@@ -70,6 +71,7 @@ gping
 gpu-screen-recorder
 grim
 gthumb
+gtk4-layer-shell
 gvfs
 gvfs-smb
 headsetcontrol
@@ -79,6 +81,7 @@ hyprlock
 hyprpicker
 hyprpolkitagent
 icoutils
+imagemagick
 inxi
 jdk-openjdk
 jdk21-openjdk
@@ -128,6 +131,7 @@ pipewire-audio
 pipewire-pulse
 playerctl
 pnpm
+poppler-glib
 procs
 pyenv
 python-pip
@@ -184,6 +188,7 @@ wine
 wine-mono
 wireplumber
 wl-clipboard
+wtype
 xdg-desktop-portal-hyprland
 xdg-user-dirs
 xdg-utils
