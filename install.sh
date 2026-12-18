@@ -387,6 +387,22 @@ setup_system() {
         fi
     fi
 
+    # Swap settings for zram: swap early, one page at a time.
+    local zram_src="$DOTFILES_DIR/etc/sysctl.d/99-zram.conf"
+    local zram_dst="/etc/sysctl.d/99-zram.conf"
+    if cmp -s "$zram_src" "$zram_dst"; then
+        echo -e "  ${GREEN}[configured]${NC} swap settings for zram"
+    elif [[ -f /etc/systemd/zram-generator.conf ]]; then
+        echo -n -e "  ${YELLOW}[available]${NC} Tune swap for zram (swap to compressed RAM early)? [y/N] "
+        if confirm; then
+            sudo install -Dm644 "$zram_src" "$zram_dst"
+            in_chroot || sudo sysctl -q -p "$zram_dst"
+            echo -e "  ${GREEN}[configured]${NC} swap settings for zram"
+        else
+            echo -e "  ${YELLOW}[skipped]${NC} swap settings for zram"
+        fi
+    fi
+
     # rime-umount.service — force-unmount the Rime CIFS share early on shutdown
     # so the kernel doesn't block ~180s on the unreachable server (shutdown hang).
     local rime_src="$DOTFILES_DIR/etc/systemd/system/rime-umount.service"

@@ -59,6 +59,12 @@ Rebuilds hyprpm plugins after every Hyprland upgrade so boot doesn't complain ab
 
 `install.sh -s` pins `user@.service` (interactive apps, agents and builds) off CPU core 0 (logical CPUs 0 and 8 on the 9800X3D) so Hyprland and the active terminal keep a clean core, sets `kernel.sysrq = 244` for emergency rescue keys (unraw, sync, remount, signal, reboot), and enables `systemd-oomd.service`.
 
+## Swap settings for zram
+
+`etc/sysctl.d/99-zram.conf`
+
+Swap is compressed RAM first and the swapfile after that, but the kernel's defaults are tuned for a slow disk. This raises `vm.swappiness` to 180 so idle pages move into zram before a heavy build needs the room, reads back one page at a time (`vm.page-cluster = 0`), and starts reclaiming memory sooner. `install.sh -s` offers it only where zram is configured.
+
 ## Disabling LLMNR
 
 `etc/systemd/resolved.conf.d/10-no-llmnr.conf`
