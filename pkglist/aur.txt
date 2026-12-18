@@ -4,7 +4,6 @@
 # needs its conflict prompt answered (see docs/setting-up-archlinux.md).
 1password-cli
 android-sdk-cmdline-tools-latest
-blueberry
 didyoumean
 fselect
 gdbuspp

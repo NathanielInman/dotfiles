@@ -54,8 +54,8 @@ fd
 ffmpegthumbnailer
 file-roller
 fkill
+fwupd
 fzf
-galculator
 git
 git-delta
 github-cli
