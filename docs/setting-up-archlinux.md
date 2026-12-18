@@ -53,6 +53,7 @@ Do everything that doesn't need a running desktop from the archiso, so the first
    git clone https://aur.archlinux.org/paru-bin.git /tmp/paru-bin && (cd /tmp/paru-bin && makepkg -si)
    grep -v '^#' pkglist/aur.txt | paru -S --needed --removemake -   # openvpn3 needs --nocheck; waybar-git asks about its conflict
    pacman -Qdtq                          # orphaned build tools: should print nothing (paru's RemoveMake)
+   paru -Sy --pkgbuilds && paru -S lamproom   # the apps behind the bar (the stowed paru.conf has their repo)
    ./install.sh -s                       # in a chroot systemctl enables units and skips --now/daemon-reload
    ```
 
@@ -296,13 +297,13 @@ Three Bluetooth quirks of the TP-Link UB500 (RTL8761B) dongle are handled by `in
 
 Pairings live in `/var/lib/bluetooth/<adapter MAC>/` and the peripheral bonds to that MAC too, so swapping dongles (even the same model) means re-pairing every device.
 
-The Arctis Nova Pro Wireless is normally used through its 2.4 GHz base station, which is a plain USB Audio Class device (no vendor software; the OLED menu covers EQ/sidetone/ChatMix). Its sink exists whether or not the headset is powered, so [Points](https://github.com/Lamproom/points) (`points.service`, stowed from `packages/points`) hears from Coupler whether the headset is on, or asks `headsetcontrol -o json` every 10s while Coupler is away, and moves the default output to the base station when the headset comes on, back to the desk speakers when it goes off. `pacman -S headsetcontrol`, then `systemctl --user enable --now points.service`. The headset's Bluetooth pairing was removed to keep it from grabbing the PC; turn Bluetooth off in the base station menu unless it is wanted for a phone.
+The Arctis Nova Pro Wireless is normally used through its 2.4 GHz base station, which is a plain USB Audio Class device (no vendor software; the OLED menu covers EQ/sidetone/ChatMix). Its sink exists whether or not the headset is powered, so [Points](https://github.com/Lamproom/points) (`points.service`) hears from Coupler whether the headset is on, or asks `headsetcontrol -o json` every 10s while Coupler is away, and moves the default output to the base station when the headset comes on, back to the desk speakers when it goes off. `pacman -S headsetcontrol`, then `systemctl --user enable --now points.service`. The headset's Bluetooth pairing was removed to keep it from grabbing the PC; turn Bluetooth off in the base station menu unless it is wanted for a phone.
 
 Now for installing window manager stuff (Hyprland)
 
 - `hyprland` - tiling Wayland compositor with dynamic tiling, animations, and scripting
 - `waybar-git` (**AUR**) - highly customizable bar for Wayland compositors. Not the `extra/waybar` release: since the Hyprland config moved to the Lua root, `hyprctl dispatch workspace N` (the legacy keyword form) is rejected, and waybar 0.15.0's `hyprland/workspaces` still hardcodes it, so clicking a workspace icon does nothing. Upstream fixed it in April 2026 (`IPC::dispatch` detects the Lua protocol and emits `hl.dsp.*`) but no release has shipped it. Swap back to `pacman -S waybar` once a release newer than 0.15.0 lands. `paru --noconfirm` refuses the `waybar` -> `waybar-git` conflict and `yes |` loops on the provider prompt, so answer by hand or `printf '1\ny\ny\ny\n' | paru -S --skipreview aur/waybar-git`. Until [Waybar PR #5287](https://github.com/Alexays/Waybar/pull/5287) is merged, the build also needs `docs/patches/waybar-pr5287-sni-combined-registration.diff` applied in `prepare()` (add it to `source=`, `git apply` it): Electron 44+ apps (Slack 4.52+, Signal) register their tray icon as a combined `bus_name/object_path` string, waybar's watcher rejects it as an invalid bus name, and the app then drops the icon entirely. Any waybar-git rebuild from a plain PKGBUILD loses the Slack tray icon again.
-- `wtype` and `fd` - what [Concourse](https://github.com/Lamproom/concourse), the launcher, pastes and indexes files with. Concourse itself is built from `~/Sites/concourse` (its README has the steps) and replaced walker and elephant
+- `wtype` and `fd` - what [Concourse](https://github.com/Lamproom/concourse), the launcher, pastes and indexes files with. Concourse itself comes with the [suite](../README.md#the-suite) and replaced walker and elephant
 - `kitty` - GPU-accelerated terminal emulator with ligature support
 - `noto-fonts` - emoji extras & base fonts
 - `adobe-source-code-pro-fonts` - additional fallback fonts
@@ -340,7 +341,7 @@ pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-
 paru -S waybar-git
 ```
 
-Enable the polkit agent with `systemctl --user enable --now hyprpolkitagent.service`. Concourse's daemon runs as `concourse.service`, stowed with the `concourse` package; enable it with `systemctl --user enable --now concourse.service`. `autostart.lua` also starts `hyprland-session.target`, which is stowed with the `hyprland` package (`packages/hyprland/.config/systemd/user/`), so it doesn't need to be created by hand.
+Enable the polkit agent with `systemctl --user enable --now hyprpolkitagent.service`. Concourse's daemon runs as `concourse.service`, which its package installs; enable it with `systemctl --user enable --now concourse.service`. `autostart.lua` also starts `hyprland-session.target`, which is stowed with the `hyprland` package (`packages/hyprland/.config/systemd/user/`), so it doesn't need to be created by hand.
 
 The Elgato Key Lights are driven by [Coupler](https://github.com/Lamproom/coupler) over their built-in HTTP API - no extra packages or helper CLIs. Coupler replaced the waybar keylights widget and its `keylights.sh` and `keylights-toggle.sh` scripts: its drawer, a right-click on its lamp, `coupler light camera` and the `lightson`/`lightsoff` shell aliases (in `.zshrc` and `env.nu`, now calling Coupler) all go through one daemon, which sends `PUT http://<addr>:9123/elgato/lights` with `{"numberOfLights":1,"lights":[{"on":0|1,"brightness":0-100,"temperature":143-344}]}` and reads the same path with `GET`.
 
@@ -577,7 +578,7 @@ Afterwards, fix anything that recorded the old real path. Find it with `find ~/.
 Install the stow packages for the Wayland setup (the full list is in the [README](../README.md#packages); `./install.sh -a` installs all of them):
 
 ```
-./install.sh hyprland waybar telegraph concourse kitty zsh git nvim starship vim topgrade task chrome
+./install.sh hyprland waybar telegraph paru kitty zsh git nvim starship vim topgrade task chrome
 ```
 
 Then install the system-level files (Hyprland launcher, NVIDIA profile, Bluetooth fixes, Rime shutdown fix, VPN DNS hook). Each one prompts, and the ones for tools that aren't installed yet are skipped, so rerun it after the later sections:
@@ -594,13 +595,13 @@ packaged unit ships `Restart=on-failure`):
 systemctl --user enable waybar
 ```
 
-The `points` package stows Points' user unit and its config: the output
+The `points` package stows Points' config: the output
 follows the Arctis headset between the base station and the speakers (see the
 Bluetooth notes near the top), the media keys show its volume pop-up, and every
 app whose window sits on a muted workspace stays muted until the window moves
 away. Workspace 10 is muted by default, so games that agents launch there for
-screenshots stay quiet; Super+M toggles the focused workspace. Points is built
-from `~/Sites/points` (its README has the steps):
+screenshots stay quiet; Super+M toggles the focused workspace. Points itself
+comes with the [suite](../README.md#the-suite):
 
 ```
 ./install.sh points
@@ -903,7 +904,7 @@ broker exec --request TR_CLI_HOST TR_CLI_USERNAME TR_CLI_PASSWORD -- sh -c \
 
 Validate that under `core` of `~/.config/git/config` the `pager` value is set to `delta` to reflect `git-delta` package.
 
-Screen locking is handled by `hyprlock`, whose config lives in `~/.config/hypr/` (installed via the hyprland stow package) and still uses a hyprlang `.conf` file (only the compositor config moved to lua). Lock screen is triggered manually via SUPER+Escape. Idle is [Layover](https://github.com/Lamproom/layover)'s: build it from `~/Sites/layover`, copy `packaging/systemd/layover.service` to `~/.config/systemd/user/` with `ExecStart=%h/.local/bin/layover daemon`, and `systemctl --user enable --now layover.service`. It starts a saver after 15 minutes idle, then locks with hyprlock and turns the screens off after an hour.
+Screen locking is handled by `hyprlock`, whose config lives in `~/.config/hypr/` (installed via the hyprland stow package) and still uses a hyprlang `.conf` file (only the compositor config moved to lua). Lock screen is triggered manually via SUPER+Escape. Idle is [Layover](https://github.com/Lamproom/layover)'s: install the [suite](../README.md#the-suite), then `systemctl --user enable --now layover.service`. It starts a saver after 15 minutes idle, then locks with hyprlock and turns the screens off after an hour.
 
 Now for installing vim package manager
 

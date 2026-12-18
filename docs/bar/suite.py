@@ -1,10 +1,10 @@
 """The suite behind the bar, as the apps describe themselves.
 
 Each app keeps a `suite.toml` beside the hero.py that apps.py runs (its
-name, repo, language, bar module, what it replaced, its stow package and
-how to install it). build.py reads them all and writes the parts of the
-README that are about the suite: the counts and the list in the opening
-bullets, the suite table and each app's install steps. So a new app, or a
+name, repo, language, bar module, what it replaced, its Arch package, its
+stow package and what to run once it is installed). build.py reads them all
+and writes the parts of the README that are about the suite: the counts and
+the list in the opening bullets, the suite table and the install steps. So a new app, or a
 change to one, reaches the README through its own repo, and the README
 never holds a count someone has to remember to change.
 
@@ -46,7 +46,8 @@ class App:
     lamp: str
     retired: list[str]
     stow: str
-    install: list[str]
+    package: str  # in Lamproom/pkgbuilds
+    setup: list[str]  # once, after installing and stowing
     check: list[str]
     root: Path  # the app's checkout
     hero: Path  # its hero.py
@@ -200,12 +201,12 @@ def runs_on(a: App) -> str:
 
 
 def section(apps: list[App]) -> str:
-    """The suite table and each app's install steps."""
-    rows = ["| App | In the bar | Replaced | Built in | Runs on | Stow here |", "|---|---|---|---|---|---|"]
+    """The suite table and the steps that install all of it."""
+    rows = ["| App | In the bar | Replaced | Built in | Runs on | Package | Stow here |", "|---|---|---|---|---|---|---|"]
     for a in apps:
         retired = ", ".join(f"`{r}`" for r in a.retired)
         stow = f"`{a.stow}`" if a.stow else ""
-        rows.append(f"| [{a.name}]({a.repo}) | {a.lamp} | {retired} | {a.language} | {runs_on(a)} | {stow} |")
+        rows.append(f"| [{a.name}]({a.repo}) | {a.lamp} | {retired} | {a.language} | {runs_on(a)} | `{a.package}` | {stow} |")
     out = [
         f"{words(len(apps)).capitalize()} of the widgets are front ends for apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. "
         "Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this "
@@ -213,16 +214,30 @@ def section(apps: list[App]) -> str:
         "",
         *rows,
         "",
-        "Install an app, then stow its package here if it has one. Each block runs on Arch after "
-        "`sudo pacman -S --needed base-devel git stow rustup && rustup default stable`:",
+        "The apps aren't on the AUR yet, because it isn't taking new accounts. Until it does, "
+        "[Lamproom/pkgbuilds](https://github.com/Lamproom/pkgbuilds) has an Arch package for each one, built from its "
+        "releases, and `paru` installs from there. The `paru` package here adds that repo to its config, and `lamproom` "
+        "pulls in every app:",
         "",
+        "```bash",
+        "cd ~/Sites/dot-files",
+        "./install.sh paru",
+        "paru -Sy --pkgbuilds && paru -S lamproom",
+        f"./install.sh {' '.join(sorted(a.stow for a in apps if a.stow))}",
+        "systemctl --user daemon-reload",
+        "```",
+        "",
+        "`paru -Syu` upgrades them with everything else. For one app, install its package from the table instead of "
+        "`lamproom`. To build one from source, or to run one on Windows or macOS, see its README.",
+        "",
+        "Some apps need a step of their own the first time:",
+        "",
+        "```bash",
     ]
     for a in apps:
-        steps = list(a.install)
-        if a.stow:
-            steps.append(f"cd ~/Sites/dot-files && ./install.sh {a.stow}")
-        steps += a.check
-        out += [f"<details><summary>{a.name}</summary>", "", "```bash", *steps, "```", "", "</details>", ""]
+        if a.setup:
+            out += [f"# {a.name}", *a.setup]
+    out += ["```", "", "Then check them:", "", "```bash", *(line for a in apps for line in a.check), "```"]
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -393,7 +408,10 @@ def problems(apps, config, beats, parse, fresh: str) -> tuple[list[str], list[st
         errors.append(f"README.md: packages/{p} has no row in the Packages table")
     for p in sorted(listed - have):
         errors.append(f"README.md: the Packages table lists {p}, which is not in packages/")
+    pkgbuilds = APPS / "lamproom-pkgbuilds"
     for a in apps:
+        if pkgbuilds.is_dir() and not (pkgbuilds / a.package / "PKGBUILD").is_file():
+            errors.append(f"{a.root.name}/suite.toml names {a.package}, which is not in lamproom-pkgbuilds")
         if a.stow and a.stow not in have:
             errors.append(f"{a.root.name}/suite.toml stows {a.stow}, which is not in packages/")
     errors += retired_mentions(apps)

@@ -92,248 +92,95 @@ To use one widget without the rest, copy its script (if it has one) into `~/.con
 <!-- suite:start -->
 Sixteen of the widgets are front ends for apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this section from those files, so it changes when an app does.
 
-| App | In the bar | Replaced | Built in | Runs on | Stow here |
-|---|---|---|---|---|---|
-| [Tannoy](https://github.com/Lamproom/tannoy) | The cover and song from any MPRIS player | `currently-playing.sh` | Rust | Linux, Windows, macOS |  |
-| [Roundhouse](https://github.com/Lamproom/roundhouse) | Green, amber or red for the whole machine, and a drawer that says why |  | Rust | Linux (Windows, macOS planned) | `roundhouse` |
-| [Switchyard](https://github.com/Lamproom/switchyard) | The build signal: blue at rest, teal while something runs, amber building, green or red when it ends, with a ! when a scheduled run was missed |  | Rust | Linux, Windows, macOS | `switchyard` |
-| [Waybill](https://github.com/Lamproom/waybill) | Amber when a decision or a task of yours holds work up | `vit` | Rust | Linux, Windows, macOS | `waybill` |
-| [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) | A pie that drains with the soonest grant, a key while an agent asks |  | Go | Linux, Windows, macOS |  |
-| [Tablet](https://github.com/Lamproom/tablet) | Frost only while the VPN's probes answer through it | `vpn.sh` | Rust | Linux, Windows, macOS | `tablet` |
-| [Logbook](https://github.com/Lamproom/logbook) | On Air for meetings, captures, dictation and any app with the mic | `meeting-record.sh`, `screen-record.sh`, `voxtype-status.sh` | Rust | Linux, Windows, macOS |  |
-| [Tender](https://github.com/Lamproom/tender) | The spark: dim when idle, frost while using included quota, yellow on low or reset wait, orange while spending paid API, red at cap |  | Rust | Linux (Windows, macOS planned) |  |
-| [Points](https://github.com/Lamproom/points) | The device you're hearing and its volume, amber when sound goes nowhere | `headset-autoswitch.sh`, `workspace-mute.py`, `audio-switch.sh`, `swayosd` | Rust | Linux | `points` |
-| [Coupler](https://github.com/Lamproom/coupler) | The battery that runs out first, amber when it needs a charge; a bulb for the key lights | `mouse-battery.sh`, `keylights.sh`, `keylights-toggle.sh`, `blueman-applet` | Rust | Linux | `coupler` |
-| [Telegraph](https://github.com/Lamproom/telegraph) | How many notifications are unread, red only when one needs you | `swaync`, `popup-watchdog.sh`, `log-notification.sh` | Rust | Linux | `telegraph` |
-| [Lineside](https://github.com/Lamproom/lineside) | How many shots you took today, amber while an agent waits for one | `screenshot.sh`, `share-picker.py`, `share-picker.sh` | Rust | Linux | `lineside` |
-| [Layover](https://github.com/Lamproom/layover) | The moon: dim while armed, amber while something holds the screen on | `hypridle` | Rust | Linux (Windows, macOS planned) |  |
-| [Daypress](https://github.com/Lamproom/daypress) | The leaf: dim while active, amber while pinned or low stock, red on error | `wallpaper.sh` | Rust | Linux (Windows, macOS planned) |  |
-| [Concourse](https://github.com/Lamproom/concourse) | Whether clipboard history is recording | `walker`, `elephant` | Rust | Linux | `concourse` |
-| [Timetable](https://github.com/Lamproom/timetable) | The clock, with the next meeting beside it | `timezone.sh`, `pomodoro.sh` | Rust | Linux, Windows, macOS | `timetable` |
+| App | In the bar | Replaced | Built in | Runs on | Package | Stow here |
+|---|---|---|---|---|---|---|
+| [Tannoy](https://github.com/Lamproom/tannoy) | The cover and song from any MPRIS player | `currently-playing.sh` | Rust | Linux, Windows, macOS | `lamproom-tannoy-bin` |  |
+| [Roundhouse](https://github.com/Lamproom/roundhouse) | Green, amber or red for the whole machine, and a drawer that says why |  | Rust | Linux (Windows, macOS planned) | `lamproom-roundhouse-bin` | `roundhouse` |
+| [Switchyard](https://github.com/Lamproom/switchyard) | The build signal: blue at rest, teal while something runs, amber building, green or red when it ends, with a ! when a scheduled run was missed |  | Rust | Linux, Windows, macOS | `lamproom-switchyard-bin` | `switchyard` |
+| [Waybill](https://github.com/Lamproom/waybill) | Amber when a decision or a task of yours holds work up | `vit` | Rust | Linux, Windows, macOS | `lamproom-waybill-bin` | `waybill` |
+| [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) | A pie that drains with the soonest grant, a key while an agent asks |  | Go | Linux, Windows, macOS | `lamproom-credential-broker-bin` |  |
+| [Tablet](https://github.com/Lamproom/tablet) | Frost only while the VPN's probes answer through it | `vpn.sh` | Rust | Linux, Windows, macOS | `lamproom-tablet-bin` | `tablet` |
+| [Logbook](https://github.com/Lamproom/logbook) | On Air for meetings, captures, dictation and any app with the mic | `meeting-record.sh`, `screen-record.sh`, `voxtype-status.sh` | Rust | Linux, Windows, macOS | `lamproom-logbook-bin` |  |
+| [Tender](https://github.com/Lamproom/tender) | The spark: dim when idle, frost while using included quota, yellow on low or reset wait, orange while spending paid API, red at cap |  | Rust | Linux (Windows, macOS planned) | `lamproom-tender-bin` |  |
+| [Points](https://github.com/Lamproom/points) | The device you're hearing and its volume, amber when sound goes nowhere | `headset-autoswitch.sh`, `workspace-mute.py`, `audio-switch.sh`, `swayosd` | Rust | Linux | `lamproom-points-bin` | `points` |
+| [Coupler](https://github.com/Lamproom/coupler) | The battery that runs out first, amber when it needs a charge; a bulb for the key lights | `mouse-battery.sh`, `keylights.sh`, `keylights-toggle.sh`, `blueman-applet` | Rust | Linux | `lamproom-coupler-bin` | `coupler` |
+| [Telegraph](https://github.com/Lamproom/telegraph) | How many notifications are unread, red only when one needs you | `swaync`, `popup-watchdog.sh`, `log-notification.sh` | Rust | Linux | `lamproom-telegraph-bin` | `telegraph` |
+| [Lineside](https://github.com/Lamproom/lineside) | How many shots you took today, amber while an agent waits for one | `screenshot.sh`, `share-picker.py`, `share-picker.sh` | Rust | Linux | `lamproom-lineside-bin` | `lineside` |
+| [Layover](https://github.com/Lamproom/layover) | The moon: dim while armed, amber while something holds the screen on | `hypridle` | Rust | Linux (Windows, macOS planned) | `lamproom-layover-bin` |  |
+| [Daypress](https://github.com/Lamproom/daypress) | The leaf: dim while active, amber while pinned or low stock, red on error | `wallpaper.sh` | Rust | Linux (Windows, macOS planned) | `lamproom-daypress-bin` |  |
+| [Concourse](https://github.com/Lamproom/concourse) | Whether clipboard history is recording | `walker`, `elephant` | Rust | Linux | `lamproom-concourse-bin` |  |
+| [Timetable](https://github.com/Lamproom/timetable) | The clock, with the next meeting beside it | `timezone.sh`, `pomodoro.sh` | Rust | Linux, Windows, macOS | `lamproom-timetable-bin` | `timetable` |
 
-Install an app, then stow its package here if it has one. Each block runs on Arch after `sudo pacman -S --needed base-devel git stow rustup && rustup default stable`:
-
-<details><summary>Tannoy</summary>
+The apps aren't on the AUR yet, because it isn't taking new accounts. Until it does, [Lamproom/pkgbuilds](https://github.com/Lamproom/pkgbuilds) has an Arch package for each one, built from its releases, and `paru` installs from there. The `paru` package here adds that repo to its config, and `lamproom` pulls in every app:
 
 ```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell
-git clone https://github.com/Lamproom/tannoy.git ~/Sites/tannoy
-cd ~/Sites/tannoy && cargo build --release
-install -Dm755 target/release/tannoy target/release/tannoy-board -t ~/.local/bin/
-tannoy doctor
+cd ~/Sites/dot-files
+./install.sh paru
+paru -Sy --pkgbuilds && paru -S lamproom
+./install.sh coupler lineside points roundhouse switchyard tablet telegraph timetable waybill
+systemctl --user daemon-reload
 ```
 
-</details>
+`paru -Syu` upgrades them with everything else. For one app, install its package from the table instead of `lamproom`. To build one from source, or to run one on Windows or macOS, see its README.
 
-<details><summary>Roundhouse</summary>
-
-```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell
-git clone https://github.com/Lamproom/roundhouse.git ~/Sites/roundhouse
-cd ~/Sites/roundhouse && cargo build --release
-install -Dm755 target/release/rh target/release/rh-board -t ~/.local/bin/
-cd ~/Sites/dot-files && ./install.sh roundhouse
-rh doctor
-```
-
-</details>
-
-<details><summary>Switchyard</summary>
+Some apps need a step of their own the first time:
 
 ```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell libnotify
-git clone https://github.com/Lamproom/switchyard.git ~/Sites/switchyard
-~/Sites/switchyard/install.sh   # installs yard and yard-board, runs yard setup
-cd ~/Sites/dot-files && ./install.sh switchyard
-yard doctor
-```
-
-</details>
-
-<details><summary>Waybill</summary>
-
-```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell task
-git clone https://github.com/Lamproom/waybill.git ~/Sites/waybill
-cd ~/Sites/waybill && cargo build --release
-install -Dm755 target/release/waybill target/release/waybill-board -t ~/.local/bin/
-mkdir -p ~/.local/share/applications
-sed "s|^Exec=|Exec=$HOME/.local/bin/|" packaging/io.github.nathanielinman.Waybill.desktop > ~/.local/share/applications/io.github.nathanielinman.Waybill.desktop
-cd ~/Sites/dot-files && ./install.sh waybill
-waybill doctor
-```
-
-</details>
-
-<details><summary>Signal Box</summary>
-
-```bash
-sudo pacman -S --needed age gtk3 webkit2gtk-4.1 pcsclite ccid age-plugin-yubikey yubikey-manager
-sudo pacman -S --needed gtk4-layer-shell webkitgtk-6.0   # for Signal Box
+# Switchyard
+yard setup
+# Signal Box
+sudo pacman -S --needed --asdeps age pcsclite ccid age-plugin-yubikey yubikey-manager
+sudo pacman -S --needed --asdeps gtk4-layer-shell webkitgtk-6.0   # for Signal Box
 sudo systemctl enable --now pcscd.socket
-git clone https://github.com/Lamproom/credential-broker.git ~/Sites/credential-broker
-cd ~/Sites/credential-broker/packaging/aur/lamproom-credential-broker-bin && makepkg -si
-```
-
-</details>
-
-<details><summary>Tablet</summary>
-
-```bash
-sudo pacman -S --needed base-devel git rust gtk4 gtk4-layer-shell
-git clone https://github.com/Lamproom/tablet.git ~/Sites/tablet
-cd ~/Sites/tablet && cargo build --release
-install -Dm755 target/release/tablet target/release/tablet-board -t ~/.local/bin/
-sudo install -Dm644 packaging/polkit/50-tablet.rules /etc/polkit-1/rules.d/50-tablet.rules
-cd ~/Sites/dot-files && ./install.sh tablet
-tablet doctor
-```
-
-</details>
-
-<details><summary>Logbook</summary>
-
-```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell pipewire clang wf-recorder slurp ffmpeg wl-clipboard
-git clone https://github.com/Lamproom/logbook.git ~/Sites/logbook
-cd ~/Sites/logbook && cargo build --release
-install -Dm755 target/release/logbook target/release/logbook-board -t ~/.local/bin/
+# Tablet
+sudo install -Dm644 /usr/share/doc/lamproom-tablet-bin/polkit/50-tablet.rules /etc/polkit-1/rules.d/50-tablet.rules
+# Logbook
 logbook setup --systemd   # the Switchyard task and the user service
+# Points
+systemctl --user enable --now points.service
+# Coupler
+systemctl --user enable --now coupler.service
+# Telegraph
+systemctl --user mask swaync.service
+systemctl --user reload dbus-broker.service
+systemctl --user enable --now telegraph.service
+# Lineside
+systemctl --user enable --now lineside.service
+systemctl --user restart xdg-desktop-portal-hyprland
+# Layover
+sudo pacman -S --needed hyprlock
+systemctl --user enable --now layover.service
+# Daypress
+daypress apply
+# Concourse
+systemctl --user enable --now concourse.service
+# Timetable
+broker set TIMETABLE_ICAL_URL --public --desc "Google Calendar secret iCal address for Timetable"
+```
+
+Then check them:
+
+```bash
+tannoy doctor
+rh doctor
+yard doctor
+waybill doctor
+tablet doctor
 logbook doctor
-```
-
-</details>
-
-<details><summary>Tender</summary>
-
-```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell
-git clone https://github.com/Lamproom/tender.git ~/Sites/tender
-cd ~/Sites/tender && cargo build --release --locked
-install -Dm755 target/release/tender target/release/tender-board -t ~/.local/bin/
 tender doctor
-```
-
-</details>
-
-<details><summary>Points</summary>
-
-```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell pipewire wireplumber
-git clone https://github.com/Lamproom/points.git ~/Sites/points
-cd ~/Sites/points && cargo build --release
-install -Dm755 target/release/points target/release/points-board -t ~/.local/bin/
-systemctl --user daemon-reload && systemctl --user enable --now points.service
-cd ~/Sites/dot-files && ./install.sh points
 points status
 points ls
-```
-
-</details>
-
-<details><summary>Coupler</summary>
-
-```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell bluez upower
-git clone https://github.com/Lamproom/coupler.git ~/Sites/coupler
-cd ~/Sites/coupler && cargo build --release
-install -Dm755 target/release/coupler target/release/coupler-board -t ~/.local/bin/
-cd ~/Sites/dot-files && ./install.sh coupler
-systemctl --user daemon-reload && systemctl --user enable --now coupler.service
 coupler status
 coupler devices
-```
-
-</details>
-
-<details><summary>Telegraph</summary>
-
-```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell
-git clone https://github.com/Lamproom/telegraph.git ~/Sites/telegraph
-cd ~/Sites/telegraph && cargo build --release
-install -Dm755 target/release/telegraph target/release/telegraph-board -t ~/.local/bin/
-systemctl --user mask swaync.service
-systemctl --user daemon-reload && systemctl --user reload dbus-broker.service
-systemctl --user enable --now telegraph.service
-cd ~/Sites/dot-files && ./install.sh telegraph
 telegraph status
 notify-send Telegraph 'It works'
-```
-
-</details>
-
-<details><summary>Lineside</summary>
-
-```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell grim wl-clipboard
-git clone https://github.com/Lamproom/lineside.git ~/Sites/lineside
-cd ~/Sites/lineside && cargo build --release
-install -Dm755 target/release/lineside target/release/lineside-board -t ~/.local/bin/
-systemctl --user daemon-reload && systemctl --user enable --now lineside.service
-systemctl --user restart xdg-desktop-portal-hyprland
-cd ~/Sites/dot-files && ./install.sh lineside
 lineside status
 lineside last --path
-```
-
-</details>
-
-<details><summary>Layover</summary>
-
-```bash
-sudo pacman -S --needed git gtk4 gtk4-layer-shell vulkan-icd-loader libpulse hyprlock
-git clone https://github.com/Lamproom/layover.git ~/Sites/layover
-cd ~/Sites/layover && cargo build --release --locked
-install -Dm755 target/release/layover target/release/layover-board -t ~/.local/bin/
-install -Dm644 packaging/systemd/layover.service -t ~/.config/systemd/user/
-sed -i 's|^ExecStart=.*|ExecStart=%h/.local/bin/layover daemon|' ~/.config/systemd/user/layover.service
-systemctl --user enable --now layover.service
 layover doctor
-```
-
-</details>
-
-<details><summary>Daypress</summary>
-
-```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell potrace awww ttf-liberation
-git clone https://github.com/Lamproom/daypress.git ~/Sites/daypress
-cd ~/Sites/daypress && cargo build --release --locked
-install -Dm755 target/release/daypress target/release/daypress-board -t ~/.local/bin/
-install -Dm644 plates/* -t ~/.local/share/daypress/plates/
 daypress doctor
-```
-
-</details>
-
-<details><summary>Concourse</summary>
-
-```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell wl-clipboard wtype fd
-git clone https://github.com/Lamproom/concourse.git ~/Sites/concourse
-cd ~/Sites/concourse && cargo build --release
-install -Dm755 target/release/concourse target/release/concourse-board -t ~/.local/bin/
-cd ~/Sites/dot-files && ./install.sh concourse
-systemctl --user daemon-reload && systemctl --user enable --now concourse.service
 concourse doctor
-```
-
-</details>
-
-<details><summary>Timetable</summary>
-
-```bash
-sudo pacman -S --needed gtk4 gtk4-layer-shell
-git clone https://github.com/Lamproom/timetable.git ~/Sites/timetable
-cd ~/Sites/timetable && cargo build --release
-install -Dm755 target/release/timetable target/release/timetable-board -t ~/.local/bin/
-broker set TIMETABLE_ICAL_URL --public --desc "Google Calendar secret iCal address for Timetable"
-cd ~/Sites/dot-files && ./install.sh timetable
 timetable doctor
 ```
-
-</details>
 <!-- suite:end -->
 
 ### On this desk
@@ -356,11 +203,10 @@ How the apps are wired into this setup, beyond their own install:
 | --- | --- | --- |
 | Desktop | `hyprland` | Wayland compositor (Lua config) and the lock screen |
 | | `waybar` | The bar above |
-| | `concourse` | Concourse's user unit (the launcher's daemon: clipboard history and the file index) |
-| | `telegraph` | Telegraph's user unit and its D-Bus activation file (the notification daemon) |
-| | `points` | Points' user unit and where each device's sound goes |
-| | `coupler` | Coupler's config (the key lights and their camera preset) and its user unit |
-| | `lineside` | Lineside's config (screen shares take the left monitor without asking) and its user unit |
+| | `telegraph` | Telegraph's D-Bus activation file, which makes it the notification daemon |
+| | `points` | Where each device's sound goes |
+| | `coupler` | Coupler's config (the key lights and their camera preset) |
+| | `lineside` | Lineside's config (screen shares take the left monitor without asking) |
 | | `kitty` | Terminal |
 | | `pipewire` | rtkit wait and WirePlumber no-suspend drop-ins |
 | | `chrome` | Chrome Wayland flags |
@@ -374,7 +220,7 @@ How the apps are wired into this setup, beyond their own install:
 | | `cargo` | Cargo dev profile that keeps `target/` small |
 | | `task` | Taskwarrior, pointed at the list Waybill draws |
 | | `topgrade` | Upgrade everything in one command |
-| | `paru` | AUR helper config: removes build-only dependencies after each install |
+| | `paru` | AUR helper config: removes build-only dependencies after each install, and adds the repo the suite installs from |
 | | `t3code` | T3 Code color theme |
 | Companions | `bar-anchor` | The bar's font for every drawer in the suite |
 | | `roundhouse` | Config for the Roundhouse drawer |

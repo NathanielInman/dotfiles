@@ -31,7 +31,7 @@ Chrome or Chromium. Set `BAR_FONT` to use another font file.
 | [`widgets.py`](widgets.py) | What each module prints in each state, its name and the sentence in the README table. |
 | [`story.py`](story.py) | The hero's timeline: camera moves, clicks, state changes, panels opening, captions. |
 | [`apps.py`](apps.py) | The panels: Roundhouse's drawer, Switchyard's board, Signal Box and broker's request window, Tannoy's player, Logbook's drawer, Timetable's drawer, Tablet's drawer, Waybill's drawer and Layover's drawer, each drawn by the app's own `hero.py`. |
-| Each app's `suite.toml` ([`suite.py`](suite.py)) | The README's counts and list of the suite, the suite table (what each lamp shows, what the app replaced, its language and stow package) and each app's install steps. It sits beside the app's `hero.py`. |
+| Each app's `suite.toml` ([`suite.py`](suite.py)) | The README's counts and list of the suite, the suite table (what each lamp shows, what the app replaced, its language, Arch package and stow package) and the install steps. It sits beside the app's `hero.py`. |
 | [`scenes.py`](scenes.py) | Which states of each panel the tour shows, which module each springs out of, and the Telegraph popup. |
 | [`svgkit.py`](svgkit.py) | The embedded font, the SVG builder and its keyframes. |
 | [`bar.py`](bar.py) | The bar itself: config.jsonc, style.css and widgets.py read once and laid out for any states over time. `build.py` and herokit both draw it. |
@@ -61,6 +61,7 @@ has drifted from the bar and the apps:
   runner checks text out as CRLF, so tests that read files byte for byte
   pass on Linux and fail there;
 - a directory in `packages/` with no row in the Packages table;
+- an app whose Arch package is not in `lamproom-pkgbuilds`;
 - a script or program an app replaced (its `retired` list) still named in
   the README or `docs/`, outside a line that says it was replaced;
 - a README that `build.py` would write differently;
@@ -86,7 +87,8 @@ for the builds that got pushed past a hook.
 
 Give the app a `suite.toml` beside its `hero.py` (copy one from a sibling:
 name, repo, language, its module, the lamp in a sentence, what it retired,
-its stow package and its install steps), add its hero to `HEROES` in
+its Arch package, its stow package and what to run after installing), give it
+a recipe in [Lamproom/pkgbuilds](https://github.com/Lamproom/pkgbuilds), add its hero to `HEROES` in
 `apps.py`, then add its widget and its beats as below. `--check` names
 whatever is still missing.
 
