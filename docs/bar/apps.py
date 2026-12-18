@@ -41,6 +41,7 @@ HEROES = {
     "points": "points/docs/assets/hero.py",
     "coupler": "coupler/docs/assets/hero.py",
     "lineside": "lineside/docs/assets/hero.py",
+    "concourse": "concourse/docs/assets/hero.py",
 }
 
 # The heroes not yet on herokit use the system's monospace (an <img> loads
@@ -300,3 +301,14 @@ def lineside(state: str) -> Look:
     desk = {"open": ls["OPEN"], "week": ls["WEEKLY"], "asking": ls["ASKING"]}[state]
     svg, h, spots = ls["draw_drawer"](desk)
     return Look(svg, ls["DRAWER_W"], h, {k: ls["center"](v) for k, v in spots.items()})
+
+
+# ------------------------------------------------------------ Concourse
+
+def concourse(state: str) -> Look:
+    """Concourse's box on "empty" (cards and recent rows), "typed" (three
+    letters) or "clips" (the clipboard history)."""
+    cc = app("concourse")
+    desk = {"empty": cc["EMPTY"], "typed": cc["TYPED"], "clips": cc["CLIPS"]}[state]
+    svg, h, spots = cc["draw_drawer"](desk)
+    return Look(svg, cc["DRAWER_W"], h, {k: cc["center"](v) for k, v in spots.items()})

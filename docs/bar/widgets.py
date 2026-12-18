@@ -70,7 +70,7 @@ WAYBAR = "packages/waybar/.config/waybar"
 # What Tannoy prints for the two players in the tour: cut at a word, with
 # a real ellipsis.
 SONG = "Marlow Fen \u00b7 Paper Lanterns"
-PODCAST = "Slow Signals \u00b7 Where the Night Trains\u2026"
+PODCAST = "Slow Signals \u00b7 Where the Night\u2026"
 DAY = "  Tue Nov 10  "
 
 WIDGETS: dict[str, Widget] = {
@@ -390,6 +390,21 @@ WIDGETS: dict[str, Widget] = {
             "seen": State("\U000f0100 4", "quiet"),
         },
         default="away",
+    ),
+    "custom/concourse": Widget(
+        "Concourse",
+        "The clipboard lamp for [Concourse](https://github.com/Lamproom/concourse), the launcher on Super+D: green "
+        "while what I copy is recorded, amber while a screen share hides the previews, dim while it is paused, red "
+        "when the watcher is down. Click opens the history, where Enter pastes into the window I came from; "
+        "right-click pauses it for 30 minutes.",
+        "packages/waybar/.config/waybar/config.jsonc",
+        needs='[Concourse](https://github.com/Lamproom/concourse), `wl-clipboard`, `wtype`, `fd`',
+        states={
+            "recording": State("\U000f0147", "recording"),
+            "hidden": State("\U000f0147", "hidden"),
+            "paused": State("\U000f0147", "paused"),
+        },
+        default="recording",
     ),
     "custom/broker": Widget(
         "Signal Box",

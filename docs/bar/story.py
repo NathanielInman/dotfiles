@@ -36,7 +36,7 @@ desktop only for what happens out on it: dictation and the notification.
 
 from dataclasses import dataclass, field
 
-LOOP = 108.8  # seconds
+LOOP = 113.4  # seconds
 MOVE = 0.7  # camera travel time
 ZOOM = 2.3
 
@@ -222,33 +222,39 @@ BEATS: list[Beat] = [
          caption=("Lineside", "today's shots, each named for the app it shows")),
     Beat(92.8, click="outside", close="lineside"),
 
+    # Concourse: the clipboard lamp, and the history Enter pastes from.
+    Beat(93.2, camera="panel:concourse"),
+    Beat(94.4, click="custom/concourse", open=("concourse", "clips"),
+         caption=("Concourse", "the launcher's clipboard history: click a clip and it pastes where you were")),
+    Beat(97.0, click="concourse:row:0", close="concourse"),
+
     # The desk: plain toggles wait behind the arrow, and what is on stays
     # in view when it closes.
-    Beat(93.2, camera=(ZOOM, "custom/desk-handle")),
-    Beat(94.8, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
+    Beat(97.8, camera=(ZOOM, "custom/desk-handle")),
+    Beat(99.4, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
          caption=("Desk", "the key lights and the power menu wait behind the arrow")),
-    Beat(96.0, click="custom/coupler#lights", set={"custom/coupler#lights": "on", "custom/coupler#lit": "on"},
+    Beat(100.6, click="custom/coupler#lights", set={"custom/coupler#lights": "on", "custom/coupler#lit": "on"},
          scene="lights-on", caption=("Key lights", "both Elgato lights to the camera preset in one click")),
-    Beat(97.0, hover="custom/timetable", set={"group/desk-drawer": "closed"},
+    Beat(101.6, hover="custom/timetable", set={"group/desk-drawer": "closed"},
          caption=("Desk", "whatever is on stays in view when the drawer closes")),
 
     # Timetable: the clock says what's next.
-    Beat(98.0, camera="panel:timetable", set={"custom/timetable": "next"},
+    Beat(102.6, camera="panel:timetable", set={"custom/timetable": "next"},
          caption=("Timetable", "the clock names the next meeting")),
-    Beat(99.4, click="custom/timetable", open=("timetable", "next"),
+    Beat(104.0, click="custom/timetable", open=("timetable", "next"),
          caption=("Timetable", "three zones, Join, and the day with its free gaps")),
-    Beat(101.2, click="timetable:focus", look=("timetable", "focus"), set={"custom/timetable": "focus"},
+    Beat(105.8, click="timetable:focus", look=("timetable", "focus"), set={"custom/timetable": "focus"},
          caption=("Timetable", "a focus block that ends before the next meeting")),
-    Beat(103.0, click="outside", close="timetable"),
-    Beat(103.4, camera=(ZOOM, "custom/timetable")),
-    Beat(104.0, set={"custom/timetable": "soon"},
+    Beat(107.6, click="outside", close="timetable"),
+    Beat(108.0, camera=(ZOOM, "custom/timetable")),
+    Beat(108.6, set={"custom/timetable": "soon"},
          caption=("Timetable", "amber 10 minutes out")),
-    Beat(105.1, set={"custom/timetable": "now"},
+    Beat(109.7, set={"custom/timetable": "now"},
          caption=("Timetable", "red at start time; middle-click joins on workspace 2")),
-    Beat(106.4, camera=(1.0, None)),
+    Beat(111.0, camera=(1.0, None)),
 
     # Back to rest.
-    Beat(107.2, scene="lights-off",
+    Beat(111.8, scene="lights-off",
          set={
              "custom/timetable": "upcoming",
              "custom/coupler#lights": "off",

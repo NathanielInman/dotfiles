@@ -41,6 +41,7 @@ ANCHORS = {
     "coupler": "custom/coupler",
     "telegraph": "custom/telegraph",
     "lineside": "custom/lineside",
+    "concourse": "custom/concourse",
 }
 
 # The states the tour shows, by panel. Each is a function so an app is
@@ -78,6 +79,7 @@ LOOKS = {
     "coupler": {k: (lambda k=k: apps.coupler(k)) for k in ("low", "joined", "dark", "lit")},
     "telegraph": {k: (lambda k=k: apps.telegraph(k)) for k in ("open", "cleared", "history")},
     "lineside": {k: (lambda k=k: apps.lineside(k)) for k in ("open", "week", "asking")},
+    "concourse": {k: (lambda k=k: apps.concourse(k)) for k in ("empty", "typed", "clips")},
     "timetable": {
         "next": lambda: apps.timetable(14, 33),
         "focus": lambda: apps.timetable(14, 33, 25),

@@ -381,6 +381,32 @@ window#waybar.empty #window {
   color: @yellow;
 }
 
+/* Concourse's clipboard: green while history records, amber while a screen
+   share hides previews, dim while paused or off, red when it is down. */
+#custom-concourse {
+  padding: 0 6px;
+  border-radius: 7px;
+  margin: 3px 0;
+  color: @green;
+}
+
+#custom-concourse:hover {
+  background: rgba(129, 161, 193, 0.18);
+}
+
+#custom-concourse.hidden {
+  color: @yellow;
+}
+
+#custom-concourse.paused,
+#custom-concourse.off {
+  color: @dim;
+}
+
+#custom-concourse.broken {
+  color: @red;
+}
+
 /* ---- Audio ---- */
 #custom-points {
   color: @frost;
