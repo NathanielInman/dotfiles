@@ -152,13 +152,14 @@ From `arch-chroot /mnt`. This is what the 2026-11-06 install did, minus its mist
 - `echo '%wheel ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/10-wheel-nopasswd`, the tty1 autologin drop-in, `/etc/profile.d/editor.sh`, the PAM keyring lines, and `passwd -l root`: all from [First Boot](#first-boot).
 - Rime: `/etc/cifs-credentials/rime` and its fstab line from [Network storage](#network-storage-rime-truenas-smb-share). broker isn't restored yet, so type the password in by hand this once.
 - Docker data root: `/etc/docker/daemon.json` with `{"data-root": "/scratch/docker"}`.
-- Snapper root config: `snapper -c root create-config /` fails while `/.snapshots` exists. Unmount and `rmdir` it, run create-config, delete the `.snapshots` subvolume snapper made, then `mkdir /.snapshots` and `mount -a`. Then `snapper -c sites create-config /home/nate/Sites`.
+- Snapper root config: `snapper -c root create-config /` fails while `/.snapshots` exists. Unmount and `rmdir` it, run create-config, delete the `.snapshots` subvolume snapper made, then `mkdir /.snapshots` and `mount -a`. Then `snapper -c sites create-config /home/nate/Sites` and `snapper -c home create-config /home`. In `/etc/snapper/configs/home` set `TIMELINE_LIMIT_DAILY="7"` and the weekly, monthly, quarterly and yearly limits to `"0"`: it is an undo for the last week, and older files are the home backup's job. `~/.cache` is its own subvolume, so snapshots skip it.
 - Enable every system service in one go. `snapper-cleanup.timer` matters: without it, snap-pac's pre/post pairs pile up past `NUMBER_LIMIT` (99 root snapshots on day one). The scrub timers read every block monthly, which is the only way to find silent corruption on drives with no mirror:
 
   ```
   systemctl enable systemd-networkd systemd-resolved systemd-timesyncd pcscd.socket bluetooth \
     cronie docker.socket fstrim.timer paccache.timer systemd-oomd \
-    snapper-timeline.timer snapper-cleanup.timer btrfs-scrub@-.timer btrfs-scrub@data.timer
+    snapper-timeline.timer snapper-cleanup.timer btrfs-scrub@-.timer btrfs-scrub@data.timer \
+    fwupd-refresh.timer
   ```
 
 ### Scratch and data drives
@@ -279,11 +280,9 @@ Sound and bluetooth. PipeWire replaces PulseAudio and is enabled **per-user** la
 - `bluez-utils` - provides bluetoothctl utility
 - `bluez-deprecated-tools` - `hcitool` (RSSI, link role/policy); needed by the `bt-force-central` fix below
 - `headsetcontrol` - reads the Arctis headset state from its USB base station over HID; Points asks it while Coupler is away
-- `blueberry` - bluetooth GUI applet (**AUR**, install with `paru`, not pacman)
 
 ```
 pacman -S alsa-utils pipewire wireplumber pipewire-audio pipewire-alsa pipewire-pulse rtkit bluez bluez-utils bluez-deprecated-tools headsetcontrol
-paru -S blueberry
 systemctl enable bluetooth.service --now
 ```
 
@@ -1044,7 +1043,7 @@ Now for any other essentials for arch
 - `gvfs-smb` mounts samba networked filesystem volumes
 - `tumbler` unlocks generation of thumbnails for thunar
 - `libgsf` is a super fast image thumbnailer for `tumbler`
-- `galculator` is a simple scientific gtk calculator
+- `fwupd` finds firmware updates for the SSDs, USB devices and the board. `fwupd-refresh.timer` keeps its list current; `fwupdmgr get-updates` shows what is waiting and `fwupdmgr update` installs it
 - `nordic-theme` is a Nord-colored GTK dark theme (matches the Nord palette used across this setup)
 - `gtk-engine-murrine` helps with backwards-compatibility themes for gtk2
 - `kooha` is a Wayland-native screen recorder (replaces peek)
@@ -1056,7 +1055,7 @@ Now for any other essentials for arch
 - `fselect` is a SQL-like querying tool for the filesystem
 
 ```
-paru -S slack-desktop discord file-roller ttf-joypixels ncdu lazygit glow glances procs tokei zoxide fzf didyoumean translate-shell fastfetch sdcv xsv obsidian cronie dog bind sd onefetch okular usbutils kooha thunar thunar-volman thunar-archive-plugin ffmpegthumbnailer gvfs gvfs-smb tumbler libgsf galculator nordic-theme gtk-engine-murrine gthumb vscode-langservers-extracted inxi vfox yazi fselect
+paru -S slack-desktop discord file-roller ttf-joypixels ncdu lazygit glow glances procs tokei zoxide fzf didyoumean translate-shell fastfetch sdcv xsv obsidian cronie dog bind sd onefetch okular usbutils kooha thunar thunar-volman thunar-archive-plugin ffmpegthumbnailer gvfs gvfs-smb tumbler libgsf fwupd nordic-theme gtk-engine-murrine gthumb vscode-langservers-extracted inxi vfox yazi fselect
 ```
 
 Now set the GTK theme to `Nordic` with the `PragmataPro 11` font and `Adwaita` icons (or use the `nwg-look` GUI from the AUR):
@@ -1272,6 +1271,15 @@ xdg-mime default neovide.desktop text/x-pascal
 xdg-mime default neovide.desktop text/x-tcl
 xdg-mime default neovide.desktop text/x-text
 xdg-mime default neovide.desktop text/xml
+xdg-mime default thunar.desktop inode/directory
+xdg-mime default org.gnome.gthumb.desktop image/png
+xdg-mime default org.gnome.gthumb.desktop image/jpeg
+xdg-mime default org.gnome.gthumb.desktop image/gif
+xdg-mime default org.gnome.gthumb.desktop image/webp
+xdg-mime default org.gnome.gthumb.desktop image/tiff
+xdg-mime default org.gnome.gthumb.desktop image/avif
+xdg-mime default org.gnome.gthumb.desktop image/heif
+xdg-mime default org.gnome.gthumb.desktop image/svg+xml
 ```
 
 This will save things to your `~/.config/mimeapps.list` file. In order to see what mime a file is:
