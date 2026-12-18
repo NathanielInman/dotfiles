@@ -458,7 +458,7 @@
   },
   "custom/power-menu": {
     "format": "⏻",
-    "on-click": "~/.config/waybar/scripts/power-menu.sh",
+    "on-click": "~/.local/bin/concourse toggle power",
     "tooltip-format": "Power menu"
   }
 }

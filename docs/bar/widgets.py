@@ -415,9 +415,11 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/power-menu": Widget(
         "Power",
-        "Idle, lock, log out, suspend, reboot or shut down, through Concourse.",
-        f"{WAYBAR}/scripts/power-menu.sh",
-        needs='`concourse`, `hyprlock`',
+        "[Concourse](https://github.com/Lamproom/concourse)'s power screen: lock, screens off, hold the idle line and the "
+        "screensaver on top, suspend, log out, reboot and shut down under them. Those four ask twice and say which "
+        "builds are still running.",
+        f"{WAYBAR}/config.jsonc",
+        needs='[Concourse](https://github.com/Lamproom/concourse), `hyprlock`',
         states={"on": State("\u23fb")},
         default="on",
     ),
