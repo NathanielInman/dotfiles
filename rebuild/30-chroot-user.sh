@@ -106,6 +106,13 @@ do_aur() {
     fi
 }
 
+do_suite() {
+    # The apps behind the bar, from github.com/Lamproom/pkgbuilds, which the
+    # stowed paru.conf names.
+    paru -Sy --pkgbuilds --noconfirm
+    paru -S --needed --noconfirm lamproom
+}
+
 do_cargo() {
     cargo install --locked rusti-cal melt tidy-viewer pueue cargo-update cargo-cache cargo-xwin wasm-bindgen-cli
 }
@@ -176,6 +183,7 @@ step minor broot "broot's br launcher" do_broot
 step minor rustup "rustup stable toolchain" do_rustup
 step minor paru "Build paru-bin" do_paru
 step minor aur "AUR packages from pkglist/aur.txt" do_aur
+step minor suite "The apps behind the bar (Lamproom/pkgbuilds)" do_suite
 step minor system_files "install.sh -y -s (system-level files)" do_system_files
 step minor cargo "cargo tools" do_cargo
 step minor pnpm "pnpm LTS node" do_pnpm

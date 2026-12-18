@@ -11,7 +11,7 @@ The guide explains each piece. The scripts do it.
 | `bootstrap.sh` | live ISO, root | Installs live tools, mounts Rime, decrypts the Claude token (one touch), writes `claude-rebuild` |
 | `10-live.sh` | live ISO, root | Asks for the password and wipe confirmation, then runs unattended: disks, pacstrap, fstab, `20-chroot.sh` |
 | `20-chroot.sh` | chroot, root (started by 10) | Locale, Limine, NVIDIA initramfs, network, user, services, snapper, then `30-chroot-user.sh` |
-| `30-chroot-user.sh` | chroot, user (started by 20) | Stow, oh-my-zsh, rustup, paru, AUR list, cargo tools, Claude, `install.sh -y -s` |
+| `30-chroot-user.sh` | chroot, user (started by 20) | Stow, oh-my-zsh, rustup, paru, AUR list, the bar's apps, cargo tools, Claude, `install.sh -y -s` |
 | `40-first-boot.sh` | Hyprland kitty, user | User services, theme, then restore from the newest backup (one YubiKey touch), check the bar's apps and start Switchyard |
 
 `config.sh` holds the machine settings (disks, user, hostname, Rime). Every value can be overridden from the environment.
@@ -48,7 +48,7 @@ The password is random. It sits in `~/.config/home-backup/password` and, encrypt
 > [!IMPORTANT]
 > Without the YubiKey or a copy of that password the backup can't be opened. Keep a copy of the password in a password manager.
 
-`REBUILD_RESTORE=0` skips the restore. The apps that can't be built are then listed in the followups, and the phase stops at the last step until Switchyard runs the backups (`REBUILD_SKIP=switchyard` to go on without).
+`REBUILD_RESTORE=0` skips the restore. The bar's apps are installed but not checked, since the checks are in their checkouts, and the phase stops at the last step until Switchyard runs the backups (`REBUILD_SKIP=switchyard` to go on without).
 
 `RESTORE_SNAPSHOT=<id>` restores an older snapshot. The one picked is resolved and kept in `/var/log/rebuild/restore-snapshot` for the whole rebuild, so a backup of the half-restored machine is never what gets restored. When `~/Sites/dot-files` was cloned fresh on a blank data disk, the backup's copy goes beside it at `~/Sites/dot-files.from-backup`, and dirty worktrees that lived outside home are restored under `~/restored-worktrees/`.
 

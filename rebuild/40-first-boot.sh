@@ -72,17 +72,12 @@ do_user_units() {
     systemctl --user enable --now waybar.service
     systemctl --user enable tray-activate.service
     systemctl --user enable --now broker-cert-renew.timer
-    # Telegraph is built from ~/Sites/telegraph, so it may not be installed
-    # yet: enable it without starting it.
-    systemctl --user enable telegraph.service
-    # Concourse (~/Sites/concourse) too: the launcher's clipboard history and
-    # file index.
-    systemctl --user enable concourse.service
-    # Points (~/Sites/points) is the same: the output, the volume pop-up and
-    # the muted workspaces.
-    systemctl --user enable points.service
-    # Lineside (~/Sites/lineside) too: screenshots and the share picker.
-    systemctl --user enable lineside.service
+    # The daemons behind the bar. 30-chroot-user.sh installed them; one that
+    # is missing must not stop the rest, and do_suite reports it.
+    local u
+    for u in concourse coupler layover lineside points telegraph; do
+        systemctl --user enable "$u.service" || true
+    done
 }
 
 do_system_files() {
@@ -292,31 +287,33 @@ PY
 }
 
 do_broker() {
-    command -v broker >/dev/null && return 0
-    local p="$HOME/Sites/credential-broker/packaging/aur/credential-broker-bin"
-    (cd "$p" && makepkg -si --noconfirm)
+    command -v broker >/dev/null || install_suite lamproom-credential-broker-bin
     broker ls >/dev/null
 }
 
-# The apps behind the bar. Their binaries and units come back with ~/.local
-# and ~/.config; each app's own doctor says whether it works, and the ones that
-# don't are built from their suite.toml.
+install_suite() {
+    paru -Sy --pkgbuilds --noconfirm && paru -S --needed --noconfirm "$1"
+}
+
+# The apps behind the bar, installed by 30-chroot-user.sh. Their settings came
+# back with ~/.config and ~/.local; each app's own doctor says whether it works,
+# and one that doesn't gets the setup lines from its suite.toml.
 do_suite() {
-    local f dir name lines bad=()
-    export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+    local f name lines bad=()
+    pacman -Q lamproom &>/dev/null || install_suite lamproom || return 1
     systemctl --user daemon-reload
     for f in "$HOME"/Sites/*/docs/assets/suite.toml; do
-        [[ -e "$f" ]] || { echo "no suite apps in ~/Sites"; return 1; }
-        dir="${f%/docs/assets/suite.toml}"
-        name="$(basename "$dir")"
+        [[ -e "$f" ]] || { echo "no checkouts in ~/Sites to read the checks from"; return 1; }
+        name="$(basename "${f%/docs/assets/suite.toml}")"
         if suite_check "$f"; then echo "ok $name"; continue; fi
-        echo "--- building $name"
-        lines="$(suite_lines "$f" install | grep -vE '^(git clone|cd ~/Sites/dot-files|broker set)' \
+        echo "--- setting up $name"
+        # `broker set` asks for a value, and the restore already brought it.
+        lines="$(suite_lines "$f" setup | grep -v '^broker set' \
             | sed 's/pacman -S --needed/pacman -S --needed --noconfirm/')"
-        (cd "$dir" && bash -e -c "$lines" < /dev/null) || true
+        bash -e -c "$lines" < /dev/null || true
         suite_check "$f" || bad+=("$name")
     done
-    (( ${#bad[@]} == 0 )) || followup "Suite apps whose doctor still fails: ${bad[*]}. Run each \`<app> doctor\`; the install lines are in \`~/Sites/<app>/docs/assets/suite.toml\`."
+    (( ${#bad[@]} == 0 )) || followup "Suite apps whose doctor still fails: ${bad[*]}. Run each \`<app> doctor\`; the setup lines are in \`~/Sites/<app>/docs/assets/suite.toml\`."
 }
 
 suite_lines() {
@@ -365,7 +362,7 @@ if [[ "${REBUILD_RESTORE:-1}" == 1 ]]; then
     step critical git_access "GitHub and GitLab reachable with the restored credentials" do_git_access
     step critical home "Restore the rest of home" do_home
     step minor databases "Restore T3 and atuin databases" do_databases
-    step minor broker "Build and check broker" do_broker
+    step minor broker "Check broker" do_broker
 fi
 step minor suite "The apps behind the bar" do_suite
 step critical switchyard "Switchyard is running the backups" do_switchyard
