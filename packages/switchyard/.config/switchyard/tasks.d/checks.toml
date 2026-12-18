@@ -36,6 +36,20 @@ schedule = "03:40"
 catch_up = true
 errors = ["generic"]
 
+# Fills Roundhouse's Updates tab: what checkupdates, the AUR and Arch news
+# say. It installs nothing.
+[task.updates-check]
+label = "updates check"
+description = "look for package updates and Arch news, for Roundhouse's Updates tab"
+steps = ["rh updates check"]
+schedule = "07:30"
+catch_up = true
+errors = ["generic"]
+
+[task.updates-check.retry]
+on = "failure"      # a mirror or archlinux.org that did not answer
+attempts = 3
+
 # Each app's own pre-push check, for the builds that got past it.
 [task.platform-sweep]
 label = "platform sweep"
