@@ -70,10 +70,19 @@ WAYBAR = "packages/waybar/.config/waybar"
 # What Tannoy prints for the two players in the tour: cut at a word, with
 # a real ellipsis.
 SONG = "Marlow Fen \u00b7 Paper Lanterns"
-PODCAST = "Slow Signals \u00b7 Where the Night\u2026"
+PODCAST = "Slow Signals \u00b7 Where the\u2026"
 DAY = "  Tue Nov 10  "
 
 WIDGETS: dict[str, Widget] = {
+    "custom/launcher": Widget(
+        "Launcher",
+        "Opens [Concourse](https://github.com/Lamproom/concourse), the same box as Super+D, for a mouse or for when "
+        "the key slips my mind (the tooltip says it). All apps at the end of the list browses them A to Z.",
+        f"{WAYBAR}/config.jsonc",
+        needs='[Concourse](https://github.com/Lamproom/concourse)',
+        states={"idle": State("\uf002", "")},
+        default="idle",
+    ),
     "hyprland/workspaces": Widget(
         "Workspaces",
         "A dim number, then a glyph per open window; the active one is lit.",

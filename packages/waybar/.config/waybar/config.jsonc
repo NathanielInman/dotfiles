@@ -16,6 +16,7 @@
   // and a long now playing squeezed the clock to "15..." on 2026-12-04.
   "fixed-center": false,
   "modules-left": [
+    "custom/launcher",
     "hyprland/workspaces",
     "hyprland/window"
   ],
@@ -227,6 +228,14 @@
     "on-click": "~/.local/bin/lineside toggle",
     "on-click-right": "~/.local/bin/lineside region",
     "tooltip": true
+  },
+  // The launcher for a mouse, and for the day Super+D slips your mind: the
+  // same box the key opens. Always in view at the start of the bar, and dim,
+  // since it is a button with no state to show.
+  "custom/launcher": {
+    "format": "\uf002",
+    "tooltip-format": "Apps, tasks, files, windows: Super+D",
+    "on-click": "~/.local/bin/concourse toggle"
   },
   // Concourse (~/Sites/concourse): the launcher (Super+D) and the clipboard
   // history its daemon keeps. The clipboard is green while what you copy is

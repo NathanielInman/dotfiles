@@ -55,6 +55,7 @@ tooltip label {
 }
 
 /* ---- Pills ---- */
+#custom-launcher,
 #workspaces,
 #window,
 #pill-lamps,
@@ -140,6 +141,7 @@ window#waybar.empty #window {
 #custom-broker:hover,
 #custom-power-menu:hover,
 #custom-desk-handle:hover,
+#custom-launcher:hover,
 #custom-timetable:hover {
   background: rgba(129, 161, 193, 0.18);
 }
@@ -147,6 +149,16 @@ window#waybar.empty #window {
 /* Tannoy's text is its own pill, so hover lifts the pill's color instead */
 #custom-tannoy:hover {
   background: rgba(55, 62, 74, 0.92);
+}
+
+/* ---- Launcher (Concourse) ---- */
+#custom-launcher {
+  padding: 0 12px;
+  color: @dim;
+}
+
+#custom-launcher:hover {
+  color: @bright;
 }
 
 /* ---- Workspaces ---- */
