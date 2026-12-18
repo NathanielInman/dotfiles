@@ -9,7 +9,7 @@ enabled = true
 poll_seconds = 2
 
 [lights]
-# A click on the bulb, right-click on the lamp and `lightson`.
+# Right-click on the lamp, Super+Alt+K and `lightson`.
 default = "camera"
 
 # The Elgato Key Lights at their UniFi DHCP reservations on the IoT VLAN

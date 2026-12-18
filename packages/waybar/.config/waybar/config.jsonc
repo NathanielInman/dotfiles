@@ -65,15 +65,15 @@
       "custom/coupler"
     ]
   },
-  // Plain toggles slide out of the arrow on hover. Anything that is on stays
-  // in view: lit key lights leave the drawer.
+  // The power menu slides out of the arrow on hover. The key lights have no
+  // icon here: they are in Coupler's drawer, on a right-click of its lamp and
+  // on Super+Alt+K.
   "group/pill-desk": {
     "orientation": "horizontal",
     "modules": [
       "custom/telegraph",
       "custom/lineside",
       "custom/concourse",
-      "custom/coupler#lit",
       "group/desk-drawer"
     ]
   },
@@ -86,13 +86,12 @@
     },
     "modules": [
       "custom/desk-handle",
-      "custom/coupler#lights",
       "custom/power-menu"
     ]
   },
   "custom/desk-handle": {
     "format": "\uf053",
-    "tooltip-format": "Key lights, power"
+    "tooltip-format": "Power"
   },
   "hyprland/workspaces": {
     // A dim number, then a glyph per open window: a mini list of what each
@@ -197,28 +196,6 @@
     "return-type": "json",
     "on-click": "~/.local/bin/coupler toggle",
     "on-click-right": "~/.local/bin/coupler light toggle",
-    "tooltip": true
-  },
-  // Coupler's key lights bulb: the desk drawer holds it while the lights
-  // are off, and custom/coupler#lit shows it beside Telegraph while they
-  // are on (each prints nothing in the other state). A click turns them on
-  // to the default preset or off; right-click opens the drawer.
-  "custom/coupler#lights": {
-    "exec": "~/.local/bin/coupler bar --lights off",
-    "max-length": 28,
-    "restart-interval": 5,
-    "return-type": "json",
-    "on-click": "~/.local/bin/coupler light toggle",
-    "on-click-right": "~/.local/bin/coupler toggle",
-    "tooltip": true
-  },
-  "custom/coupler#lit": {
-    "exec": "~/.local/bin/coupler bar --lights on",
-    "max-length": 28,
-    "restart-interval": 5,
-    "return-type": "json",
-    "on-click": "~/.local/bin/coupler light toggle",
-    "on-click-right": "~/.local/bin/coupler toggle",
     "tooltip": true
   },
   // Telegraph (~/Sites/telegraph): the notification daemon's bell, at the

@@ -228,15 +228,13 @@ BEATS: list[Beat] = [
          caption=("Concourse", "the launcher's clipboard history: click a clip and it pastes where you were")),
     Beat(97.0, click="concourse:row:0", close="concourse"),
 
-    # The desk: plain toggles wait behind the arrow, and what is on stays
-    # in view when it closes.
+    # The desk: the power menu waits behind the arrow. The key lights are a
+    # right-click on Coupler's lamp.
     Beat(97.8, camera=(ZOOM, "custom/desk-handle")),
     Beat(99.4, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
-         caption=("Desk", "the key lights and the power menu wait behind the arrow")),
-    Beat(100.6, click="custom/coupler#lights", set={"custom/coupler#lights": "on", "custom/coupler#lit": "on"},
-         scene="lights-on", caption=("Key lights", "both Elgato lights to the camera preset in one click")),
-    Beat(101.6, hover="custom/timetable", set={"group/desk-drawer": "closed"},
-         caption=("Desk", "whatever is on stays in view when the drawer closes")),
+         caption=("Desk", "the power menu waits behind the arrow")),
+    Beat(101.0, click="custom/coupler", set={"group/desk-drawer": "closed"}, scene="lights-on",
+         caption=("Coupler", "right-click sets both key lights to the camera preset")),
 
     # Timetable: the clock says what's next.
     Beat(102.6, camera="panel:timetable", set={"custom/timetable": "next"},
@@ -257,8 +255,6 @@ BEATS: list[Beat] = [
     Beat(111.8, scene="lights-off",
          set={
              "custom/timetable": "upcoming",
-             "custom/coupler#lights": "off",
-             "custom/coupler#lit": "off",
              "custom/telegraph": "quiet",
              "custom/lineside": "away",
              "custom/tannoy": "playing",

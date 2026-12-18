@@ -208,15 +208,6 @@ WIDGETS: dict[str, Widget] = {
         },
         default="off",
     ),
-    # Coupler's key lights bulb in the desk drawer, shown only while they are off.
-    "custom/coupler#lights": Widget(
-        "Key lights",
-        "Both Elgato Key Lights on to the camera preset or off in one click, through Coupler.",
-        "packages/coupler/.config/coupler/config.toml",
-        needs="[Coupler](https://github.com/Lamproom/coupler), Elgato Key Lights",
-        states={"off": State("\U000f0335", "off"), "on": State("", "on")},
-        default="off",
-    ),
     # The arrow the desk drawer slides out of
     "custom/desk-handle": Widget(
         "Desk drawer",
@@ -224,14 +215,6 @@ WIDGETS: dict[str, Widget] = {
         f"{WAYBAR}/config.jsonc",
         states={"on": State("\uf053")},
         default="on",
-    ),
-    # The same bulb outside the desk drawer, shown only while the lights are on
-    "custom/coupler#lit": Widget(
-        "Key lights",
-        "",
-        "packages/coupler/.config/coupler/config.toml",
-        states={"off": State("", "off"), "on": State("\U000f06e8", "on")},
-        default="off",
     ),
     "custom/tablet": Widget(
         "Tablet",

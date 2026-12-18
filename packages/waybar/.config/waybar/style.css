@@ -603,11 +603,6 @@ window#waybar.empty #window {
   color: @dim;
 }
 
-/* Coupler's key lights bulb: warm when on */
-#custom-coupler.on {
-  color: @yellow;
-}
-
 #custom-power-menu {
   color: @dim;
 }

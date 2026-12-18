@@ -350,9 +350,8 @@ ALT = (
     "turns amber on the headset's low battery, and Connect in its drawer brings a soundbar in. Telegraph's bell turns "
     "red for a failed build; its drawer lists what came in, and clearing the build calms the bell. Do not disturb on "
     "the bell hides the song, then Lineside's camera shows a new shot and its drawer opens on the day's shots. The "
-    "desk drawer slides the key "
-    "lights and the power menu out of its arrow, the key lights warm the room, and both stay "
-    "in view when the drawer closes. The Timetable clock names the next meeting, its drawer starts a focus block, "
+    "desk drawer slides the power menu out of its arrow, and a right-click on Coupler's lamp warms the room with "
+    "the key lights. The Timetable clock names the next meeting, its drawer starts a focus block, "
     "then the clock turns amber and red to join."
 )
 
