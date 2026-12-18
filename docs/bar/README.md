@@ -121,6 +121,9 @@ whatever is still missing.
 3. Optionally give it a moment in the hero: add beats to `BEATS` in
    `story.py` (and widen `LOOP` if the story gets longer). A beat can zoom
    the camera to the module, click it, change states and show a caption.
+   Put it where the module sits in the bar: the tour runs left to right, and
+   `build.py` stops at a click or a panel that goes back. A ring at the top
+   left fills once over the loop, so a viewer sees how far along it is.
    Keep the camera to one move per app: frame the panel
    (`camera="panel:weather"`) before its lamp changes and stay there.
    A caption fades in and out on its own, never across another: it cuts to

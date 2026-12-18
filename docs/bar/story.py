@@ -1,6 +1,8 @@
 """The README hero's story: each app in the suite opens out of its place in
-the bar, left to right, with the small widgets and the desk drawer after
-the lamps.
+the bar, strictly left to right, so a viewer always knows where the tour goes
+next: the cover, the lamps, the audio pill, the desk pill (its drawer last)
+and the clock. The build stops at a beat that goes back. A ring at the top
+left (build.py's draw_ring) fills once over the loop.
 
 Each beat happens at `t` seconds into the loop and may:
 
@@ -37,7 +39,7 @@ desktop only for what happens out on it: dictation and the notification.
 
 from dataclasses import dataclass, field
 
-LOOP = 127.1  # seconds
+LOOP = 127.8  # seconds
 MOVE = 0.7  # camera travel time
 ZOOM = 2.3
 
@@ -137,7 +139,7 @@ BEATS: list[Beat] = [
     Beat(46.9, click="logbook:mark", look=("logbook", "marked"),
          caption=("Logbook", "Mark the moment to come back to")),
     Beat(48.4, click="logbook:stop", look=("logbook", "transcribing"),
-         set={"custom/logbook": "transcribing", "custom/telegraph": "quiet", "custom/tannoy": "podcast"},
+         set={"custom/logbook": "transcribing", "custom/telegraph": "one", "custom/tannoy": "podcast"},
          caption=("Logbook", "Stop: the transcript makes itself")),
     Beat(50.2, look=("logbook", "ready"), set={"custom/logbook": "mic"},
          caption=("Logbook", "ready to copy")),
@@ -147,123 +149,120 @@ BEATS: list[Beat] = [
          caption=("Dictation", "middle-click the lamp and talk; voxtype types where the cursor is")),
     Beat(54.1, set={"custom/logbook": "off"}),
 
-    # The notification arrives while the whole desktop is in view.
-    Beat(54.4, scene="toast", set={"custom/telegraph": "one"},
-         caption=("Notifications", "a Telegraph popup, in the drawers' colors")),
-
-    # Layover: the moon opens the idle line, and Hold keeps the screen on.
-    # It waits in the desk drawer while it is quiet, as the leaf and the
-    # clipboard do.
-    Beat(55.1, hover="custom/desk-handle", set={"group/desk-drawer": "open"}),
-    Beat(55.9, camera="panel:layover"),
-    Beat(56.5, scene="toast-dismiss"),
-    Beat(57.1, click="custom/layover", open=("layover", "now"),
-         caption=("Layover", "the idle line: a hack at 15 minutes, lock and screens off at an hour")),
-    Beat(59.3, click="layover:tab:hacks", look=("layover", "hacks"), set={"group/desk-drawer": "closed"},
-         caption=("Layover", "every hack, with what the wear test measured")),
-    Beat(61.1, click="layover:tab:now", look=("layover", "now"),
-         caption=("Layover", "Hold 1h keeps the screen on, and the moon steps into the bar in red")),
-    Beat(62.4, click="layover:hold:1h", look=("layover", "held"), set={"custom/layover": "held"}),
-    Beat(64.3, click="outside", close="layover"),
-
-    # Daypress: the leaf opens daily vector botanical wallpapers and the 12-month almanac.
-    Beat(64.6, camera="panel:daypress"),
-    Beat(65.8, hover="custom/desk-handle", set={"group/desk-drawer": "open"}),
-    Beat(66.9, click="custom/daypress", open=("daypress", "today"),
-         caption=("Daypress", "today's vector botanical plate graded to Nord with its Species Info Card")),
-    Beat(68.8, click="daypress:tab:calendar", look=("daypress", "calendar"), set={"group/desk-drawer": "closed"},
-         caption=("Daypress", "12 themed months with winter evergreens, cacti and ferns")),
-    Beat(70.2, click="outside", close="daypress"),
-
     # Tender: the spark shows Antigravity's 5h quota on reset, Lock API
     # stops paid calls before an agent falls back to Prepay, and the ledger
     # keeps every paid call.
-    Beat(70.5, camera="panel:tender"),
-    Beat(71.7, click="custom/tender", open=("tender", "cooldown"), set={"custom/tender": "on-reset"},
+    Beat(54.6, camera="panel:tender"),
+    Beat(55.8, click="custom/tender", open=("tender", "cooldown"), set={"custom/tender": "on-reset"},
          caption=("Tender", "amber while Antigravity's 5h image quota resets")),
-    Beat(73.2, click="tender:action:lock", look=("tender", "held"), set={"custom/tender": "on-reset-locked"},
+    Beat(57.3, click="tender:action:lock", look=("tender", "held"), set={"custom/tender": "on-reset-locked"},
          caption=("Tender", "Lock API cuts off paid calls in one click")),
-    Beat(74.8, click="tender:tab:ledger", look=("tender", "ledger"),
+    Beat(58.9, click="tender:tab:ledger", look=("tender", "ledger"),
          caption=("Tender", "exact token cost of every paid image call in the ledger")),
-    Beat(76.4, click="outside", close="tender"),
+    Beat(60.5, click="outside", close="tender"),
 
     # Points: the headset comes on and the sound follows it.
-    Beat(76.9, camera="panel:points"),
-    Beat(78.0, set={"custom/points": "headset"},
+    Beat(61.0, camera="panel:points"),
+    Beat(62.1, set={"custom/points": "headset"},
          caption=("Points", "the headset comes on and the sound goes to it")),
-    Beat(79.7, click="custom/points", open=("points", "mixer"),
+    Beat(63.8, click="custom/points", open=("points", "mixer"),
          caption=("Points", "every app and its volume; an agent's game stays muted")),
-    Beat(81.4, click="points:tab:devices", look=("points", "devices"),
+    Beat(65.5, click="points:tab:devices", look=("points", "devices"),
          caption=("Points", "every place sound can go, one click each")),
-    Beat(83.1, click="outside", close="points"),
+    Beat(67.2, click="outside", close="points"),
 
     # Coupler: the battery that runs out first, and Connect in the drawer.
-    Beat(83.5, camera="panel:coupler"),
-    Beat(84.3, set={"custom/coupler": "headset"},
+    Beat(67.6, camera="panel:coupler"),
+    Beat(68.4, set={"custom/coupler": "headset"},
          caption=("Coupler", "the battery that runs out first, amber when it needs a charge")),
-    Beat(86.2, click="custom/coupler", open=("coupler", "low"),
+    Beat(70.3, click="custom/coupler", open=("coupler", "low"),
          caption=("Coupler", "every device on the desk with its battery")),
-    Beat(87.8, click="coupler:connect:bar", look=("coupler", "joined"),
+    Beat(71.9, click="coupler:connect:bar", look=("coupler", "joined"),
          caption=("Coupler", "Connect brings the soundbar in")),
-    Beat(89.4, click="outside", close="coupler"),
+    Beat(73.5, click="outside", close="coupler"),
+
+    # The key lights are a right-click on the same lamp, and the popup comes
+    # while the whole desktop is in view, next door to the bell it lands in.
+    Beat(73.9, camera=(1.0, None)),
+    Beat(75.1, click="custom/coupler", scene="lights-on",
+         caption=("Coupler", "right-click sets both key lights to the camera preset")),
+    Beat(77.1, scene="toast", set={"custom/telegraph": "amber"},
+         caption=("Notifications", "a Telegraph popup, in the drawers' colors")),
+    Beat(78.7, scene="toast-dismiss"),
 
     # Telegraph: the bell turns red, and the drawer says what needs you.
-    Beat(89.8, camera="panel:telegraph"),
-    Beat(90.6, set={"custom/telegraph": "red"},
+    Beat(79.1, camera="panel:telegraph"),
+    Beat(79.9, set={"custom/telegraph": "red"},
          caption=("Telegraph", "red only when something needs you: the nightly build failed")),
-    Beat(92.3, click="custom/telegraph", open=("telegraph", "open"),
+    Beat(81.6, click="custom/telegraph", open=("telegraph", "open"),
          caption=("Telegraph", "what came in, grouped by app, searchable back 30 days")),
-    Beat(94.1, click="telegraph:x:41", look=("telegraph", "cleared"), set={"custom/telegraph": "amber"},
+    Beat(83.4, click="telegraph:x:41", look=("telegraph", "cleared"), set={"custom/telegraph": "amber"},
          caption=("Telegraph", "clear the one that mattered, and the bell calms")),
-    Beat(95.7, click="outside", close="telegraph"),
+    Beat(85.0, click="outside", close="telegraph"),
 
     # Do not disturb hides the song title, which makes room for the camera.
-    Beat(96.7, click="custom/telegraph", set={"custom/telegraph": "dnd"},
+    Beat(86.0, click="custom/telegraph", set={"custom/telegraph": "dnd"},
          caption=("Do not disturb", "right-click the bell: popups wait in the drawer, and the song title hides")),
-    Beat(97.2, set={"custom/tannoy": "hidden"}),
+    Beat(86.5, set={"custom/tannoy": "hidden"}),
 
     # Lineside: the shot just taken, on the shelf.
-    Beat(98.9, camera="panel:lineside"),
-    Beat(99.6, set={"custom/lineside": "frost"},
+    Beat(88.2, camera="panel:lineside"),
+    Beat(88.9, set={"custom/lineside": "frost"},
          caption=("Lineside", "Super+P takes a region in two clicks; amber while an agent waits for a shot")),
-    Beat(101.8, click="custom/lineside", open=("lineside", "open"), set={"custom/lineside": "seen"},
+    Beat(91.1, click="custom/lineside", open=("lineside", "open"), set={"custom/lineside": "seen"},
          caption=("Lineside", "today's shots, each named for the app it shows")),
-    Beat(104.2, click="outside", close="lineside"),
+    Beat(93.5, click="outside", close="lineside"),
+
+    # The desk: the moon, the leaf, the clipboard and the power menu wait
+    # behind the arrow. The next three stops are in there.
+    Beat(93.9, camera=(ZOOM, "custom/desk-handle")),
+    Beat(95.5, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
+         caption=("Desk", "quiet lamps wait behind the arrow, and step out when they have something to say")),
+
+    # Layover: the moon opens the idle line, and Hold keeps the screen on.
+    Beat(97.7, camera="panel:layover"),
+    Beat(98.9, click="custom/layover", open=("layover", "now"),
+         caption=("Layover", "the idle line: a hack at 15 minutes, lock and screens off at an hour")),
+    Beat(101.1, set={"group/desk-drawer": "closed"},
+         caption=("Layover", "Hold 1h keeps the screen on, and the moon steps into the bar in red")),
+    Beat(102.4, click="layover:hold:1h", look=("layover", "held"), set={"custom/layover": "held"}),
+    Beat(104.3, click="outside", close="layover"),
+
+    # Daypress: the leaf opens daily vector botanical wallpapers and the 12-month almanac.
+    Beat(104.6, camera="panel:daypress"),
+    Beat(105.8, hover="custom/desk-handle", set={"group/desk-drawer": "open"}),
+    Beat(106.9, click="custom/daypress", open=("daypress", "today"),
+         caption=("Daypress", "today's vector botanical plate graded to Nord with its Species Info Card")),
+    Beat(108.8, click="daypress:tab:calendar", look=("daypress", "calendar"), set={"group/desk-drawer": "closed"},
+         caption=("Daypress", "12 themed months with winter evergreens, cacti and ferns")),
+    Beat(110.2, click="outside", close="daypress"),
 
     # Concourse: the clipboard lamp, and the history Enter pastes from.
-    Beat(104.6, camera="panel:concourse"),
-    Beat(105.8, hover="custom/desk-handle", set={"group/desk-drawer": "open"}),
-    Beat(106.9, click="custom/concourse", open=("concourse", "clips"),
+    Beat(110.6, camera="panel:concourse"),
+    Beat(111.8, hover="custom/desk-handle", set={"group/desk-drawer": "open"}),
+    Beat(112.9, click="custom/concourse", open=("concourse", "clips"),
          caption=("Concourse", "the launcher's clipboard history: click a clip and it pastes where you were")),
-    Beat(108.7, click="concourse:row:0", close="concourse", set={"group/desk-drawer": "closed"}),
-
-    # The desk: the quiet lamps and the power menu wait behind the arrow. The
-    # key lights are a right-click on Coupler's lamp.
-    Beat(109.3, camera=(ZOOM, "custom/desk-handle")),
-    Beat(110.9, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
-         caption=("Desk", "quiet lamps wait behind the arrow, and step out when they have something to say")),
-    Beat(111.9, set={"group/desk-drawer": "closed"}),
-    Beat(113.1, click="custom/coupler", scene="lights-on",
-         caption=("Coupler", "right-click sets both key lights to the camera preset")),
+    Beat(114.7, click="concourse:row:0", close="concourse", set={"group/desk-drawer": "closed"}),
 
     # Timetable: the clock says what's next.
-    Beat(114.7, camera="panel:timetable"),
-    Beat(115.4, set={"custom/timetable": "next"},
+    Beat(115.4, camera="panel:timetable"),
+    Beat(116.1, set={"custom/timetable": "next"},
          caption=("Timetable", "the clock names the next meeting")),
-    Beat(116.9, click="custom/timetable", open=("timetable", "next"),
+    Beat(117.6, click="custom/timetable", open=("timetable", "next"),
          caption=("Timetable", "three zones, Join, and the day with its free gaps")),
-    Beat(118.7, click="timetable:focus", look=("timetable", "focus"), set={"custom/timetable": "focus"},
+    Beat(119.4, click="timetable:focus", look=("timetable", "focus"), set={"custom/timetable": "focus"},
          caption=("Timetable", "a focus block that ends before the next meeting")),
-    Beat(120.5, click="outside", close="timetable"),
-    Beat(120.9, camera=(ZOOM, "custom/timetable")),
-    Beat(121.6, set={"custom/timetable": "soon"},
-         caption=("Timetable", "amber 10 minutes out")),
-    Beat(123.1, set={"custom/timetable": "now"},
+    Beat(121.2, click="outside", close="timetable"),
+    Beat(121.6, camera=(ZOOM, "custom/timetable")),
+    Beat(122.3, set={"custom/timetable": "soon"},
+         caption=("Timetable", "amber once it is under 10 minutes away")),
+    Beat(122.9, hover="custom/timetable"),
+    Beat(123.8, set={"custom/timetable": "now"},
          caption=("Timetable", "red at start time; middle-click joins on workspace 2")),
-    Beat(124.7, camera=(1.0, None)),
+    Beat(125.4, camera=(1.0, None)),
 
     # Back to rest.
-    Beat(125.5, scene="lights-off",
+    Beat(126.2, scene="lights-off",
          set={
              "custom/timetable": "upcoming",
              "custom/telegraph": "quiet",

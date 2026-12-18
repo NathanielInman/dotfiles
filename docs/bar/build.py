@@ -23,6 +23,9 @@ out beside dot-files (see apps.py).
 """
 
 
+import html
+import math
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -246,7 +249,7 @@ def draw_desktop(svg: Svg, typing: tuple[float, float] | None):
     svg.add(f'<rect width="{W}" height="{H}" fill="url(#haze)"/>')
     # The editor, where dictation lands.
     fs, lh = 19, 35
-    ex, ey, ew, eh = 52, 46, 1060, 860
+    ex, ey, ew, eh = 104, 46, 1008, 860  # left of it, the ring
     window(svg, ex, ey, ew, eh, "~/Sites/ledger/src/retry.ts")
     K, Sg, N, F, C = VIOLET, GO, ORANGE, FROST, FAINT
     lines = [
@@ -358,6 +361,8 @@ def draw_caption(svg: Svg, captions, cam: Camera, closes: list[float]):
             label = f"{name}  "
             width = BOLD.width(label, fs) + REG.width(words, fs) + 36 * S
             x0 = (W - width) / 2
+            if x0 < RING_X + RING_R + 8 * S:
+                sys.exit(f"story.py: the caption at {t}s ({name}: {words}) is so long it runs into the ring; shorten it")
             svg.add(shown(0, FADE / 2))
             svg.add(f'<rect x="{x0:.1f}" y="{18 * S:.1f}" width="{width:.1f}" height="{36 * S:.1f}" rx="{18 * S:.1f}" '
                     f'fill="#101216" stroke="#3b4048"/></g>')
@@ -365,6 +370,41 @@ def draw_caption(svg: Svg, captions, cam: Camera, closes: list[float]):
             svg.text(x0 + 18 * S, 41 * S, label, fs, FROST, 700)
             svg.text(x0 + 18 * S + BOLD.width(label, fs), 41 * S, words, fs, FG)
         svg.add("</g>")
+
+
+RING_R = 22 * S  # 32 px across where GitHub shows the hero, level with the caption pill
+RING_X, RING_Y = 52.0, 36 * S  # in the gutter left of the editor
+
+
+def draw_ring(svg: Svg):
+    """Where the loop is: a ring at the top left that fills clockwise once
+    over the tour, stands full for a moment on the desk at rest, then
+    empties for the next time round. A still has no use for it."""
+    r = 14.5 * S
+    full = 2 * math.pi * r
+    svg.css.append("@media (prefers-reduced-motion: reduce) { .ring { display: none; } }")
+    done = T - 0.9
+    fill = svg.keyframes("stroke-dashoffset", [(0.0, f"{full:.2f}px"), (done, "0px"), (T, "0px")])
+    gone = svg.keyframes("opacity", [(0.0, "1"), (T - FADE, "1"), (T, "0")])
+    svg.add(f'<g class="ring" transform="translate({RING_X:.1f} {RING_Y:.1f})" fill="none" stroke-width="{5.5 * S:.1f}">'
+            f'<circle r="{RING_R:.1f}" fill="#101216" stroke="#3b4048" stroke-width="1"/>'
+            f'<circle r="{r:.1f}" stroke="#343941"/>'
+            f'<circle class="a" style="animation-name:{fill},{gone}" r="{r:.1f}" transform="rotate(-90)" stroke="{FROST}" '
+            f'stroke-dasharray="{full:.2f}" stroke-dashoffset="{full:.2f}"/></g>')
+
+
+def check_order():
+    """The tour walks the bar left to right: no click on a module, and no
+    panel, left of the one before it."""
+    order = [m for e in LEFT + RIGHT for m in e.mods]
+    last = None
+    for b in BEATS:
+        for m in (b.click, scenes.ANCHORS.get(b.open[0]) if b.open else None):
+            if m not in order:
+                continue
+            if last and order.index(m) < order.index(last):
+                sys.exit(f"story.py: the beat at {b.t}s goes back to {m}, left of {last}; the tour runs left to right")
+            last = m
 
 
 ALT = (
@@ -382,24 +422,80 @@ ALT = (
     "through the web sign-in and turns frost; the drawer shows the tunnel held, then stale when nothing gets through, and Reconnect brings it "
     "back. Logbook's lamp turns frost when Chrome takes the mic; its drawer records the meeting on air while do not "
     "disturb crosses out Telegraph's bell and hides the song, marks a moment and stops, and the transcript is ready "
-    "to copy; dictation types a comment into the editor and a Telegraph popup arrives. Points' lamp moves "
+    "to copy; dictation types a comment into the editor. Tender's spark turns amber while the image quota resets; its "
+    "drawer locks the paid API and lists what every call cost. Points' lamp moves "
     "to the headset when it comes on; its drawer mixes every app, then lists every output and input. Coupler's lamp "
-    "turns amber on the headset's low battery, and Connect in its drawer brings a soundbar in. Telegraph's bell turns "
+    "turns amber on the headset's low battery, Connect in its drawer brings a soundbar in, and a right-click on the "
+    "lamp warms the room with the key lights. A Telegraph popup arrives and the bell turns "
     "red for a failed build; its drawer lists what came in, and clearing the build calms the bell. Do not disturb on "
     "the bell hides the song, then Lineside's camera shows a new shot and its drawer opens on the day's shots. The "
-    "desk drawer slides the quiet lamps (the moon, the leaf and the clipboard) and the power menu out of its arrow, and a right-click on Coupler's lamp warms the room with "
-    "the key lights. The Timetable clock names the next meeting, its drawer starts a focus block, "
-    "then the clock turns amber and red to join."
+    "desk drawer slides the quiet lamps and the power menu out of its arrow: Layover's moon opens the idle line, and "
+    "a hold moves it into the bar in red; Daypress's leaf opens today's botanical wallpaper and its calendar; "
+    "Concourse's clipboard opens the history and pastes a clip. The Timetable clock names the next meeting, its drawer "
+    "starts a focus block, then the clock turns amber and red to join. A ring at the top left fills once over the tour."
 )
+
+
+class Cursor:
+    """The pointer, in screen space. Between clicks it stays on what it last
+    touched, zooming with the desktop around it, and leaves just in time for
+    the next one: a slow drift across a long gap points at whatever it passes
+    while the caption is about something else."""
+    TRAVEL = 0.7  # seconds from one target to the next, when there is room
+    REST = (W * 0.66, H * 0.42)
+
+    def __init__(self, clicks, cam: Camera):
+        self.cam = cam
+        # (reaches the target, leaves it, where it is on screen when reached)
+        self.stays = [(0.0, 0.3, self.REST)]
+        for t, p, _ in clicks:
+            self.stays.append((t - 0.5, t + 0.3, p))
+        self.stays.append((T - 0.6, T, self.REST))
+        for i, (a, b, p) in enumerate(self.stays[:-1]):
+            self.stays[i] = (a, max(b, self.stays[i + 1][0] - self.TRAVEL), p)
+
+    def leaves(self, t: float) -> float:
+        """When it leaves the target it is on at t."""
+        return next(b for a, b, _ in self.stays if a <= t <= b)
+
+    def held(self, i: int, t: float) -> tuple[float, float]:
+        """Stay i's target at t, moved by the camera since, on the picture."""
+        a, _, (x, y) = self.stays[i]
+        z, tx, ty = self.cam.at(a)
+        x, y = self.cam.to_screen((x - tx) / z, (y - ty) / z, t)
+        return (min(max(x, 8), W - 24), min(max(y, 8), H - 12))
+
+    def at(self, t: float) -> tuple[float, float]:
+        i = max(i for i, (a, _, _) in enumerate(self.stays) if a <= t + 1e-9)
+        x, y = self.held(i, t)
+        _, b, _ = self.stays[i]
+        if t <= b or i + 1 == len(self.stays):
+            return (x, y)
+        a, _, (nx, ny) = self.stays[i + 1]
+        k = ease((t - b) / (a - b))
+        return (x + (nx - x) * k, y + (ny - y) * k)
+
+    def points(self):
+        times = {0.0, T}
+        for (a, b, _), (n, _, _) in zip(self.stays, self.stays[1:]):
+            times |= {a, b, n} | {b + (n - b) * k / 10 for k in range(11)}
+        times |= {s + MOVE * k / 10 for s, _ in self.cam.moves[1:] for k in range(11)}
+        last, out = -1.0, []
+        for t in sorted(times):
+            if t - last > 0.01:
+                out.append((t, self.at(t)))
+                last = t
+        return out
 
 
 def hero() -> str:
     svg = Svg(T)
     svg.css.append(scenes.css())
     BAR.overlap_check()
+    check_order()
     panels = Panels()
     cam = Camera(panels)
-    touches, clicks, captions, times = [], [], [], {}
+    touched, clicks, captions, times = [], [], [], {}
     for b in BEATS:
         if b.scene:
             times.setdefault(b.scene, []).append(b.t)
@@ -409,7 +505,7 @@ def hero() -> str:
             if target == "outside":
                 p = panels.beside(b, cam)
             elif isinstance(target, str) and target in ALL:
-                touches.append((b.t, target))
+                touched.append((b.t, target))
                 x, w = layout(b.t - 0.01)[0][target]
                 if not w:
                     sys.exit(f"story.py: a click on {target} at {b.t}s, when it is not in the bar")
@@ -434,6 +530,15 @@ def hero() -> str:
             if t - 0.5 < start + MOVE - 1e-6 and start < t + 0.3 - 1e-6:
                 sys.exit(f"story.py: the click at {t}s happens while the camera moves ({start}s to "
                          f"{start + MOVE:.1f}s); start the camera by {t - 0.5 - MOVE:.1f}s or click later")
+    cursor = Cursor(clicks, cam)
+    # A module is lit for as long as the cursor is on it: until it leaves, or
+    # until a change in the bar moves the module out from under it.
+    touches = []
+    for t, m in touched:
+        x, w = layout(t - 0.01)[0][m]
+        on = lambda box: box[0] <= x + w / 2 <= box[0] + box[1]  # noqa: E731
+        moved = [k for k in TIMES if k > t + 0.45 and not on(layout(k)[0][m])]
+        touches.append((t, m, min([cursor.leaves(t), *moved])))
     one = lambda k: (times.get(k) or [None])[0]  # noqa: E731
 
     svg.add('<defs>'
@@ -479,15 +584,10 @@ def hero() -> str:
     svg.add("</g>")
 
     draw_caption(svg, captions, cam, [o.t_close for o in panels.openings])
+    draw_ring(svg)
 
     # The cursor and its clicks, in screen space.
-    rest = (W * 0.66, H * 0.42)
-    cpts = [(0.0, rest)]
-    for t, p, _ in clicks:
-        cpts += [(t - 0.5, p), (t + 0.3, p)]
-    # It waits for the last caption to go before it heads home.
-    cpts += [(T - 2.4, cpts[-1][1]), (T - 0.6, rest)]
-    name = svg.keyframes("transform", [(t, f"translate({x:.1f}px, {y:.1f}px)") for t, (x, y) in cpts])
+    name = svg.keyframes("transform", [(t, f"translate({x:.1f}px, {y:.1f}px)") for t, (x, y) in cursor.points()])
     for t, (x, y), ripple in clicks:
         if not ripple:
             continue
@@ -495,7 +595,7 @@ def hero() -> str:
         op = svg.keyframes("opacity", [(0, "0"), (t - 0.01, "0"), (t, ".9"), (t + 0.45, "0")])
         svg.add(f'<circle class="a" style="animation-name:{rip},{op};transform-box:fill-box;transform-origin:center" opacity="0" '
                 f'cx="{x:.1f}" cy="{y:.1f}" r="{16 * S:.1f}" fill="none" stroke="{FROST}" stroke-width="{2.5 * S:.1f}"/>')
-    sx, sy = next((p for t, p in reversed(cpts) if t <= STILL), rest)
+    sx, sy = cursor.at(STILL)
     svg.add(f'<g class="a" style="animation-name:{name}" transform="translate({sx:.1f} {sy:.1f})">'
             f'<path transform="scale({S:.3f})" d="M0,0 L0,22 L6,17 L10,26 L14,24 L10,15 L18,15 Z" fill="#eceff4" '
             'stroke="#1d2024" stroke-width="1.4" stroke-linejoin="round"/></g>')
@@ -589,7 +689,9 @@ def readme() -> str:
             print(f"README.md has no {name} markers; skipped it")
         else:
             text = out
-    return text
+    # The hero's alt text is what the hero says about itself.
+    alt = html.escape(ALT)
+    return re.sub(r'(<img src="Pictures/bar/hero\.svg"[^>]* alt=")[^"]*', lambda m: m[1] + alt, text, count=1)
 
 
 def pictures() -> dict[Path, str]:

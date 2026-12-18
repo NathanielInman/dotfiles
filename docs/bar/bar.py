@@ -462,9 +462,10 @@ class Timeline:
             svg.add(f'<rect class="a" style="animation-name:{name}" opacity="{1 if at(ivs, self.still) else 0}" '
                     f'x="{x + .5:.1f}" y="{y + .5:.1f}" width="{w - 1:.1f}" height="{h - 1:.1f}" rx="{rx}" fill="{fill}"{line}/>')
 
-    def draw(self, svg: Svg, touches: list[tuple[float, str]] = ()):
+    def draw(self, svg: Svg, touches: list[tuple] = ()):
         """The whole bar. `touches` are (seconds, module) moments the cursor
-        is on a module: each gets waybar's hover feedback around it."""
+        is on a module: each gets waybar's hover feedback around it, until
+        the cursor leaves when a third item says when that is."""
         lays = [(t, self.layout(t)) for t in self.times]
         # The pills.
         for e in LEFT + RIGHT:
@@ -490,14 +491,21 @@ class Timeline:
                 name = svg.keyframes("opacity", visible_points(ivs, fade=CUT, loop=self.loop))
                 svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(ivs, self.still) else 0}">')
             # Hover feedback around each click or hover on this module.
-            for t, target in touches:
+            for t, target, *leaves in touches:
                 if target == m.name:
+                    off, dark = (leaves[0], leaves[0] + 0.12) if leaves else (t + 0.45, t + 0.57)
                     # It follows the module's width when the click changes it.
-                    was = self.layout(t - 0.01)[0][m.name][1]
-                    now = self.layout(t)[0][m.name][1]
-                    lit = [(t - 0.4, "0"), (t - 0.28, "1"), (t + 0.45, "1"), (t + 0.57, "0")]
-                    spans = [(was, lit)] if was == now else [
-                        (was, lit[:2] + [(t, "1"), (t + CUT, "0")]), (now, [(t, "0"), (t + CUT, "1")] + lit[2:])]
+                    lit = [(t - 0.4, "0"), (t - 0.28, "1"), (off, "1"), (dark, "0")]
+                    widths = [(t - 0.4, self.layout(t - 0.01)[0][m.name][1])]
+                    for k in self.times:
+                        w = self.layout(k)[0][m.name][1]
+                        if t <= k < off and w != widths[-1][1]:
+                            widths.append((k, w))
+                    spans = []
+                    for i, (start, w) in enumerate(widths):
+                        pts = lit[:2] if i == 0 else [(start, "0"), (start + CUT, "1")]
+                        end = widths[i + 1][0] if i + 1 < len(widths) else None
+                        spans.append((w, pts + (lit[2:] if end is None else [(end, "1"), (end + CUT, "0")])))
                     for w, pts in spans:
                         if w:
                             name = svg.keyframes("opacity", pts)

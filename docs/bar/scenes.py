@@ -15,7 +15,7 @@ from functools import cache
 
 import apps
 from herokit.scene import Placed, draw_panel
-from svgkit import FROST, Svg, visible_points
+from svgkit import FROST, Svg, fit, visible_points
 
 PULSE_CSS = (
     ".pulse { animation: pulse 1.4s ease-in-out infinite; }\n"
@@ -178,7 +178,8 @@ TOAST_DEFS = ""
 def toast(svg: Svg, x: float, y: float, appear: float, dismiss: float, still: float):
     """A Telegraph popup, as Telegraph's crates/telegraph-board/src/style.css
     draws the normal urgency: the drawers' panel with a frost edge on the
-    left, the app's name small and dim over the summary and the body."""
+    left, the app's name small and dim over the summary and the body. It is
+    the message Telegraph's drawer lists a moment later."""
     move = svg.keyframes("transform", [
         (0.0, "translateX(48px)"), (appear, "translateX(48px)"), (appear + 0.25, "translateX(0px)"),
         (dismiss, "translateX(0px)"), (dismiss + 0.3, "translateX(64px)"),
@@ -191,9 +192,10 @@ def toast(svg: Svg, x: float, y: float, appear: float, dismiss: float, still: fl
     svg.add(f'<path d="M13,0.5 H3.5 V{TOAST_H - 0.5} H13" fill="none" stroke="{FROST}" stroke-opacity=".75" stroke-width="3"/>')
     # The app's icon.
     svg.add('<rect x="14" y="16" width="48" height="48" rx="10" fill="#2e3440"/>')
-    svg.text(38, 50, "\uf198", 26, "#e01e5a", 400, "middle")
-    svg.text(74, 28, "SLACK", 10.5, "#616e88", 700)
-    svg.text(74, 50, "#deploys", 14.5, "#eceff4", 700)
-    svg.text(74, 72, "storefront 4.2 is on staging", 13.5, "#d8dee9")
+    svg.text(38, 50, "\U000f066f", 26, "#5865f2", 400, "middle")
+    svg.text(74, 28, "DISCORD", 10.5, "#616e88", 700)
+    svg.text(74, 50, "Ada Okafor", 14.5, "#eceff4", 700)
+    body = fit("Lunch at the usual place? I can book for 12:30.", 13.5, TOAST_W - 74 - 18)
+    svg.text(74, 72, body, 13.5, "#d8dee9")
     svg.text(TOAST_W - 18, 28, "\U000f0156", 13, "#616e88", 400, "middle")
     svg.add("</g></g>")
