@@ -242,3 +242,23 @@ def fit(s: str, size: float, room: float, weight: int = 400) -> str:
     while s and width(s + "\u2026", size, weight) > room:
         s = s[:-1]
     return s.rstrip() + "\u2026"
+
+
+RING_R = 22  # its disc, on a 1200 px picture: 32 px across where GitHub shows one
+
+
+def draw_ring(svg: Svg, x: float, y: float, s: float = 1.0):
+    """Where the loop is, for a viewer who came in halfway: a ring centered on
+    (x, y) that fills clockwise once over the loop, stands full for a moment,
+    then empties for the next time round. `s` is the picture's width over
+    1200. A still has no use for it."""
+    r = 14.5 * s
+    full = 2 * math.pi * r
+    svg.css.append("@media (prefers-reduced-motion: reduce) { .ring { display: none; } }")
+    fill = svg.keyframes("stroke-dashoffset", [(0.0, f"{full:.2f}px"), (svg.loop - 0.9, "0px"), (svg.loop, "0px")])
+    gone = svg.keyframes("opacity", [(0.0, "1"), (svg.loop - 0.24, "1"), (svg.loop, "0")])
+    svg.add(f'<g class="ring" transform="translate({x:.1f} {y:.1f})" fill="none" stroke-width="{5.5 * s:.1f}">'
+            f'<circle r="{RING_R * s:.1f}" fill="#101216" stroke="#3b4048" stroke-width="1"/>'
+            f'<circle r="{r:.1f}" stroke="#343941"/>'
+            f'<circle class="a" style="animation-name:{fill},{gone}" r="{r:.1f}" transform="rotate(-90)" stroke="{FROST}" '
+            f'stroke-dasharray="{full:.2f}" stroke-dashoffset="{full:.2f}"/></g>')

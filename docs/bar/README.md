@@ -334,8 +334,10 @@ it still has to draw it).
 
 `hero.window(x, y, w, h, title)` draws a window with the suite hero's
 chrome; its contents go through `hero.svg.text(...)` in desk coordinates.
-`hero.render()` returns the finished SVG: pure CSS animation, so GitHub
-plays it in an `<img>`, and a still at `still` for reduced motion.
+`hero.render()` draws the ring that fills once over the loop in the top left
+corner (keep text out of the first 43 px each way) and returns the finished
+SVG: pure CSS animation, so GitHub plays it in an `<img>`, and a still at
+`still` for reduced motion.
 
 ### Checking a hero against its drawer
 

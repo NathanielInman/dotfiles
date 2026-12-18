@@ -24,7 +24,6 @@ out beside dot-files (see apps.py).
 
 
 import html
-import math
 import re
 import sys
 from dataclasses import replace
@@ -47,7 +46,7 @@ from bar import (  # noqa: E402
 from story import BEATS, DICTATED, LOOP, MOVE, ZOOM  # noqa: E402
 from svgkit import (  # noqa: E402
     BG0, BG1, BOLD, CUT, DIM, FAINT, FG, FROST, GO, ORANGE, REG, VIOLET, WIN, WIN_BAR, WIN_LINE,
-    Svg, at, esc, visible_points,
+    RING_R, Svg, at, draw_ring, esc, visible_points,
 )
 
 OUT = ROOT / "Pictures/bar"
@@ -361,7 +360,7 @@ def draw_caption(svg: Svg, captions, cam: Camera, closes: list[float]):
             label = f"{name}  "
             width = BOLD.width(label, fs) + REG.width(words, fs) + 36 * S
             x0 = (W - width) / 2
-            if x0 < RING_X + RING_R + 8 * S:
+            if x0 < RING_X + (RING_R + 8) * S:
                 sys.exit(f"story.py: the caption at {t}s ({name}: {words}) is so long it runs into the ring; shorten it")
             svg.add(shown(0, FADE / 2))
             svg.add(f'<rect x="{x0:.1f}" y="{18 * S:.1f}" width="{width:.1f}" height="{36 * S:.1f}" rx="{18 * S:.1f}" '
@@ -372,25 +371,9 @@ def draw_caption(svg: Svg, captions, cam: Camera, closes: list[float]):
         svg.add("</g>")
 
 
-RING_R = 22 * S  # 32 px across where GitHub shows the hero, level with the caption pill
-RING_X, RING_Y = 52.0, 36 * S  # in the gutter left of the editor
-
-
-def draw_ring(svg: Svg):
-    """Where the loop is: a ring at the top left that fills clockwise once
-    over the tour, stands full for a moment on the desk at rest, then
-    empties for the next time round. A still has no use for it."""
-    r = 14.5 * S
-    full = 2 * math.pi * r
-    svg.css.append("@media (prefers-reduced-motion: reduce) { .ring { display: none; } }")
-    done = T - 0.9
-    fill = svg.keyframes("stroke-dashoffset", [(0.0, f"{full:.2f}px"), (done, "0px"), (T, "0px")])
-    gone = svg.keyframes("opacity", [(0.0, "1"), (T - FADE, "1"), (T, "0")])
-    svg.add(f'<g class="ring" transform="translate({RING_X:.1f} {RING_Y:.1f})" fill="none" stroke-width="{5.5 * S:.1f}">'
-            f'<circle r="{RING_R:.1f}" fill="#101216" stroke="#3b4048" stroke-width="1"/>'
-            f'<circle r="{r:.1f}" stroke="#343941"/>'
-            f'<circle class="a" style="animation-name:{fill},{gone}" r="{r:.1f}" transform="rotate(-90)" stroke="{FROST}" '
-            f'stroke-dasharray="{full:.2f}" stroke-dashoffset="{full:.2f}"/></g>')
+# Where the loop is (svgkit.draw_ring), level with the caption pill and in the
+# gutter left of the editor.
+RING_X, RING_Y = 52.0, 36 * S
 
 
 def check_order():
@@ -584,7 +567,7 @@ def hero() -> str:
     svg.add("</g>")
 
     draw_caption(svg, captions, cam, [o.t_close for o in panels.openings])
-    draw_ring(svg)
+    draw_ring(svg, RING_X, RING_Y, S)
 
     # The cursor and its clicks, in screen space.
     name = svg.keyframes("transform", [(t, f"translate({x:.1f}px, {y:.1f}px)") for t, (x, y) in cursor.points()])

@@ -17,9 +17,14 @@ from dataclasses import dataclass, field
 
 import bar
 from bar import BAR_CY, BAR_H, BAR_Y, H, W
-from svgkit import BG0, BG1, CUT, DIM, FROST, WIN, WIN_BAR, WIN_LINE, Svg, at, swap_points, visible_points
+from svgkit import BG0, BG1, CUT, DIM, FROST, WIN, WIN_BAR, WIN_LINE, Svg, at, draw_ring, swap_points, visible_points
 
 from .ui import Drawn
+
+# The ring that shows how far the loop is sits tight in the top left corner, a
+# little smaller than the suite hero's, so it stays off the titles of windows
+# that start there.
+RING = 0.84
 
 # Every app hero's canvas. 16:9 like the desk, so the camera shows a true
 # crop of it.
@@ -505,6 +510,7 @@ class Hero:
         svg.body += self.pressed
         svg.body += self.over
         svg.add("</g>")
+        draw_ring(svg, 24, 24, RING)
         self._draw_cursor(svg)
         return svg.render(CANVAS_W, CANVAS_H, self.alt, made_by=self.made_by)
 
