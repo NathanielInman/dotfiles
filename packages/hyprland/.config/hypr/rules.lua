@@ -3,7 +3,6 @@
 -- Simple floating dialogs
 for _, class in ipairs({
   "gnome-calendar",
-  "galculator",
   "pavucontrol",
   "blueman-manager",
   "yad",

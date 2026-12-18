@@ -16,7 +16,7 @@ hl.bind(mod .. " + P", hl.dsp.exec_cmd("~/.local/bin/lineside region"), { descri
 hl.bind(mod .. " + CTRL + P", hl.dsp.exec_cmd("~/.local/bin/lineside monitor --focused"), { description = "Screenshot this monitor · capture print fullscreen lineside" })
 hl.bind(mod .. " + E", hl.dsp.exec_cmd("thunar"), { description = "File manager · thunar folders explorer browse" })
 hl.bind(mod .. " + V", hl.dsp.exec_cmd("~/.local/bin/concourse files"), { description = "Find files · concourse search open" })
-hl.bind(mod .. " + C", hl.dsp.exec_cmd("galculator"), { description = "Calculator · galculator math" })
+hl.bind(mod .. " + C", hl.dsp.exec_cmd("~/.local/bin/concourse calc"), { description = "Calculator · concourse math sum" })
 -- Clipboard history: Concourse's daemon records it (concourse.service), the box shows it
 hl.bind(mod .. " + ALT + V", hl.dsp.exec_cmd("~/.local/bin/concourse clip"), { description = "Clipboard history · paste copy yank clip" })
 hl.bind(mod .. " + N", hl.dsp.exec_cmd("~/.local/bin/telegraph toggle"), { description = "Notifications drawer · notification history alerts telegraph" })
