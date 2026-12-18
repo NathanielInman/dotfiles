@@ -143,50 +143,50 @@
     }
   },
   "image#tannoy-art": {
-    "exec": "~/.local/bin/tannoy art",
+    "exec": "tannoy art",
     "size": 18,
     "interval": "once",
     "signal": 12,
-    "on-click": "~/.local/bin/tannoy toggle",
+    "on-click": "tannoy toggle",
     "tooltip": false
   },
   // Click opens the drawer (scrub, podcast skips, player pick, output),
   // right-click skips, middle-click pauses, scrolling seeks 5 seconds
   "custom/tannoy": {
-    "exec": "~/.local/bin/tannoy bar",
+    "exec": "tannoy bar",
     "max-length": 48,
     "return-type": "json",
     "restart-interval": 5,
-    "on-click": "~/.local/bin/tannoy toggle",
-    "on-click-right": "~/.local/bin/tannoy next",
-    "on-click-middle": "~/.local/bin/tannoy play-pause",
-    "on-scroll-up": "~/.local/bin/tannoy seek +5",
-    "on-scroll-down": "~/.local/bin/tannoy seek -5",
+    "on-click": "tannoy toggle",
+    "on-click-right": "tannoy next",
+    "on-click-middle": "tannoy play-pause",
+    "on-scroll-up": "tannoy seek +5",
+    "on-scroll-down": "tannoy seek -5",
     "tooltip": true
   },
   // Points (~/Sites/points, config in packages/points): the output by name
   // and its volume, amber when sound goes nowhere. Click opens the mixer,
   // right-click the devices, middle-click mutes, scroll changes the volume.
   "custom/points": {
-    "exec": "~/.local/bin/points bar",
+    "exec": "points bar",
     "max-length": 32,
     "return-type": "json",
     "restart-interval": 5,
-    "on-click": "~/.local/bin/points toggle",
-    "on-click-right": "~/.local/bin/points toggle --view devices",
-    "on-click-middle": "~/.local/bin/points mute --quiet",
-    "on-scroll-up": "~/.local/bin/points vol +2 --quiet",
-    "on-scroll-down": "~/.local/bin/points vol -2 --quiet",
+    "on-click": "points toggle",
+    "on-click-right": "points toggle --view devices",
+    "on-click-middle": "points mute --quiet",
+    "on-scroll-up": "points vol +2 --quiet",
+    "on-scroll-down": "points vol -2 --quiet",
     "tooltip": true
   },
 
   "custom/roundhouse": {
-    "exec": "~/.local/bin/rh bar",
+    "exec": "rh bar",
     "max-length": 28,
     "return-type": "json",
     "restart-interval": 5,
-    "on-click": "~/.local/bin/rh toggle",
-    "on-click-right": "~/.local/bin/rh toggle --tab storage",
+    "on-click": "rh toggle",
+    "on-click-right": "rh toggle --tab storage",
     "tooltip": true
   },
   // Coupler (~/Sites/coupler, config in packages/coupler): the battery that
@@ -196,12 +196,12 @@
   // drawer (devices with Connect, the key lights and their presets, the
   // log), right-click toggles the key lights.
   "custom/coupler": {
-    "exec": "~/.local/bin/coupler bar",
+    "exec": "coupler bar",
     "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",
-    "on-click": "~/.local/bin/coupler toggle",
-    "on-click-right": "~/.local/bin/coupler light toggle",
+    "on-click": "coupler toggle",
+    "on-click-right": "coupler light toggle",
     "tooltip": true
   },
   // Telegraph (~/Sites/telegraph): the notification daemon's bell, at the
@@ -212,13 +212,13 @@
   // opens the drawer, right-click toggles do not disturb, middle-click
   // dismisses everything unread.
   "custom/telegraph": {
-    "exec": "~/.local/bin/telegraph bar",
+    "exec": "telegraph bar",
     "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",
-    "on-click": "~/.local/bin/telegraph toggle",
-    "on-click-right": "~/.local/bin/telegraph dnd toggle",
-    "on-click-middle": "~/.local/bin/telegraph clear",
+    "on-click": "telegraph toggle",
+    "on-click-right": "telegraph dnd toggle",
+    "on-click-middle": "telegraph clear",
     "tooltip": true
   },
   // Lineside (~/Sites/lineside, config in packages/lineside): screenshots.
@@ -226,12 +226,12 @@
   // while an agent waits for one (`lineside request`). Click opens the
   // shelf, right-click takes a region (Super+P does too).
   "custom/lineside": {
-    "exec": "~/.local/bin/lineside bar",
+    "exec": "lineside bar",
     "max-length": 16,
     "restart-interval": 5,
     "return-type": "json",
-    "on-click": "~/.local/bin/lineside toggle",
-    "on-click-right": "~/.local/bin/lineside region",
+    "on-click": "lineside toggle",
+    "on-click-right": "lineside region",
     "tooltip": true
   },
   // The launcher for a mouse, and for the day Super+D slips your mind: the
@@ -240,7 +240,7 @@
   "custom/launcher": {
     "format": "\uf002",
     "tooltip-format": "Apps, tasks, files, windows: Super+D",
-    "on-click": "~/.local/bin/concourse toggle"
+    "on-click": "concourse toggle"
   },
   // Concourse (~/Sites/concourse): the launcher (Super+D) and the clipboard
   // history its daemon keeps. The clipboard is dim while what you copy is
@@ -248,21 +248,21 @@
   // red when the watcher is down. Click opens the history,
   // right-click pauses it for 30 minutes or resumes it.
   "custom/concourse": {
-    "exec": "~/.config/waybar/scripts/lamp.sh quiet recording,off ~/.local/bin/concourse bar",
+    "exec": "~/.config/waybar/scripts/lamp.sh quiet recording,off concourse bar",
     "max-length": 16,
     "restart-interval": 5,
     "return-type": "json",
-    "on-click": "~/.local/bin/concourse toggle clip",
-    "on-click-right": "~/.local/bin/concourse clip toggle",
+    "on-click": "concourse toggle clip",
+    "on-click-right": "concourse clip toggle",
     "tooltip": true
   },
   "custom/concourse#lit": {
-    "exec": "~/.config/waybar/scripts/lamp.sh lit recording,off ~/.local/bin/concourse bar",
+    "exec": "~/.config/waybar/scripts/lamp.sh lit recording,off concourse bar",
     "max-length": 16,
     "restart-interval": 5,
     "return-type": "json",
-    "on-click": "~/.local/bin/concourse toggle clip",
-    "on-click-right": "~/.local/bin/concourse clip toggle",
+    "on-click": "concourse toggle clip",
+    "on-click-right": "concourse clip toggle",
     "tooltip": true
   },
   // Timetable (~/Sites/timetable, config in packages/timetable): the clock
@@ -272,13 +272,13 @@
   // blocks), right-click opens it on the month, middle-click joins the
   // current or next meeting on workspace 2.
   "custom/timetable": {
-    "exec": "~/.local/bin/timetable bar",
+    "exec": "timetable bar",
     "max-length": 64,
     "return-type": "json",
     "restart-interval": 5,
-    "on-click": "~/.local/bin/timetable toggle",
-    "on-click-right": "~/.local/bin/timetable toggle --month",
-    "on-click-middle": "~/.local/bin/timetable join",
+    "on-click": "timetable toggle",
+    "on-click-right": "timetable toggle --month",
+    "on-click-middle": "timetable join",
     "tooltip": true
   },
   "group/pill-tray": {
@@ -323,13 +323,13 @@
   // buttons connect and disconnect), right-click opens it on Checks,
   // middle-click checks now.
   "custom/tablet": {
-    "exec": "~/.local/bin/tablet bar",
+    "exec": "tablet bar",
     "max-length": 28,
     "return-type": "json",
     "restart-interval": 5,
-    "on-click": "~/.local/bin/tablet toggle",
-    "on-click-right": "~/.local/bin/tablet toggle --tab checks",
-    "on-click-middle": "~/.local/bin/tablet check"
+    "on-click": "tablet toggle",
+    "on-click-right": "tablet toggle --tab checks",
+    "on-click-middle": "tablet check"
   },
   // Logbook (~/Sites/logbook): one On Air lamp for the mic. Dim while
   // nothing listens, frost while another app (Zoom, Chrome) has the mic,
@@ -339,13 +339,13 @@
   // screen-record.sh. Click opens the drawer, right-click stops every
   // recording, middle-click dictates.
   "custom/logbook": {
-    "exec": "~/.local/bin/logbook bar",
+    "exec": "logbook bar",
     "max-length": 28,
     "return-type": "json",
     "restart-interval": 5,
-    "on-click": "~/.local/bin/logbook toggle",
-    "on-click-right": "~/.local/bin/logbook stop",
-    "on-click-middle": "~/.local/bin/logbook dictate",
+    "on-click": "logbook toggle",
+    "on-click-right": "logbook stop",
+    "on-click-middle": "logbook dictate",
     "tooltip": true
   },
   // Layover (~/Sites/layover): the screensaver's idle line, which replaced
@@ -355,23 +355,23 @@
   // line, the hacks with their wear numbers, the history), middle-click
   // starts the saver now, right-click holds everything for an hour.
   "custom/layover": {
-    "exec": "~/.config/waybar/scripts/lamp.sh quiet armed,dark ~/.local/bin/layover bar",
+    "exec": "~/.config/waybar/scripts/lamp.sh quiet armed,dark layover bar",
     "max-length": 28,
     "return-type": "json",
     "restart-interval": 5,
-    "on-click": "~/.local/bin/layover toggle",
-    "on-click-middle": "~/.local/bin/layover now",
-    "on-click-right": "~/.local/bin/layover hold 1h",
+    "on-click": "layover toggle",
+    "on-click-middle": "layover now",
+    "on-click-right": "layover hold 1h",
     "tooltip": true
   },
   "custom/layover#lit": {
-    "exec": "~/.config/waybar/scripts/lamp.sh lit armed,dark ~/.local/bin/layover bar",
+    "exec": "~/.config/waybar/scripts/lamp.sh lit armed,dark layover bar",
     "max-length": 28,
     "return-type": "json",
     "restart-interval": 5,
-    "on-click": "~/.local/bin/layover toggle",
-    "on-click-middle": "~/.local/bin/layover now",
-    "on-click-right": "~/.local/bin/layover hold 1h",
+    "on-click": "layover toggle",
+    "on-click-middle": "layover now",
+    "on-click-right": "layover hold 1h",
     "tooltip": true
   },
   // Daypress (~/Sites/daypress): daily vector botanical wallpaper engine. The
@@ -379,23 +379,23 @@
   // apply error. Click opens the Daypress drawer (Today, Calendar, Catalog),
   // right-click skips to the next in-season plate, middle-click toggles pin.
   "custom/daypress": {
-    "exec": "~/.config/waybar/scripts/lamp.sh quiet armed ~/.local/bin/daypress bar",
+    "exec": "~/.config/waybar/scripts/lamp.sh quiet armed daypress bar",
     "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",
-    "on-click": "~/.local/bin/daypress toggle",
-    "on-click-right": "~/.local/bin/daypress next",
-    "on-click-middle": "~/.local/bin/daypress pin",
+    "on-click": "daypress toggle",
+    "on-click-right": "daypress next",
+    "on-click-middle": "daypress pin",
     "tooltip": true
   },
   "custom/daypress#lit": {
-    "exec": "~/.config/waybar/scripts/lamp.sh lit armed ~/.local/bin/daypress bar",
+    "exec": "~/.config/waybar/scripts/lamp.sh lit armed daypress bar",
     "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",
-    "on-click": "~/.local/bin/daypress toggle",
-    "on-click-right": "~/.local/bin/daypress next",
-    "on-click-middle": "~/.local/bin/daypress pin",
+    "on-click": "daypress toggle",
+    "on-click-right": "daypress next",
+    "on-click-middle": "daypress pin",
     "tooltip": true
   },
 
@@ -405,13 +405,13 @@
   // on cooldown. Click toggles the drawer, middle-click locks/unlocks paid
   // API calls, right-click opens AI Studio billing.
   "custom/tender": {
-    "exec": "~/.local/bin/tender bar",
+    "exec": "tender bar",
     "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",
-    "on-click": "~/.local/bin/tender toggle",
-    "on-click-middle": "~/.local/bin/tender lock-toggle",
-    "on-click-right": "~/.local/bin/tender open-billing",
+    "on-click": "tender toggle",
+    "on-click-middle": "tender lock-toggle",
+    "on-click-right": "tender open-billing",
     "tooltip": true
   },
   // Switchyard (~/Sites/switchyard, tasks in packages/switchyard): the board of
@@ -421,12 +421,12 @@
   // and leaves the module empty if it exits (killed, or a crash), so
   // restart-interval starts it again after 5 seconds.
   "custom/switchyard": {
-    "exec": "~/.local/bin/yard bar",
+    "exec": "yard bar",
     "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",
-    "on-click": "~/.local/bin/yard toggle",
-    "on-click-right": "~/.local/bin/yard ack",
+    "on-click": "yard toggle",
+    "on-click-right": "yard ack",
     "tooltip": true
   },
   // Waybill (~/Sites/waybill, config in packages/waybill): the task list. The
@@ -434,12 +434,12 @@
   // open, then amber with how many. Click opens the Desk drawer above it,
   // right-click opens the board.
   "custom/waybill": {
-    "exec": "~/.local/bin/waybill bar",
+    "exec": "waybill bar",
     "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",
-    "on-click": "~/.local/bin/waybill toggle",
-    "on-click-right": "~/.local/bin/waybill-board",
+    "on-click": "waybill toggle",
+    "on-click-right": "waybill-board",
     "tooltip": true
   },
   // Signal Box (credential-broker, settings in ~/.config/broker/board.toml):
@@ -458,7 +458,7 @@
   },
   "custom/power-menu": {
     "format": "⏻",
-    "on-click": "~/.local/bin/concourse toggle power",
+    "on-click": "concourse toggle power",
     "tooltip-format": "Power menu"
   }
 }

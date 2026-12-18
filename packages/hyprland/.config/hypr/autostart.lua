@@ -20,7 +20,7 @@ hl.on("hyprland.start", function()
   -- Batteries, Bluetooth and the key lights are Coupler's: coupler.service
   -- under graphical-session.target, in place of blueman-applet.
   hl.exec_cmd("awww-daemon")
-  hl.exec_cmd("sleep 1 && ~/.local/bin/daypress apply")
+  hl.exec_cmd("sleep 1 && daypress apply")
   -- Idle (the saver at 15 minutes, lock and screens off at an hour) is
   -- Layover's: layover.service under graphical-session.target.
   -- The volume pop-up is Points': points.service under graphical-session.target.
@@ -38,5 +38,5 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("~/.config/hypr/scripts/neovide-autostart.sh ~/Sites/notes/dt_frontend_todos.md", { workspace = "5 silent" })
   -- Waybill (~/Sites/waybill) is the task board and lives on workspace 6 for
   -- good; the bar lamp and its drawer bring this same window forward
-  hl.exec_cmd("~/.local/bin/waybill-board", { workspace = "6 silent" })
+  hl.exec_cmd("waybill-board", { workspace = "6 silent" })
 end)

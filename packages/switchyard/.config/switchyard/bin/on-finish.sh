@@ -27,7 +27,7 @@
 # YARD_ENDED. Its output lands in ~/.local/state/switchyard/hooks.log.
 set -uo pipefail
 
-WAYBILL="${WAYBILL:-$HOME/.local/bin/waybill}"
+WAYBILL="${WAYBILL:-waybill}"
 BATCHER="${YARD_BATCHER:-http://192.168.1.51:30199/yard}"
 ref="yard:$YARD_TASK"
 

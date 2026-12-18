@@ -3,4 +3,4 @@
 
 [output]
 # The player's Change button opens Points' devices.
-command = "~/.local/bin/points pick"
+command = "points pick"

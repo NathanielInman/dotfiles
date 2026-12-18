@@ -3,5 +3,5 @@
 # dunst's or mako's. dbus-broker starts the unit; Exec is for dbus-daemon.
 [D-BUS Service]
 Name=org.freedesktop.Notifications
-Exec=/usr/bin/sh -c 'exec "$HOME/.local/bin/telegraph" daemon'
+Exec=/usr/bin/telegraph daemon
 SystemdService=telegraph.service
