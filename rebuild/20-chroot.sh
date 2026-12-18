@@ -224,6 +224,14 @@ do_snapper() {
             mv "$s.keep" "$s"
         fi
     fi
+    if [[ ! -f /etc/snapper/configs/home ]]; then
+        snapper --no-dbus -c home create-config /home
+        # An undo for the last week. Older than that is the home backup's
+        # job, and monthly snapshots would pin every deleted download.
+        sed -i -e 's/^TIMELINE_LIMIT_DAILY=.*/TIMELINE_LIMIT_DAILY="7"/' \
+            -e 's/^TIMELINE_LIMIT_\(WEEKLY\|MONTHLY\|QUARTERLY\|YEARLY\)=.*/TIMELINE_LIMIT_\1="0"/' \
+            /etc/snapper/configs/home
+    fi
     grep SNAPPER_CONFIGS /etc/conf.d/snapper
 }
 
@@ -277,7 +285,7 @@ step critical home "Own ~/Sites, /data, /scratch; ~/.cache subvolume" do_home
 step minor login "tty1 autologin, editor, PAM keyring, nsswitch, lock root" do_login
 step minor rime "Rime automount in fstab" do_rime
 step minor docker "Docker data root on scratch" do_docker
-step minor snapper "Snapper configs for / and ~/Sites" do_snapper
+step minor snapper "Snapper configs for /, /home and ~/Sites" do_snapper
 step minor units "Enable system services" do_units
 step minor udev_rules "Titan key and ZSA keyboard udev rules" do_udev_rules
 step critical user_phase "Dot-files, shell, AUR as $U (30-chroot-user.sh)" do_user_phase

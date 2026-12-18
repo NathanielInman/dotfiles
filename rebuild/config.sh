@@ -45,7 +45,8 @@ fi
 
 : "${SYSTEM_UNITS:=systemd-networkd systemd-resolved systemd-timesyncd pcscd.socket bluetooth \
 cronie docker.socket fstrim.timer paccache.timer systemd-oomd \
-snapper-timeline.timer snapper-cleanup.timer btrfs-scrub@-.timer btrfs-scrub@data.timer}"
+snapper-timeline.timer snapper-cleanup.timer btrfs-scrub@-.timer btrfs-scrub@data.timer \
+fwupd-refresh.timer}"
 
 # Rime (TrueNAS SMB share): Claude token, backups, rebuild logs.
 : "${RIME_SHARE:=//192.168.1.51/private}"
