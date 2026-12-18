@@ -29,14 +29,14 @@ back in its default state, and every panel closed, by the end of the loop.
 The camera settles once per app. Frame the panel before its lamp changes
 ("panel:<name>" works ahead of the opening) and stay there through the
 lamp, the panel and its clicks; go from one app straight to the next. Zoom
-on a module only when the beat has no panel (the volume, the desk) or the
+on a module only when the beat has no panel (the desk) or the
 lamp tells several beats on its own (Tablet connecting). Show the whole
 desktop only for what happens out on it: dictation and the notification.
 """
 
 from dataclasses import dataclass, field
 
-LOOP = 90.4  # seconds
+LOOP = 108.8  # seconds
 MOVE = 0.7  # camera travel time
 ZOOM = 2.3
 
@@ -180,46 +180,75 @@ BEATS: list[Beat] = [
          caption=("Tender", "exact token cost of every paid image call in the ledger")),
     Beat(68.8, click="outside", close="tender"),
 
-    # Audio.
-    Beat(69.3, camera=(ZOOM, "custom/points")),
-    Beat(70.6, set={"custom/points": "headset"},
+    # Points: the headset comes on and the sound follows it.
+    Beat(69.3, camera="panel:points"),
+    Beat(70.4, set={"custom/points": "headset"},
          caption=("Points", "the headset comes on and the sound goes to it")),
-    Beat(71.6, camera=(ZOOM, "custom/coupler")),
-    Beat(72.0, set={"custom/coupler": "low"},
+    Beat(71.6, click="custom/points", open=("points", "mixer"),
+         caption=("Points", "every app and its volume; an agent's game stays muted")),
+    Beat(73.3, click="points:tab:devices", look=("points", "devices"),
+         caption=("Points", "every place sound can go, one click each")),
+    Beat(75.0, click="outside", close="points"),
+
+    # Coupler: the battery that runs out first, and Connect in the drawer.
+    Beat(75.4, camera="panel:coupler"),
+    Beat(76.2, set={"custom/coupler": "headset"},
          caption=("Coupler", "the battery that runs out first, amber when it needs a charge")),
+    Beat(77.4, click="custom/coupler", open=("coupler", "low"),
+         caption=("Coupler", "every device on the desk with its battery")),
+    Beat(79.0, click="coupler:connect:bar", look=("coupler", "joined"),
+         caption=("Coupler", "Connect brings the soundbar in")),
+    Beat(80.6, click="outside", close="coupler"),
+
+    # Telegraph: the bell turns red, and the drawer says what needs you.
+    Beat(81.0, camera="panel:telegraph"),
+    Beat(81.8, set={"custom/telegraph": "red"},
+         caption=("Telegraph", "red only when something needs you: the nightly build failed")),
+    Beat(83.0, click="custom/telegraph", open=("telegraph", "open"), scene="toast-dismiss",
+         caption=("Telegraph", "what came in, grouped by app, searchable back 30 days")),
+    Beat(84.8, click="telegraph:x:41", look=("telegraph", "cleared"), set={"custom/telegraph": "amber"},
+         caption=("Telegraph", "clear the one that mattered, and the bell calms")),
+    Beat(86.4, click="outside", close="telegraph"),
+
+    # Do not disturb hides the song title, which makes room for the camera.
+    Beat(87.2, click="custom/telegraph", set={"custom/telegraph": "dnd"},
+         caption=("Do not disturb", "right-click the bell: popups wait in the drawer, and the song title hides")),
+    Beat(87.7, set={"custom/tannoy": "hidden"}),
+
+    # Lineside: the shot just taken, on the shelf.
+    Beat(88.8, camera="panel:lineside", set={"custom/lineside": "frost"},
+         caption=("Lineside", "Super+P takes a region in two clicks; amber while an agent waits for a shot")),
+    Beat(90.4, click="custom/lineside", open=("lineside", "open"), set={"custom/lineside": "seen"},
+         caption=("Lineside", "today's shots, each named for the app it shows")),
+    Beat(92.8, click="outside", close="lineside"),
 
     # The desk: plain toggles wait behind the arrow, and what is on stays
     # in view when it closes.
-    Beat(72.5, camera=(ZOOM, "custom/desk-handle")),
-    Beat(73.7, click="custom/telegraph", set={"custom/telegraph": "one-dnd"}, scene="toast-dismiss",
-         caption=("Do not disturb", "right-click the bell: popups wait in the drawer, and the song title hides")),
-    Beat(74.2, set={"custom/tannoy": "hidden"}),
-    Beat(75.0, set={"custom/lineside": "fresh"},
-         caption=("Lineside", "Super+P takes a region in two clicks; amber while an agent waits for a shot")),
-    Beat(76.4, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
+    Beat(93.2, camera=(ZOOM, "custom/desk-handle")),
+    Beat(94.8, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
          caption=("Desk", "the key lights and the power menu wait behind the arrow")),
-    Beat(77.6, click="custom/coupler#lights", set={"custom/coupler#lights": "on", "custom/coupler#lit": "on"},
+    Beat(96.0, click="custom/coupler#lights", set={"custom/coupler#lights": "on", "custom/coupler#lit": "on"},
          scene="lights-on", caption=("Key lights", "both Elgato lights to the camera preset in one click")),
-    Beat(78.6, hover="custom/timetable", set={"group/desk-drawer": "closed"},
+    Beat(97.0, hover="custom/timetable", set={"group/desk-drawer": "closed"},
          caption=("Desk", "whatever is on stays in view when the drawer closes")),
 
     # Timetable: the clock says what's next.
-    Beat(79.6, camera="panel:timetable", set={"custom/timetable": "next"},
+    Beat(98.0, camera="panel:timetable", set={"custom/timetable": "next"},
          caption=("Timetable", "the clock names the next meeting")),
-    Beat(81.0, click="custom/timetable", open=("timetable", "next"),
+    Beat(99.4, click="custom/timetable", open=("timetable", "next"),
          caption=("Timetable", "three zones, Join, and the day with its free gaps")),
-    Beat(82.8, click="timetable:focus", look=("timetable", "focus"), set={"custom/timetable": "focus"},
+    Beat(101.2, click="timetable:focus", look=("timetable", "focus"), set={"custom/timetable": "focus"},
          caption=("Timetable", "a focus block that ends before the next meeting")),
-    Beat(84.6, click="outside", close="timetable"),
-    Beat(85.0, camera=(ZOOM, "custom/timetable")),
-    Beat(85.6, set={"custom/timetable": "soon"},
+    Beat(103.0, click="outside", close="timetable"),
+    Beat(103.4, camera=(ZOOM, "custom/timetable")),
+    Beat(104.0, set={"custom/timetable": "soon"},
          caption=("Timetable", "amber 10 minutes out")),
-    Beat(86.7, set={"custom/timetable": "now"},
+    Beat(105.1, set={"custom/timetable": "now"},
          caption=("Timetable", "red at start time; middle-click joins on workspace 2")),
-    Beat(88.0, camera=(1.0, None)),
+    Beat(106.4, camera=(1.0, None)),
 
     # Back to rest.
-    Beat(88.8, scene="lights-off",
+    Beat(107.2, scene="lights-off",
          set={
              "custom/timetable": "upcoming",
              "custom/coupler#lights": "off",

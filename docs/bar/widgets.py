@@ -94,6 +94,9 @@ WIDGETS: dict[str, Widget] = {
         states={"ledger": State("~/Sites/ledger"), "storefront": State("nate@FROSTYARCH:~/Sites/storefront"),
                 # Logbook's hero: meeting notes in Neovide.
                 "notes": State("~/Sites/notes"),
+                # Tannoy's hero: a title short enough to leave its drawer, which
+                # opens far left, room in the view.
+                "home-ledger": State("~/ledger"),
                 # Signal Box's hero: broker's request window, focused while it asks.
                 "request": State("broker request"),
                 # Switchyard's hero: the file a failed build points into.

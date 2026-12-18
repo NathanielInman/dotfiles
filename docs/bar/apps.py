@@ -270,6 +270,16 @@ def telegraph(state: str) -> Look:
     return Look(svg, tg["DRAWER_W"], h, {k: tg["center"](v) for k, v in spots.items()})
 
 
+# ------------------------------------------------------------ Points
+
+def points(tab: str) -> Look:
+    """The Points drawer on "mixer" (the headset, the mic and the apps) or
+    "devices" (every output and input)."""
+    pt = app("points")
+    svg, h, spots = pt["draw_drawer"]({"mixer": pt["ON"], "devices": pt["DEVICES"]}[tab])
+    return Look(svg, pt["DRAWER_W"], h, {k: pt["center"](v) for k, v in spots.items()})
+
+
 # ------------------------------------------------------------ Coupler
 
 def coupler(state: str) -> Look:
