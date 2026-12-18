@@ -43,7 +43,7 @@ from bar import (  # noqa: E402
 )
 from story import BEATS, DICTATED, LOOP, MOVE, ZOOM  # noqa: E402
 from svgkit import (  # noqa: E402
-    BG0, BG1, BOLD, DIM, FAINT, FG, FROST, GO, ORANGE, REG, VIOLET, WIN, WIN_BAR, WIN_LINE,
+    BG0, BG1, BOLD, CUT, DIM, FAINT, FG, FROST, GO, ORANGE, REG, VIOLET, WIN, WIN_BAR, WIN_LINE,
     Svg, at, esc, visible_points,
 )
 
@@ -51,7 +51,8 @@ OUT = ROOT / "Pictures/bar"
 README = ROOT / "README.md"
 
 T = LOOP
-STILL = 5.0  # the moment shown with reduced motion: Roundhouse's drawer
+STILL = 8.4  # the moment shown with reduced motion: Roundhouse's drawer
+FADE = 0.24  # a caption coming or going
 S = W / 1200  # captions and the cursor read at the size the old 1200 px hero had
 
 
@@ -272,9 +273,16 @@ def draw_desktop(svg: Svg, typing: tuple[float, float] | None):
         if parts is None:
             if typing:
                 t0, t1 = typing
-                full = REG.width("  " + DICTATED, fs)
+                # A letter at a time: a clip that grows smoothly slices them.
+                line = "  " + DICTATED
+                full = REG.width(line, fs) + 1
+                typed, was = [(0, "0px"), (t0, "0px")], "0px"
+                for n in range(3, len(line) + 1):
+                    t, now = t0 + (t1 - t0) * (n - 2) / len(DICTATED), f"{REG.width(line[:n], fs):.1f}px"
+                    typed += [(t, was), (t + CUT, now)]
+                    was = now
                 svg.add('<clipPath id="typed"><rect class="a" style="animation-name:'
-                        + svg.keyframes("width", [(0, "0px"), (t0, "0px"), (t1, f"{full:.0f}px"), (T - 2.4, f"{full:.0f}px"), (T - 2.2, "0px")])
+                        + svg.keyframes("width", typed + [(T - 4, was), (T - 4 + CUT, "0px")])
                         + f'" x="{ex + 78}" y="{y - 20}" width="{full if t1 <= STILL else 0:.0f}" height="30"/></clipPath>')
                 svg.add('<g clip-path="url(#typed)">')
                 svg.text(ex + 78, y, "  " + DICTATED, fs, DIM)
@@ -301,23 +309,48 @@ def draw_desktop(svg: Svg, typing: tuple[float, float] | None):
         y += 34
 
 
-def draw_caption(svg: Svg, captions, cam: Camera):
+def read_time(name: str, words: str) -> float:
+    """The least time a caption is up, its fades included."""
+    return round(max(1.5, 0.6 + 0.1 * len(f"{name} {words}".split())), 1)
+
+
+def draw_caption(svg: Svg, captions, cam: Camera, closes: list[float]):
     """Zoomed in on a module, a title card in the dimmed space above the
-    bar; otherwise a pill at the top, over the desktop or above a panel."""
+    bar; otherwise a pill at the top, over the desktop or above a panel.
+
+    A caption goes with what it describes: when its panel closes, when the
+    camera moves on, or after 4.2 s. One that follows straight on replaces it
+    with a cut. Only the first and last of a run fade, the pill before its
+    words and the words before the pill, so the words never mix with what is
+    under them."""
+    ends = []
+    for i, (t, name, _) in enumerate(captions):
+        for start, _ in cam.moves[1:]:
+            if start - 1e-6 < t < start + MOVE - 1e-6:
+                sys.exit(f"story.py: the caption at {t}s ({name}) comes while the camera moves; give it at {start + MOVE:.1f}s")
+        # (the moment it is gone)
+        ends.append(min([t + 4.2, T] + [s for s, _ in cam.moves[1:] if s > t] + [c + FADE for c in closes if c > t]
+                        + [c[0] for c in captions[i + 1:i + 2]]))
     for i, (t, name, words) in enumerate(captions):
-        end = captions[i + 1][0] if i + 1 < len(captions) else T
-        end = min(end, t + 4.2)
-        # A caption leaves when the camera moves on, so a title card never
-        # outlives its zoom.
-        moves = [s for s, _ in cam.moves[1:] if s > t + 0.5]
-        if moves:
-            end = min(end, moves[0] + 0.2)
-        vis = svg.keyframes("opacity", visible_points([(t, end)], fade=0.25))
-        svg.add(f'<g class="a" style="animation-name:{vis}" opacity="{1 if t <= STILL < end else 0}">')
+        end = ends[i]
+        need = read_time(name, words)
+        if end - t < need - 1e-6:
+            sys.exit(f"story.py: the caption at {t}s ({name}: {words}) is up for {end - t:.1f}s; give it {need:.1f}s")
+        follows = i > 0 and ends[i - 1] > t - 1e-6
+        followed = i + 1 < len(captions) and end > captions[i + 1][0] - 1e-6
+
+        def shown(late: float, early: float) -> str:
+            """Fades in over the part of FADE after `late`, out by `early` before the end."""
+            pts = [(0, "0"), (t, "0"), (t + CUT, "1")] if follows else [(0, "0"), (t + late, "0"), (t + FADE - early, "1")]
+            pts += [(end, "1"), (end + CUT, "0")] if followed else [(end - FADE + early, "1"), (end - late, "0")]
+            return (f'<g class="a" style="animation-name:{svg.keyframes("opacity", pts)}" '
+                    f'opacity="{1 if t <= STILL < end else 0}">')
+
         z, _, ty = cam.at(t + MOVE)
         if cam.bar_zoom(t + 0.01):
             bar_top = BAR_Y * z + ty
             cy = bar_top / 2 + 10
+            svg.add(shown(0, 0))
             svg.text(W / 2, cy - 10 * S, name, 34 * S, FROST, 700, "middle")
             svg.text(W / 2, cy + 30 * S, words, 20 * S, FG, 400, "middle")
         else:
@@ -325,8 +358,10 @@ def draw_caption(svg: Svg, captions, cam: Camera):
             label = f"{name}  "
             width = BOLD.width(label, fs) + REG.width(words, fs) + 36 * S
             x0 = (W - width) / 2
+            svg.add(shown(0, FADE / 2))
             svg.add(f'<rect x="{x0:.1f}" y="{18 * S:.1f}" width="{width:.1f}" height="{36 * S:.1f}" rx="{18 * S:.1f}" '
-                    f'fill="#101216" fill-opacity=".88" stroke="#3b4048"/>')
+                    f'fill="#101216" stroke="#3b4048"/></g>')
+            svg.add(shown(FADE / 2, 0))
             svg.text(x0 + 18 * S, 41 * S, label, fs, FROST, 700)
             svg.text(x0 + 18 * S + BOLD.width(label, fs), 41 * S, words, fs, FG)
         svg.add("</g>")
@@ -388,12 +423,12 @@ def hero() -> str:
             clicks.append((b.t, p, ripple))
         if b.caption:
             captions.append((b.t, *b.caption))
-    # The cursor gets 0.5 s to reach a target and stays 0.3 s after the
-    # click, with the picture still: a click whose approach overlaps the last
+    # The cursor is on its target 0.5 s before the click and stays 0.3 s
+    # after it, which leaves at least 0.2 s to travel (less is a teleport), with the picture still: a click whose approach overlaps the last
     # one, or that the camera is still moving under, reads as a twitch.
     for (t0, _, _), (t1, _, _) in zip(clicks, clicks[1:]):
-        if t1 - 0.5 < t0 + 0.3 - 1e-6:
-            sys.exit(f"story.py: the click at {t1}s comes {t1 - t0:.1f}s after the one at {t0}s; leave at least 0.8s")
+        if t1 - 0.5 < t0 + 0.5 - 1e-6:
+            sys.exit(f"story.py: the click at {t1}s comes {t1 - t0:.1f}s after the one at {t0}s; leave at least 1s")
     for t, _, _ in clicks:
         for start, _ in cam.moves[1:]:
             if t - 0.5 < start + MOVE - 1e-6 and start < t + 0.3 - 1e-6:
@@ -418,12 +453,23 @@ def hero() -> str:
         z, tx, ty = cam.at(t)
         pts.append((t, f"translate({tx:.2f}px, {ty:.2f}px) scale({z:.4f})"))
     move = svg.keyframes("transform", pts)
-    svg.add(f'<g class="a" style="animation-name:{move};transform-origin:0 0">')
+    z, tx, ty = cam.at(STILL)
+    camera = (f'<g class="a" style="animation-name:{move};transform-origin:0 0" '
+              f'transform="translate({tx:.2f} {ty:.2f}) scale({z:.4f})">')
+    svg.add(camera)
     typing = (one("type"), one("type") + 1.4) if one("type") is not None else None
     draw_desktop(svg, typing)
     # The desktop dims as the camera closes in.
-    dim = svg.keyframes("opacity", [(t, f"{min(0.72, 0.72 * (cam.at(t)[0] - 1) / (ZOOM - 1)):.3f}") for t in samples])
-    svg.add(f'<rect class="a" style="animation-name:{dim}" opacity="0" x="-{W}" y="-{H}" width="{3 * W}" height="{2 * H + BAR_Y - 6}" fill="{BG1}"/>')
+    dimmed = lambda t: f"{min(0.72, 0.72 * (cam.at(t)[0] - 1) / (ZOOM - 1)):.3f}"  # noqa: E731
+    dim = svg.keyframes("opacity", [(t, dimmed(t)) for t in samples])
+    svg.add(f'<rect class="a" style="animation-name:{dim}" opacity="{dimmed(STILL)}" x="-{W}" y="-{H}" width="{3 * W}" height="{2 * H + BAR_Y - 6}" fill="{BG1}"/>')
+    # The room lights up with the key lights: the desktop, not the bar or the
+    # panels, which are screens of their own. It stays put as the camera moves.
+    if one("lights-on") is not None:
+        on, off = one("lights-on"), one("lights-off") or T - 1
+        name = svg.keyframes("opacity", visible_points([(on, off)], fade=0.5))
+        svg.add(f'</g><rect class="a" style="animation-name:{name}" opacity="0" width="{W}" height="{H}" fill="url(#warm)"/>')
+        svg.add(camera)
     BAR.draw(svg, touches)
     panels.draw(svg)
     # Telegraph's popup, top right where it puts them.
@@ -432,20 +478,15 @@ def hero() -> str:
         scenes.toast(svg, W - 14 - scenes.TOAST_W, 14, one("toast"), gone, STILL)
     svg.add("</g>")
 
-    # The room lights up with the key lights.
-    if one("lights-on") is not None:
-        on, off = one("lights-on"), one("lights-off") or T - 1
-        name = svg.keyframes("opacity", visible_points([(on, off)], fade=0.5))
-        svg.add(f'<rect class="a" style="animation-name:{name}" opacity="0" width="{W}" height="{H}" fill="url(#warm)"/>')
-
-    draw_caption(svg, captions, cam)
+    draw_caption(svg, captions, cam, [o.t_close for o in panels.openings])
 
     # The cursor and its clicks, in screen space.
     rest = (W * 0.66, H * 0.42)
     cpts = [(0.0, rest)]
     for t, p, _ in clicks:
         cpts += [(t - 0.5, p), (t + 0.3, p)]
-    cpts.append((T - 0.6, rest))
+    # It waits for the last caption to go before it heads home.
+    cpts += [(T - 2.4, cpts[-1][1]), (T - 0.6, rest)]
     name = svg.keyframes("transform", [(t, f"translate({x:.1f}px, {y:.1f}px)") for t, (x, y) in cpts])
     for t, (x, y), ripple in clicks:
         if not ripple:

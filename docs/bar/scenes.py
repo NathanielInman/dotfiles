@@ -10,11 +10,12 @@ size, anchored at its bottom edge like the GTK layer surfaces are: a
 taller state grows upward.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 
 import apps
-from svgkit import FROST, Svg, at, swap_points, visible_points
+from herokit.scene import Placed, draw_panel
+from svgkit import FROST, Svg, visible_points
 
 PULSE_CSS = (
     ".pulse { animation: pulse 1.4s ease-in-out infinite; }\n"
@@ -72,7 +73,7 @@ LOOKS = {
     "logbook": {k: (lambda k=k: apps.logbook(k)) for k in ("mic", "onair", "marked", "transcribing", "ready")},
     "tablet": {k: (lambda k=k: apps.tablet(k)) for k in ("off", "signin", "held", "stale", "reconnected", "checks")},
     "waybill": {k: (lambda k=k: apps.waybill(k)) for k in ("asked", "ruled")},
-    "layover": {k: (lambda k=k: apps.layover(k)) for k in ("now", "hacks", "history")},
+    "layover": {k: (lambda k=k: apps.layover(k)) for k in ("now", "held", "hacks", "history")},
     "daypress": {k: (lambda k=k: apps.daypress(k)) for k in ("today", "calendar", "catalog")},
     "tender": {k: (lambda k=k: apps.tender(k)) for k in ("cooldown", "held", "api", "locked", "ledger")},
     "points": {k: (lambda k=k: apps.points(k)) for k in ("mixer", "devices")},
@@ -150,55 +151,22 @@ def place_window(screen_w: float, top: float, w: float, h: float) -> Place:
     return Place(x, top + h, (x + w / 2, top + h / 2))
 
 
-def spring(svg: Svg, opens: list[tuple[float, float]], p: Place, still: float) -> None:
-    """Opens a group that springs out of the anchor for each (open, close)."""
-    pts = [(0.0, "translateY(18px) scale(.05)")]
-    for o, c in opens:
-        pts += [
-            (o, "translateY(18px) scale(.05)"), (o + 0.1, "translateY(8px) scale(.55)"),
-            (o + 0.2, "translateY(2px) scale(.92)"), (o + 0.3, "translateY(-1px) scale(1.03)"),
-            (o + 0.45, "translateY(0px) scale(.99)"), (o + 0.6, "translateY(0px) scale(1)"),
-            (c, "translateY(0px) scale(1)"), (c + 0.3, "translateY(14px) scale(.4)"),
-            (c + 0.31, "translateY(18px) scale(.05)"),
-        ]
-    move = svg.keyframes("transform", pts)
-    show = svg.keyframes("opacity", visible_points([(o, c + 0.28) for o, c in opens], fade=0.12, loop=svg.loop))
-    ox, oy = p.origin
-    on = 1 if at(opens, still) else 0
-    svg.add(f'<g class="a" style="animation-name:{move},{show};transform-origin:{ox:.1f}px {oy:.1f}px" opacity="{on}">')
-
-
-def shown_during(svg: Svg, spans, still: float, fade=0.18):
-    name = svg.keyframes("opacity", visible_points(spans, fade=fade, loop=svg.loop))
-    svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(spans, still) else 0}">')
-
-
 _drawn = 0
 
 
 def panel(svg: Svg, o: Opening, p: Place, still: float) -> None:
-    """One opening: springs open, crossfades between its looks (each at the
-    same bottom edge), and folds back into its anchor."""
+    """One opening, with the motion every app hero's drawer has (herokit's,
+    read from bar-anchor): it unfolds out of its anchor, cuts between its
+    looks (each at the same bottom edge) and folds back."""
     global _drawn
-    spring(svg, [(o.t_open, o.t_close)], p, still)
-    svg.add(f'<g font-family="{apps.FONT}">')
-    for i, (when, key) in enumerate(o.looks):
-        until = o.looks[i + 1][0] if i + 1 < len(o.looks) else o.t_close + 0.4
-        lk = look(o.panel, key)
+    looks = []
+    for when, key in o.looks:
         _drawn += 1
-        body = apps.scoped(lk.svg, f"p{_drawn}")
-        if len(o.looks) > 1:
-            # The first look is there from the start, so the spring opens
-            # on it; the last stays through the fold.
-            last = i + 1 == len(o.looks)
-            span = [(0.0 if i == 0 else when, svg.loop if last else until)]
-            name = svg.keyframes("opacity", swap_points(when, until, 0.14, i == 0, last))
-            svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(span, still) else 0}">')
-        else:
-            svg.add("<g>")
-        svg.add(f'<g transform="translate({p.x:.1f},{p.bottom - lk.h:.1f})">{body}</g>')
-        svg.add("</g>")
-    svg.add("</g></g>")
+        lk = look(o.panel, key)
+        looks.append((when, replace(lk, svg=apps.scoped(lk.svg, f"p{_drawn}"))))
+    svg.add(f'<g font-family="{apps.FONT}">')
+    draw_panel(svg, Placed(p.x, p.bottom, p.origin, looks, o.t_open, o.t_close), still)
+    svg.add("</g>")
 
 
 # ------------------------------------------------------------ Telegraph

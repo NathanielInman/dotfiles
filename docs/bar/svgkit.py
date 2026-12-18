@@ -5,6 +5,7 @@ import base64
 import html
 import io
 import logging
+import math
 import os
 import re
 from pathlib import Path
@@ -31,6 +32,13 @@ SUBST = {"\u23f3": "\U000f051f", "\u23fa": "\U000f044a"}
 
 def shown(s: str) -> str:
     return "".join(SUBST.get(c, c) for c in s)
+
+
+# A change that snaps: two points this close together step from one value to
+# the next (Svg.hold) instead of blending.
+CUT = 0.001
+# The closest two keyframes get to each other, in seconds.
+STEP = 0.0005
 
 
 class Font:
@@ -91,6 +99,11 @@ def esc(s: str) -> str:
 class Svg:
     def __init__(self, loop: float):
         self.loop = loop
+        # Enough decimals that keyframes STEP apart print as different
+        # percentages. Two that round to the same one merge, and the hard cut
+        # they made becomes a ramp from the keyframe before: on a 113 s loop
+        # at three decimals, panels faded away over their whole opening.
+        self.digits = max(3, math.ceil(-math.log10(STEP / loop * 100)))
         self.body: list[str] = []
         self.css: list[str] = []
         self.chars = {"bar": set(), "bold": set()}
@@ -108,6 +121,16 @@ class Svg:
             f'text-anchor="{anchor}"{extra}>{esc(s)}</text>'
         )
 
+    def percent(self, t: float) -> str:
+        return f"{max(0.0, min(100.0, t / self.loop * 100)):.{self.digits}f}%"
+
+    @staticmethod
+    def hold(pts, i: int) -> str:
+        """The timing that makes point i step, not blend, to the next one
+        when the next one is a CUT away."""
+        cut = i + 1 < len(pts) and pts[i + 1][0] - pts[i][0] <= CUT + 1e-6
+        return " animation-timing-function: step-end;" if cut else ""
+
     def keyframes(self, prop: str, points: list[tuple[float, str]]) -> str:
         """Linear keyframes through (seconds, value) points; returns the name."""
         self.n += 1
@@ -119,10 +142,10 @@ class Svg:
         if pts[-1][0] < self.loop:
             pts.append((self.loop, pts[-1][1]))
         frames, last = [], -1.0
-        for t, v in pts:
-            t = max(t, last + 0.0005)  # strictly increasing
+        for i, (t, v) in enumerate(pts):
+            t = max(t, last + STEP)  # strictly increasing
             last = t
-            frames.append(f"{max(0.0, min(100.0, t / self.loop * 100)):.3f}% {{ {prop}: {v}; }}")
+            frames.append(f"{self.percent(t)} {{ {prop}: {v};{self.hold(pts, i)} }}")
         self.css.append(f"@keyframes {name} {{ {' '.join(frames)} }}")
         return name
 
@@ -137,11 +160,11 @@ class Svg:
         if pts[-1][0] < self.loop:
             pts.append((self.loop, pts[-1][1]))
         rows, last = [], -1.0
-        for t, decls in pts:
-            t = max(t, last + 0.0005)
+        for i, (t, decls) in enumerate(pts):
+            t = max(t, last + STEP)
             last = t
             body = "; ".join(f"{k}: {v}" for k, v in decls.items())
-            rows.append(f"{max(0.0, min(100.0, t / self.loop * 100)):.3f}% {{ {body}; }}")
+            rows.append(f"{self.percent(t)} {{ {body};{self.hold(pts, i)} }}")
         self.css.append(f"@keyframes {name} {{ {' '.join(rows)} }}")
         return name
 
@@ -193,15 +216,14 @@ def visible_points(intervals, fade=0.07, loop=None):
     return pts
 
 
-def swap_points(start: float, end: float, fade: float, first: bool, last: bool):
-    """Opacity points for one look of a panel that changes looks: it fades
-    in over `fade` on top of the look before it, and stays fully opaque
-    until the look after it has finished fading in over it, then goes. Two
-    looks crossfading against each other would leave the panel half see-through
-    halfway (a flicker on every change, worst on a ticking clock)."""
-    pts = [(0.0, "1")] if first else [(0.0, "0"), (start, "0"), (start + fade, "1")]
+def swap_points(start: float, end: float, first: bool, last: bool):
+    """Opacity points for one look of a panel that changes looks: it steps in
+    at the very moment the look before it steps out, so the panel is never
+    see-through, blank or showing two looks at once. GTK redraws a drawer
+    the same way; a crossfade prints two sets of text over each other."""
+    pts = [(0.0, "1")] if first else [(0.0, "0"), (start, "0"), (start + CUT, "1")]
     if not last:
-        pts += [(end + fade, "1"), (end + fade + 0.001, "0")]
+        pts += [(end, "1"), (end + CUT, "0")]
     return pts
 
 

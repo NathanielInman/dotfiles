@@ -23,7 +23,7 @@ import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from svgkit import FG, REG, Svg, at, visible_points
+from svgkit import CUT, FG, REG, Svg, at, visible_points
 from widgets import WIDGETS, Widget
 
 HERE = Path(__file__).resolve().parent
@@ -152,6 +152,7 @@ WS_ACTIVE = CSS.get("#workspaces button.active", "background")
 BRIGHT = CSS.defines["bright"]
 ART = CONFIG["image#tannoy-art"]["size"]
 ART_PAD = CSS.pad("#image.tannoy-art image")[0]
+PULSE = 1.4  # seconds, style.css's alert animation
 TRAY_GAP = CONFIG.get("tray", {}).get("spacing", 8)
 
 
@@ -326,7 +327,13 @@ def draw_module_states(svg: Svg, m: Mod, x0: float, y0: float, segs, loop: float
         if not mine or not any(f for f in st.frames):
             continue
         color = CSS.color(m.css, st.cls)
-        pulse = ' class="pulse"' if CSS.animated(m.css, st.cls) else ""
+        pulse = ""
+        if CSS.animated(m.css, st.cls):
+            # A state lights at full and dims from there: the pulse keeps a
+            # whole number of beats to the loop, the first as the state
+            # starts. On one shared clock a lamp could come on at its dimmest.
+            beat = loop / max(1, round(loop / PULSE))
+            pulse = f' class="pulse" style="animation-duration:{beat:.4f}s;animation-delay:{mine[0][0] % beat - beat:.4f}s"'
         lp = m.lpad(state) + (art_w if st.art else 0.0)
         for i, frame in enumerate(st.frames):
             if len(st.frames) == 1:
@@ -345,7 +352,7 @@ def draw_module_states(svg: Svg, m: Mod, x0: float, y0: float, segs, loop: float
             if static:
                 svg.add("<g>")
             else:
-                name = svg.keyframes("opacity", visible_points(ivs, loop=loop))
+                name = svg.keyframes("opacity", visible_points(ivs, fade=CUT, loop=loop))
                 svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(ivs, still) else 0}">')
             svg.text(x0 + lp, base_y, frame, FS, color, extra=pulse)
             if st.tail:
@@ -357,7 +364,7 @@ class Timeline:
     """The bar over a loop of `loop` seconds: `changes` is each module's (and
     drawer group's) states as sorted (seconds, state) lists, starting at 0.
     `still` is the moment a reduced-motion viewer sees. Waybar redraws, it
-    does not fade, so a state change snaps (a 0.06 s crossfade at most)."""
+    does not fade, so a state change snaps: text, pills and places together."""
 
     def __init__(self, changes: dict[str, list[tuple[float, str]]], loop: float, still: float):
         # Both halves of a split lamp hear the same daemon.
@@ -433,7 +440,7 @@ class Timeline:
         segs = self.segments(other.name)
         for art in sorted({other.w.states[s].art for _, _, s in segs} - {None}):
             ivs = [(a, b) for a, b, s in segs if other.w.states[s].art == art]
-            name = svg.keyframes("opacity", visible_points(ivs, fade=0.12, loop=self.loop))
+            name = svg.keyframes("opacity", visible_points(ivs, fade=CUT, loop=self.loop))
             svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(ivs, self.still) else 0}">')
             svg.add(f'<use href="#{art}" x="{x0 + ART_PAD:.1f}" y="{y0 + (BAR_H - ART) / 2:.1f}" width="{ART}" height="{ART}"/>')
             svg.add("</g>")
@@ -451,7 +458,7 @@ class Timeline:
             if len(spans) == 1 and ivs == [(0.0, self.loop)]:
                 svg.add(f'<rect x="{x + .5:.1f}" y="{y + .5:.1f}" width="{w - 1:.1f}" height="{h - 1:.1f}" rx="{rx}" fill="{fill}"{line}/>')
                 continue
-            name = svg.keyframes("opacity", visible_points(ivs, fade=0.06, loop=self.loop))
+            name = svg.keyframes("opacity", visible_points(ivs, fade=CUT, loop=self.loop))
             svg.add(f'<rect class="a" style="animation-name:{name}" opacity="{1 if at(ivs, self.still) else 0}" '
                     f'x="{x + .5:.1f}" y="{y + .5:.1f}" width="{w - 1:.1f}" height="{h - 1:.1f}" rx="{rx}" fill="{fill}"{line}/>')
 
@@ -472,7 +479,7 @@ class Timeline:
                 for i, (t, x) in enumerate(xs):
                     if i:
                         pts.append((t, f"translate({xs[i - 1][1]:.1f}px, 0px)"))
-                    pts.append((t + (0.06 if i else 0), f"translate({x:.1f}px, 0px)"))
+                    pts.append((t + (CUT if i else 0), f"translate({x:.1f}px, 0px)"))
                 name = svg.keyframes("transform", pts)
                 svg.add(f'<g class="a" style="animation-name:{name}" transform="translate({x_still:.1f} 0)">')
             else:
@@ -480,15 +487,22 @@ class Timeline:
             # A drawer's modules show only while it is open.
             if m.drawer:
                 ivs = [(a, b) for a, b, s in self.segments(m.drawer) if s == "open"]
-                name = svg.keyframes("opacity", visible_points(ivs, fade=0.2, loop=self.loop))
+                name = svg.keyframes("opacity", visible_points(ivs, fade=CUT, loop=self.loop))
                 svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(ivs, self.still) else 0}">')
             # Hover feedback around each click or hover on this module.
             for t, target in touches:
                 if target == m.name:
-                    w = self.layout(t - 0.01)[0][m.name][1] or self.layout(t + 0.3)[0][m.name][1]
-                    name = svg.keyframes("opacity", visible_points([(t - 0.4, t + 0.45)], fade=0.12))
-                    svg.add(f'<rect class="a" style="animation-name:{name}" opacity="0" x="0" y="{BAR_Y + 4}" '
-                            f'width="{w:.1f}" height="{BAR_H - 8}" rx="7" fill="{HOVER}"/>')
+                    # It follows the module's width when the click changes it.
+                    was = self.layout(t - 0.01)[0][m.name][1]
+                    now = self.layout(t)[0][m.name][1]
+                    lit = [(t - 0.4, "0"), (t - 0.28, "1"), (t + 0.45, "1"), (t + 0.57, "0")]
+                    spans = [(was, lit)] if was == now else [
+                        (was, lit[:2] + [(t, "1"), (t + CUT, "0")]), (now, [(t, "0"), (t + CUT, "1")] + lit[2:])]
+                    for w, pts in spans:
+                        if w:
+                            name = svg.keyframes("opacity", pts)
+                            svg.add(f'<rect class="a" style="animation-name:{name}" opacity="0" x="0" y="{BAR_Y + 4}" '
+                                    f'width="{w:.1f}" height="{BAR_H - 8}" rx="7" fill="{HOVER}"/>')
             kind = m.w.kind
             if kind == "workspaces":
                 x = CSS.pad("#workspaces")[0]

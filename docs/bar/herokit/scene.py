@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 import bar
 from bar import BAR_CY, BAR_H, BAR_Y, H, W
-from svgkit import BG0, BG1, DIM, FROST, WIN, WIN_BAR, WIN_LINE, Svg, at, swap_points, visible_points
+from svgkit import BG0, BG1, CUT, DIM, FROST, WIN, WIN_BAR, WIN_LINE, Svg, at, swap_points, visible_points
 
 from .ui import Drawn
 
@@ -207,6 +207,84 @@ def place(anchor_x: float, w: float, gap: float = GAP) -> tuple[float, float, tu
     return x, bottom, (min(max(anchor_x, x), x + w), BAR_Y)
 
 
+def draw_panel(svg: Svg, p: Placed, still: float):
+    """A panel's whole opening, as bar-anchor's motion.rs moves it: it unfolds
+    out of its origin behind a clip, cuts between its looks and folds back.
+    Nothing of it reaches the bar: Hyprland reserves the bar's strip, so on
+    the desk neither the sliding panel nor its shadow can paint there."""
+    hmax = max(d.h for _, d in p.looks)
+    wmax = max(d.w for _, d in p.looks)
+    first = p.look_at(p.t_open)
+    ox, oy = p.origin
+    # The clip at rest: every look and its shadow.
+    bx, by, bw, bh = p.x - SHADOW, p.bottom - hmax - SHADOW, wmax + 2 * SHADOW, hmax + 2 * SHADOW
+    rx, ry = p.x, p.bottom - first.h
+    rw, rh = first.w, first.h
+    pts = spring(PANEL)
+    open_pts, clip_pts = [], []
+    for dt, prog in pts:
+        m = PANEL
+        s = min(1.0, max(0.0, m.from_reveal + (1 - m.from_reveal) * prog))
+        k = min(1.0, max(0.0, (s - m.from_reveal) / (1 - m.from_reveal)))
+        pad = SHADOW * k * k
+        cx = ox - (ox - rx) * s - pad
+        cy = oy - (oy - ry) * s - pad
+        cw, ch = rw * s + 2 * pad, rh * s + 2 * pad
+        sx, sy = cw / bw, ch / bh
+        open_pts.append((p.t_open + dt, {"transform": f"translateY({(1 - prog) * m.from_dy:.2f}px)",
+                                         "opacity": f"{min(1.0, max(0.0, prog * 1.7)):.3f}"}))
+        clip_pts.append((p.t_open + dt, {"transform": f"translate({cx - bx * sx:.2f}px, {cy - by * sy:.2f}px) "
+                                                      f"scale({sx:.4f}, {sy:.4f})"}))
+    # The close: a quick ease out from where it is, progress = 1 - k².
+    close = []
+    for i in range(0, 11):
+        u = i / 10
+        prog = 1 - u * u
+        close.append((p.t_close + CLOSE * u, prog))
+    closing_move = [(t, {"transform": f"translateY({(1 - prog) * PANEL.from_dy:.2f}px)",
+                         "opacity": f"{min(1.0, max(0.0, prog * 1.7)):.3f}"}) for t, prog in close]
+    closing_clip = []
+    for t, prog in close:
+        s = min(1.0, max(0.0, PANEL.from_reveal + (1 - PANEL.from_reveal) * prog))
+        k = min(1.0, max(0.0, (s - PANEL.from_reveal) / (1 - PANEL.from_reveal)))
+        pad = SHADOW * k * k
+        cur = p.look_at(p.t_close)
+        crx, cry = p.x, p.bottom - cur.h
+        cx = ox - (ox - crx) * s - pad
+        cy = oy - (oy - cry) * s - pad
+        cw, ch = cur.w * s + 2 * pad, cur.h * s + 2 * pad
+        sx, sy = cw / bw, ch / bh
+        closing_clip.append((t, {"transform": f"translate({cx - bx * sx:.2f}px, {cy - by * sy:.2f}px) "
+                                              f"scale({sx:.4f}, {sy:.4f})"}))
+    hidden = {"transform": "translateY(0px)", "opacity": "0"}
+    rest = {"transform": "translate(0px, 0px) scale(1, 1)"}
+    move = [(0.0, hidden), (p.t_open - 0.001, hidden)] + open_pts + [(p.t_close, open_pts[-1][1])] \
+        + closing_move + [(p.t_close + CLOSE + 0.001, hidden)]
+    clip = [(0.0, clip_pts[0][1]), (p.t_open - 0.001, clip_pts[0][1])] + clip_pts[:-1] \
+        + [(clip_pts[-1][0], rest), (p.t_close, rest)] + closing_clip + [(p.t_close + CLOSE + 0.001, closing_clip[-1][1])]
+    mv = svg.frames(move)
+    cl = svg.frames(clip)
+    svg.n += 1
+    cid = f"reveal{svg.n}"
+    shown = p.t_open <= still < p.t_close
+    svg.add(f'<clipPath id="{cid}" clipPathUnits="userSpaceOnUse"><rect class="a" style="animation-name:{cl}" '
+            f'x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="{RADIUS + SHADOW:g}"/></clipPath>')
+    svg.add(f'<clipPath id="above{svg.n}"><rect width="{W}" height="{BAR_Y}"/></clipPath><g clip-path="url(#above{svg.n})">')
+    svg.add(f'<g class="a" style="animation-name:{mv}" opacity="{1 if shown else 0}">'
+            f'<g clip-path="url(#{cid})">')
+    for i, (when, d) in enumerate(p.looks):
+        until = p.looks[i + 1][0] if i + 1 < len(p.looks) else svg.loop
+        span = [(0.0 if i == 0 else when, until)]
+        if len(p.looks) > 1:
+            last = i + 1 == len(p.looks)
+            name = svg.keyframes("opacity", swap_points(when, until, i == 0, last))
+            svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(span, still) else 0}">')
+        else:
+            svg.add("<g>")
+        svg.add(f'<g transform="translate({p.x:.1f},{p.bottom - d.h:.1f})">{d.svg}</g></g>')
+    svg.add("</g></g></g>")
+
+
 # ------------------------------------------------------------------ the hero
 
 @dataclass
@@ -319,85 +397,23 @@ class Hero:
         self.click(t, target, ripple=False)
 
     def press(self, p: Placed, spot: str, t: float, rx: float = 8.0):
-        """A button in a panel flashes under a click at `t` (GTK's :active)."""
+        """A button in a panel flashes under a click at `t` (GTK's :active).
+        The flash goes with the look it is on: once the panel changes or
+        closes there is no button under it."""
         x, y, w, h = p.box(spot, t)
-        name = self.svg.keyframes("opacity", [(0, "0"), (t - 0.01, "0"), (t, "1"), (t + 0.3, "0")])
+        end = min([w for w, _ in p.looks if w > t - 0.01] + [p.t_close])
+        pts = [(0, "0"), (t - 0.08, "0"), (t - 0.04, "1")]
+        if end <= t:
+            pts += [(end, "1"), (end + CUT, "0")]
+        elif end < t + 0.3:
+            pts += [(t, "1"), (end, f"{1 - (end - t) / 0.3:.2f}"), (end + CUT, "0")]
+        else:
+            pts += [(t, "1"), (t + 0.3, "0")]
+        name = self.svg.keyframes("opacity", pts)
         self.pressed.append(f'<rect class="a" style="animation-name:{name}" opacity="0" x="{x:.1f}" y="{y:.1f}" '
                             f'width="{w:.1f}" height="{h:.1f}" rx="{rx:g}" fill="#fff" fill-opacity=".16"/>')
 
     # ---- drawing
-
-    def _draw_panel(self, svg: Svg, p: Placed):
-        hmax = max(d.h for _, d in p.looks)
-        wmax = max(d.w for _, d in p.looks)
-        first = p.look_at(p.t_open)
-        ox, oy = p.origin
-        # The clip at rest: every look and its shadow.
-        bx, by, bw, bh = p.x - SHADOW, p.bottom - hmax - SHADOW, wmax + 2 * SHADOW, hmax + 2 * SHADOW
-        rx, ry = p.x, p.bottom - first.h
-        rw, rh = first.w, first.h
-        pts = spring(PANEL)
-        open_pts, clip_pts = [], []
-        for dt, prog in pts:
-            m = PANEL
-            s = min(1.0, max(0.0, m.from_reveal + (1 - m.from_reveal) * prog))
-            k = min(1.0, max(0.0, (s - m.from_reveal) / (1 - m.from_reveal)))
-            pad = SHADOW * k * k
-            cx = ox - (ox - rx) * s - pad
-            cy = oy - (oy - ry) * s - pad
-            cw, ch = rw * s + 2 * pad, rh * s + 2 * pad
-            sx, sy = cw / bw, ch / bh
-            open_pts.append((p.t_open + dt, {"transform": f"translateY({(1 - prog) * m.from_dy:.2f}px)",
-                                             "opacity": f"{min(1.0, max(0.0, prog * 1.7)):.3f}"}))
-            clip_pts.append((p.t_open + dt, {"transform": f"translate({cx - bx * sx:.2f}px, {cy - by * sy:.2f}px) "
-                                                          f"scale({sx:.4f}, {sy:.4f})"}))
-        # The close: a quick ease out from where it is, progress = 1 - k².
-        close = []
-        for i in range(0, 11):
-            u = i / 10
-            prog = 1 - u * u
-            close.append((p.t_close + CLOSE * u, prog))
-        closing_move = [(t, {"transform": f"translateY({(1 - prog) * PANEL.from_dy:.2f}px)",
-                             "opacity": f"{min(1.0, max(0.0, prog * 1.7)):.3f}"}) for t, prog in close]
-        closing_clip = []
-        for t, prog in close:
-            s = min(1.0, max(0.0, PANEL.from_reveal + (1 - PANEL.from_reveal) * prog))
-            k = min(1.0, max(0.0, (s - PANEL.from_reveal) / (1 - PANEL.from_reveal)))
-            pad = SHADOW * k * k
-            cur = p.look_at(p.t_close)
-            crx, cry = p.x, p.bottom - cur.h
-            cx = ox - (ox - crx) * s - pad
-            cy = oy - (oy - cry) * s - pad
-            cw, ch = cur.w * s + 2 * pad, cur.h * s + 2 * pad
-            sx, sy = cw / bw, ch / bh
-            closing_clip.append((t, {"transform": f"translate({cx - bx * sx:.2f}px, {cy - by * sy:.2f}px) "
-                                                  f"scale({sx:.4f}, {sy:.4f})"}))
-        hidden = {"transform": "translateY(0px)", "opacity": "0"}
-        rest = {"transform": "translate(0px, 0px) scale(1, 1)"}
-        move = [(0.0, hidden), (p.t_open - 0.001, hidden)] + open_pts + [(p.t_close, open_pts[-1][1])] \
-            + closing_move + [(p.t_close + CLOSE + 0.001, hidden)]
-        clip = [(0.0, clip_pts[0][1]), (p.t_open - 0.001, clip_pts[0][1])] + clip_pts[:-1] \
-            + [(clip_pts[-1][0], rest), (p.t_close, rest)] + closing_clip + [(p.t_close + CLOSE + 0.001, closing_clip[-1][1])]
-        mv = svg.frames(move)
-        cl = svg.frames(clip)
-        self.svg.n += 1
-        cid = f"reveal{self.svg.n}"
-        shown = p.t_open <= self.still < p.t_close
-        svg.add(f'<clipPath id="{cid}" clipPathUnits="userSpaceOnUse"><rect class="a" style="animation-name:{cl}" '
-                f'x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="{RADIUS + SHADOW:g}"/></clipPath>')
-        svg.add(f'<g class="a" style="animation-name:{mv}" opacity="{1 if shown else 0}">'
-                f'<g clip-path="url(#{cid})">')
-        for i, (when, d) in enumerate(p.looks):
-            until = p.looks[i + 1][0] if i + 1 < len(p.looks) else self.loop
-            span = [(0.0 if i == 0 else when, until)]
-            if len(p.looks) > 1:
-                last = i + 1 == len(p.looks)
-                name = svg.keyframes("opacity", swap_points(when, until, 0.04, i == 0, last))
-                svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(span, self.still) else 0}">')
-            else:
-                svg.add("<g>")
-            svg.add(f'<g transform="translate({p.x:.1f},{p.bottom - d.h:.1f})">{d.svg}</g></g>')
-        svg.add("</g></g>")
 
     def pills(self, spans: list[tuple[float, float]]) -> list[tuple[float, float, str]]:
         """Every stretch of the bar a pill covers at some moment in `spans`,
@@ -485,7 +501,7 @@ class Hero:
         svg.body += content
         self.bar.draw(svg, self.touches)
         for p in self.panels:
-            self._draw_panel(svg, p)
+            draw_panel(svg, p, self.still)
         svg.body += self.pressed
         svg.body += self.over
         svg.add("</g>")

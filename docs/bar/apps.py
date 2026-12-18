@@ -235,9 +235,9 @@ def waybill(state: str) -> Look:
 
 def layover(tab: str) -> Look:
     """The drawer on one of its tabs: "now" (the idle line, with Start and
-    Hold) or "hacks" (every hack with its wear test numbers)."""
+    Hold), "held" (the same, held for an hour) or "hacks" (every hack with its wear test numbers)."""
     lo = app("layover")
-    svg, h, spots = lo["draw_drawer"]({"now": "Now", "hacks": "Hacks", "history": "History"}[tab])
+    svg, h, spots = lo["draw_drawer"]({"now": "Now", "held": "Held", "hacks": "Hacks", "history": "History"}[tab])
     return Look(svg, lo["DRAWER_W"], h, {k: lo["center"](v) for k, v in spots.items()})
 
 

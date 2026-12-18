@@ -90,7 +90,10 @@ def palette() -> tuple[dict[str, Color], float]:
     tokens = {css: consts[const] for css, const in re.findall(r'\("(\w+)",\s*(\w+)\)', table)}
     if not tokens:
         raise SystemExit(f"herokit: no TOKENS in {PALETTE_RS}; has palette.rs changed shape?")
-    tokens["panel"] = tokens["panel"].with_alpha(alpha)
+    # Opaque, though the app's is see-through: Hyprland blurs what is behind
+    # a drawer, so nothing reads through it on the desk. A picture can't blur,
+    # and at the app's alpha the text of the windows behind showed.
+    tokens["panel"] = tokens["panel"].with_alpha(1.0)
     return tokens, alpha
 
 

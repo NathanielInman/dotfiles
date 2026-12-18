@@ -123,6 +123,11 @@ whatever is still missing.
    the camera to the module, click it, change states and show a caption.
    Keep the camera to one move per app: frame the panel
    (`camera="panel:weather"`) before its lamp changes and stay there.
+   A caption fades in and out on its own, never across another: it cuts to
+   one that follows straight on, and leaves with its panel or before the
+   camera moves. `build.py` stops if it has too little time to be read, if it
+   starts while the camera moves, or if two clicks leave the cursor no time
+   to travel.
    Every module must be back in its default state by the end of the loop;
    `build.py` says which one is not. It also stops if a state's text is
    long enough to push the bar's right side into its left.
@@ -313,7 +318,11 @@ upward) and opens it with `motion.rs`'s panel spring: the panel unfolds
 out of the anchor (a clip from 45% of its size, never a scaled panel),
 rises 26 px and fades in over the same spring (stiffness 340, damping 24),
 its shadow coming in as it lands; it closes with the 170 ms ease. Looks
-swap in place. The returned `Placed` gives a spot's point at a time
+swap in place with a cut, and nothing of a panel paints on the bar's strip
+(Hyprland reserves it). The tour's panels move the same way. A panel is drawn
+opaque: the desk blurs what is behind one, which a picture can't.
+For a change that snaps, put two points `svgkit.CUT` apart: they step, with no
+blend between them. The returned `Placed` gives a spot's point at a time
 (`drawer.point("option:0", t)`), `hero.click(t, target)` moves the cursor
 there with a ripple (a module also gets waybar's hover), and
 `hero.press(drawer, spot, t)` flashes a button under the click. Rows do
