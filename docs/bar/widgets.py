@@ -249,7 +249,7 @@ WIDGETS: dict[str, Widget] = {
     "custom/layover": Widget(
         "Layover",
         "The moon for [Layover](https://github.com/Lamproom/layover), the screensaver that replaced hypridle: "
-        "dim while armed, amber while something keeps the saver away (a meeting about to start), red while a "
+        "dim in the desk drawer while armed, out in the bar in amber while something keeps the saver away (a meeting about to start), red while a "
         "video, a call or a hold keeps the screens on, and the tooltip says which. After 15 minutes idle a hack runs; after an hour the session locks and the "
         "screens turn off. Click for the Layover drawer: the idle line now with Start and Hold, every hack with "
         "its wear numbers and a preview, and the history of what the line did and why. Middle-click starts the "
@@ -269,7 +269,7 @@ WIDGETS: dict[str, Widget] = {
     "custom/daypress": Widget(
         "Daypress",
         "The leaf for [Daypress](https://github.com/Lamproom/daypress), the daily vector botanical wallpaper "
-        "engine: dim while active, amber while pinned or low on unseen plates, red on error. Traces curated specimens "
+        "engine: dim in the desk drawer while active, out in the bar in amber while pinned or low on unseen plates, red on error. Traces curated specimens "
         "into semantic SVG plates graded in OKLCH across Nord, Gruvbox, Catppuccin, or Warm Paper with an optional "
         "Species Info Card. Click opens the Daypress drawer (Today preview, 12-month themed Calendar, and Catalog "
         "with representation bias weights); right-click advances to the next plate, middle-click pins.",
@@ -385,9 +385,9 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/concourse": Widget(
         "Concourse",
-        "The clipboard lamp for [Concourse](https://github.com/Lamproom/concourse), the launcher on Super+D: green "
-        "while what I copy is recorded, amber while a screen share hides the previews, dim while it is paused, red "
-        "when the watcher is down. Click opens the history, where Enter pastes into the window I came from; "
+        "The clipboard lamp for [Concourse](https://github.com/Lamproom/concourse), the launcher on Super+D: dim "
+        "in the desk drawer while what I copy is recorded, out in the bar in amber while a screen share hides the "
+        "previews or it is paused, red when the watcher is down. Click opens the history, where Enter pastes into the window I came from; "
         "right-click pauses it for 30 minutes.",
         "packages/waybar/.config/waybar/config.jsonc",
         needs='[Concourse](https://github.com/Lamproom/concourse), `wl-clipboard`, `wtype`, `fd`',

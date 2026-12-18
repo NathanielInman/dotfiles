@@ -260,16 +260,41 @@ def entries(names: list[str]) -> list[Entry]:
     return out
 
 
+# A lamp that waits in the drawer while it is quiet is two modules there,
+# "custom/x" in the drawer and its "custom/x#lit" twin in the bar, both run
+# through scripts/lamp.sh with the classes that count as quiet. widgets.py
+# and the stories know only "custom/x"; each half shows the states it prints.
+SPLIT = re.compile(r"lamp\.sh (quiet|lit) (\S+) ")
+TWINS: dict[str, str] = {}  # "custom/x#lit" -> "custom/x"
+
+
+def widget(name: str) -> Widget | None:
+    split = SPLIT.search(CONFIG.get(name, {}).get("exec", ""))
+    if not split:
+        return WIDGETS.get(name)
+    base = name.split("#", 1)[0]
+    w = WIDGETS.get(base)
+    if not w:
+        return None
+    if base != name:
+        TWINS[name] = base
+    quiet = set(split[2].split(","))
+    return replace(w, states={
+        k: st if bool(quiet & set((st.cls or "").split())) == (split[1] == "quiet") else replace(st, text="", tail="")
+        for k, st in w.states.items()
+    })
+
+
 LEFT = entries(CONFIG.get("modules-left", []) + CONFIG.get("modules-center", []))
 RIGHT = entries(CONFIG.get("modules-right", []))
-missing = [m for e in LEFT + RIGHT for m in e.mods if m not in WIDGETS]
+missing = [m for e in LEFT + RIGHT for m in e.mods if not widget(m)]
 if missing:
     sys.exit(
         "build.py: these modules are in config.jsonc but not in docs/bar/widgets.py:\n  "
         + "\n  ".join(missing)
         + "\nAdd an entry for each (name, what it does, its states), then run again."
     )
-ALL = {m: Mod(m, WIDGETS[m]) for e in LEFT + RIGHT for m in e.mods}
+ALL = {m: Mod(m, widget(m)) for e in LEFT + RIGHT for m in e.mods}
 # A window title given as states (the raw title each focused window has)
 # is drawn like any module's text, after the config's rewrite rules, so a
 # hero's bar names the window it shows focused.
@@ -335,7 +360,8 @@ class Timeline:
     does not fade, so a state change snaps (a 0.06 s crossfade at most)."""
 
     def __init__(self, changes: dict[str, list[tuple[float, str]]], loop: float, still: float):
-        self.changes = changes
+        # Both halves of a split lamp hear the same daemon.
+        self.changes = {m: changes[TWINS.get(m, m)] for m in changes}
         self.loop = loop
         self.still = still
         self.times = sorted({0.0} | {t for ch in changes.values() for t, _ in ch})

@@ -150,21 +150,25 @@ BEATS: list[Beat] = [
          caption=("Notifications", "a Telegraph popup, in the drawers' colors")),
 
     # Layover: the moon opens the idle line, and Hold keeps the screen on.
+    # It waits in the desk drawer while it is quiet, as the leaf and the
+    # clipboard do.
+    Beat(51.1, hover="custom/desk-handle", set={"group/desk-drawer": "open"}),
     Beat(51.4, camera="panel:layover"),
     Beat(52.6, click="custom/layover", open=("layover", "now"),
          caption=("Layover", "the idle line: a hack at 15 minutes, lock and screens off at an hour")),
-    Beat(54.2, click="layover:tab:hacks", look=("layover", "hacks"),
+    Beat(54.2, click="layover:tab:hacks", look=("layover", "hacks"), set={"group/desk-drawer": "closed"},
          caption=("Layover", "every hack, with what the wear test measured")),
     Beat(56.0, click="layover:tab:now", look=("layover", "now")),
     Beat(56.6, set={"custom/layover": "error"},
-         caption=("Layover", "Hold 1h keeps the screen on, and the moon turns red")),
+         caption=("Layover", "Hold 1h keeps the screen on, and the moon steps into the bar in red")),
     Beat(57.8, click="outside", close="layover"),
 
     # Daypress: the leaf opens daily vector botanical wallpapers and the 12-month almanac.
     Beat(58.1, camera="panel:daypress"),
-    Beat(59.3, click="custom/daypress", open=("daypress", "today"),
+    Beat(59.3, hover="custom/desk-handle", set={"group/desk-drawer": "open"}),
+    Beat(60.1, click="custom/daypress", open=("daypress", "today"),
          caption=("Daypress", "today's vector botanical plate graded to Nord with its Species Info Card")),
-    Beat(61.0, click="daypress:tab:calendar", look=("daypress", "calendar"),
+    Beat(61.4, click="daypress:tab:calendar", look=("daypress", "calendar"), set={"group/desk-drawer": "closed"},
          caption=("Daypress", "12 themed months with winter evergreens, cacti and ferns")),
     Beat(62.7, click="outside", close="daypress"),
 
@@ -224,15 +228,16 @@ BEATS: list[Beat] = [
 
     # Concourse: the clipboard lamp, and the history Enter pastes from.
     Beat(93.2, camera="panel:concourse"),
-    Beat(94.4, click="custom/concourse", open=("concourse", "clips"),
+    Beat(94.4, hover="custom/desk-handle", set={"group/desk-drawer": "open"}),
+    Beat(95.2, click="custom/concourse", open=("concourse", "clips"),
          caption=("Concourse", "the launcher's clipboard history: click a clip and it pastes where you were")),
-    Beat(97.0, click="concourse:row:0", close="concourse"),
+    Beat(97.0, click="concourse:row:0", close="concourse", set={"group/desk-drawer": "closed"}),
 
-    # The desk: the power menu waits behind the arrow. The key lights are a
-    # right-click on Coupler's lamp.
+    # The desk: the quiet lamps and the power menu wait behind the arrow. The
+    # key lights are a right-click on Coupler's lamp.
     Beat(97.8, camera=(ZOOM, "custom/desk-handle")),
     Beat(99.4, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
-         caption=("Desk", "the power menu waits behind the arrow")),
+         caption=("Desk", "quiet lamps wait behind the arrow, and step out when they have something to say")),
     Beat(101.0, click="custom/coupler", set={"group/desk-drawer": "closed"}, scene="lights-on",
          caption=("Coupler", "right-click sets both key lights to the camera preset")),
 

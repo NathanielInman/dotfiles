@@ -249,7 +249,7 @@ def app_modules(config: dict) -> dict[str, str]:
     for name, block in config.items():
         m = re.search(r"([\w-]+) bar$", str(block.get("exec", ""))) if isinstance(block, dict) else None
         if m:
-            out[name] = m.group(1)
+            out[name.split("#", 1)[0]] = m.group(1)
     return out
 
 
@@ -292,7 +292,7 @@ def screenshot(modules: list[str], parse) -> str | None:
         return None
     then = parse(git("show", f"{sha}:packages/waybar/.config/waybar/config.jsonc"))
     was = set(flatten(then, then.get("modules-right", [])))
-    added = [m for m in modules if m not in was]
+    added = [m for m in modules if "#" not in m and m not in was]
     if added:
         return (f"Pictures/desktop.png predates {listing(added)} in the bar; "
                 "retake it and update its alt text in README.md")

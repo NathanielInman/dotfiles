@@ -54,8 +54,8 @@
       "custom/broker",
       "custom/tablet",
       "custom/logbook",
-      "custom/layover",
-      "custom/daypress",
+      "custom/layover#lit",
+      "custom/daypress#lit",
       "custom/tender"
     ]
   },
@@ -66,15 +66,17 @@
       "custom/coupler"
     ]
   },
-  // The power menu slides out of the arrow on hover. The key lights have no
-  // icon here: they are in Coupler's drawer, on a right-click of its lamp and
-  // on Super+Alt+K.
+  // The arrow holds what is almost always quiet, and slides out on hover: the
+  // moon, the leaf, the clipboard and the power menu. A lamp there that has
+  // something to say leaves the drawer: its "#lit" twin shows in its own pill
+  // instead (scripts/lamp.sh). The key lights have no icon here: they are in
+  // Coupler's drawer, on a right-click of its lamp and on Super+Alt+K.
   "group/pill-desk": {
     "orientation": "horizontal",
     "modules": [
       "custom/telegraph",
       "custom/lineside",
-      "custom/concourse",
+      "custom/concourse#lit",
       "group/desk-drawer"
     ]
   },
@@ -87,12 +89,15 @@
     },
     "modules": [
       "custom/desk-handle",
+      "custom/layover",
+      "custom/daypress",
+      "custom/concourse",
       "custom/power-menu"
     ]
   },
   "custom/desk-handle": {
     "format": "\uf053",
-    "tooltip-format": "Power"
+    "tooltip-format": "Quiet lamps, power"
   },
   "hyprland/workspaces": {
     // A dim number, then a glyph per open window: a mini list of what each
@@ -238,12 +243,21 @@
     "on-click": "~/.local/bin/concourse toggle"
   },
   // Concourse (~/Sites/concourse): the launcher (Super+D) and the clipboard
-  // history its daemon keeps. The clipboard is green while what you copy is
-  // recorded, amber while a screen share hides the previews, dim while it is
-  // paused, red when the watcher is down. Click opens the history,
+  // history its daemon keeps. The clipboard is dim while what you copy is
+  // recorded, amber while a screen share hides the previews or it is paused,
+  // red when the watcher is down. Click opens the history,
   // right-click pauses it for 30 minutes or resumes it.
   "custom/concourse": {
-    "exec": "~/.local/bin/concourse bar",
+    "exec": "~/.config/waybar/scripts/lamp.sh quiet recording,off ~/.local/bin/concourse bar",
+    "max-length": 16,
+    "restart-interval": 5,
+    "return-type": "json",
+    "on-click": "~/.local/bin/concourse toggle clip",
+    "on-click-right": "~/.local/bin/concourse clip toggle",
+    "tooltip": true
+  },
+  "custom/concourse#lit": {
+    "exec": "~/.config/waybar/scripts/lamp.sh lit recording,off ~/.local/bin/concourse bar",
     "max-length": 16,
     "restart-interval": 5,
     "return-type": "json",
@@ -341,7 +355,17 @@
   // line, the hacks with their wear numbers, the history), middle-click
   // starts the saver now, right-click holds everything for an hour.
   "custom/layover": {
-    "exec": "~/.local/bin/layover bar",
+    "exec": "~/.config/waybar/scripts/lamp.sh quiet armed,dark ~/.local/bin/layover bar",
+    "max-length": 28,
+    "return-type": "json",
+    "restart-interval": 5,
+    "on-click": "~/.local/bin/layover toggle",
+    "on-click-middle": "~/.local/bin/layover now",
+    "on-click-right": "~/.local/bin/layover hold 1h",
+    "tooltip": true
+  },
+  "custom/layover#lit": {
+    "exec": "~/.config/waybar/scripts/lamp.sh lit armed,dark ~/.local/bin/layover bar",
     "max-length": 28,
     "return-type": "json",
     "restart-interval": 5,
@@ -355,7 +379,17 @@
   // apply error. Click opens the Daypress drawer (Today, Calendar, Catalog),
   // right-click skips to the next in-season plate, middle-click toggles pin.
   "custom/daypress": {
-    "exec": "~/.local/bin/daypress bar",
+    "exec": "~/.config/waybar/scripts/lamp.sh quiet armed ~/.local/bin/daypress bar",
+    "max-length": 28,
+    "restart-interval": 5,
+    "return-type": "json",
+    "on-click": "~/.local/bin/daypress toggle",
+    "on-click-right": "~/.local/bin/daypress next",
+    "on-click-middle": "~/.local/bin/daypress pin",
+    "tooltip": true
+  },
+  "custom/daypress#lit": {
+    "exec": "~/.config/waybar/scripts/lamp.sh lit armed ~/.local/bin/daypress bar",
     "max-length": 28,
     "restart-interval": 5,
     "return-type": "json",

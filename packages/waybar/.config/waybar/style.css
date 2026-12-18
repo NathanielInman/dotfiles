@@ -393,26 +393,23 @@ window#waybar.empty #window {
   color: @yellow;
 }
 
-/* Concourse's clipboard: green while history records, amber while a screen
-   share hides previews, dim while paused or off, red when it is down. */
+/* Concourse's clipboard: dim while history records (or is off in the
+   config), amber while a screen share hides previews or it is paused, red
+   when it is down. */
 #custom-concourse {
   padding: 0 6px;
   border-radius: 7px;
   margin: 3px 0;
-  color: @green;
+  color: @dim;
 }
 
 #custom-concourse:hover {
   background: rgba(129, 161, 193, 0.18);
 }
 
-#custom-concourse.hidden {
+#custom-concourse.hidden,
+#custom-concourse.paused {
   color: @yellow;
-}
-
-#custom-concourse.paused,
-#custom-concourse.off {
-  color: @dim;
 }
 
 #custom-concourse.broken {

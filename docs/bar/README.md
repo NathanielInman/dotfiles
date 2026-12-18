@@ -223,6 +223,10 @@ A state must be one `widgets.py` already has: the bar in a hero is the
 real bar, so a new state (Tannoy on another song, a Timetable moment) goes
 into `widgets.py` first, where the suite's hero and the widget table see
 it too. A drawer group (`group/desk-drawer`) takes `"open"` or `"closed"`.
+Layover's, Daypress's and Concourse's lamps wait in that drawer while they
+are quiet and show in their own pill otherwise. Both halves follow the one
+name (`"custom/layover"`), so a story only sets its state, and opens the
+drawer with a `hover` on `custom/desk-handle` before it clicks a quiet one.
 Each module must end the loop in the state it starts in, so the loop has
 no seam. The kit stops and says which module breaks either rule.
 

@@ -12,12 +12,12 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 <defs></defs>
 <rect x=".5" y=".5" width="30.2" height="41" rx="12" fill="#282A2E" stroke="rgba(76, 86, 106, 0.55)"/>
 <g class="a" style="animation-name:k1" opacity="1">
-<text x="10.0" y="26.4" font-family="bar" font-size="15.0" fill="#A3BE8C" text-anchor="start">󰅇</text>
+<text x="10.0" y="26.4" font-family="bar" font-size="15.0" fill="#616E88" text-anchor="start">󰅇</text>
 </g>
 <g class="a" style="animation-name:k2" opacity="0">
 <text x="10.0" y="26.4" font-family="bar" font-size="15.0" fill="#EBCB8B" text-anchor="start">󰅇</text>
 </g>
 <g class="a" style="animation-name:k3" opacity="0">
-<text x="10.0" y="26.4" font-family="bar" font-size="15.0" fill="#616E88" text-anchor="start">󰅇</text>
+<text x="10.0" y="26.4" font-family="bar" font-size="15.0" fill="#EBCB8B" text-anchor="start">󰅇</text>
 </g>
 </svg>
