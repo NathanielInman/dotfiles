@@ -18,6 +18,9 @@ min_free = "16G"
 mem = "16G"
 idle_cpu = true
 nice = 19
+# Keep every place (rime, hoarfrost) on the main line while idle, not only
+# for an hour after its last run (since 2026-12-17).
+show_idle_places = true
 
 [board]
 width = 660
