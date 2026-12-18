@@ -2,7 +2,8 @@
 """Draws the README's waybar: an animated hero, one strip per widget, and the
 widget table in the README.
 
-    python3 docs/bar/build.py
+    python3 docs/bar/build.py            # this repo's pictures
+    python3 docs/bar/build.py --heroes   # every app's README hero (heroes.py)
 
 Reads the real bar (packages/waybar/.config/waybar/config.jsonc for the
 pills, the module order and the window rewrites, style.css for the colors
@@ -33,6 +34,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
 import bar  # noqa: E402
+import heroes  # noqa: E402
 import scenes  # noqa: E402
 import suite  # noqa: E402
 from bar import (  # noqa: E402
@@ -562,6 +564,9 @@ def pictures() -> dict[Path, str]:
 def check():
     """`build.py --check`: writes nothing, says what has drifted."""
     errors, warnings = suite.problems(SUITE, CONFIG, BEATS, parse_jsonc, readme())
+    e, w = heroes.problems()
+    errors += e
+    warnings += w
     drawn = pictures()
     stale = [p for p, s in drawn.items() if not p.exists() or p.read_text(encoding="utf-8") != s]
     stale += [p for p in (OUT / "widgets").glob("*.svg") if p not in drawn]
@@ -577,6 +582,8 @@ def check():
 def main():
     if "--check" in sys.argv[1:]:
         check()
+    if "--heroes" in sys.argv[1:]:
+        sys.exit(heroes.redraw())
     (OUT / "widgets").mkdir(parents=True, exist_ok=True)
     drawn = pictures()
     for path, svg in drawn.items():

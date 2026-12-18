@@ -11,6 +11,7 @@ The apps' own heroes draw the same bar and the same drawer chrome through
 ```sh
 python3 docs/bar/build.py                  # writes Pictures/bar/ and the README's generated parts
 python3 docs/bar/build.py --check          # writes nothing; says what has drifted
+python3 docs/bar/build.py --heroes         # redraws every app's README hero in its own checkout
 python3 docs/bar/preview.py 2.5 19.8       # PNGs of the hero at those seconds
 python3 docs/bar/preview.py --svg Pictures/bar/widgets/timetable.svg 0 2
 ```
@@ -244,11 +245,20 @@ waybar's own layout. A view is at most 1200 desk pixels across
 (`kit.MIN_ZOOM` = 1): GitHub shows a README hero about 880 px wide, which
 puts the bar's 15 px text at 11 px or more. `kit.frame(x0, y0, x1, y1)`
 fits a box with a margin, and `hero.view(v, t)` moves the camera at `t`
-(0.7 s, eased) for a hero that travels. While the bar is in the picture, a
-resting view's left and right edges must fall in the gaps between pills
-(or at the desk's edge): `render()` stops and names the pill a crop cuts
-through, at the moment it does, since a wider state can push pills into
-an edge partway through the loop.
+(0.7 s, eased) for a hero that travels.
+
+While the bar is in the picture, a resting view's left and right edges
+fall in the gaps between pills (or at the desk's edge), through every
+state the loop shows. `render()` sees to it: an edge that would cut a pill
+slides to the nearest clear gap, up to 80 px, so a new module in the bar
+doesn't break the heroes. It stops, and says what to move, when no gap is
+near enough or when the slide would cut a window or drawer the view showed
+whole.
+
+A change to the bar changes every app's hero. `build.py --check` (the
+pre-commit hook) draws them all, fails on one that no longer builds and
+warns about the ones that show an older bar; `build.py --heroes` redraws
+those, and each repo commits its own `hero.svg`.
 
 ### The drawer
 

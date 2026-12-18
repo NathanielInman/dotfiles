@@ -28,6 +28,8 @@ CANVAS_W, CANVAS_H = 1200, 675
 # 880 px README column the bar's 15 px text then reads at 11 px or more.
 MIN_ZOOM = 1.0
 MAX_ZOOM = 2.2
+# How far a view's edge may slide to clear the bar's pills, in desk pixels.
+NUDGE = 80.0
 MOVE = 0.7  # camera travel time, as in the suite's story
 GAP = 8.0  # bar-anchor's default gap between the bar and a panel (drawer.rs)
 SIDE = 10.0  # place.rs SIDE_MARGIN: a panel keeps this far from the screen's sides
@@ -224,6 +226,7 @@ class Hero:
         self.bar = timeline(self.changes, self.loop, self.still)
         self.views: list[tuple[float, View]] = []
         self.panels: list[Placed] = []
+        self.windows: list[tuple[float, float, str]] = []  # (x, w, title)
         self.clicks: list[tuple[float, tuple[float, float], bool]] = []
         self.touches: list[tuple[float, str]] = []
         self.rest: tuple[float, float] | None = None
@@ -281,6 +284,7 @@ class Hero:
     # ---- the desk's contents
 
     def window(self, x, y, w, h, title):
+        self.windows.append((x, w, title))
         window(self.svg, x, y, w, h, title)
 
     def panel(self, anchor: str | tuple[float, float] | None, looks: list[tuple[float, Drawn]], t_open: float,
@@ -395,27 +399,69 @@ class Hero:
             svg.add(f'<g transform="translate({p.x:.1f},{p.bottom - d.h:.1f})">{d.svg}</g></g>')
         svg.add("</g></g>")
 
-    def crop_check(self):
-        """Stop when a resting camera cuts through one of the bar's pills: a
-        crop edge must fall in a gap between pills (or at the desk's edge),
-        never through a pill's text. Moves are exempt while they travel."""
-        views = self.views
-        for i, (start, v) in enumerate(views):
-            if v.y + v.h <= BAR_Y:
-                continue  # the bar is out of the picture
-            rest = start + (MOVE if i else 0.0)
-            end = views[i + 1][0] if i + 1 < len(views) else self.loop
-            times = {rest} | {t for t in self.bar.times if rest <= t < end}
-            for t in sorted(times):
-                for name, (x, w) in self.bar.layout(t)[1].items():
-                    for edge in (v.x, v.x + v.w):
-                        if w and x + 0.5 < edge < x + w - 0.5:
-                            sys.exit(f"herokit: at {t:.2f}s the view's edge x={edge:.1f} cuts through {name} "
-                                     f"({x:.1f} to {x + w:.1f}); move the view so its edges fall between pills")
+    def pills(self, spans: list[tuple[float, float]]) -> list[tuple[float, float, str]]:
+        """Every stretch of the bar a pill covers at some moment in `spans`,
+        as (left, right, names), overlapping ones merged."""
+        times = {a for a, _ in spans} | {t for t in self.bar.times if any(a <= t < b for a, b in spans)}
+        boxes = sorted((x + 0.5, x + w - 0.5, name) for t in times
+                       for name, (x, w) in self.bar.layout(t)[1].items() if w)
+        out: list[tuple[float, float, str]] = []
+        for a, b, name in boxes:
+            if out and a < out[-1][1]:
+                l, r, names = out[-1]
+                out[-1] = (l, max(r, b), names if name in names.split(", ") else f"{names}, {name}")
+            else:
+                out.append((a, b, name))
+        return out
+
+    def settle(self):
+        """Slide each resting camera's side edges off the bar's pills. A hero
+        asks for its crop in desk pixels, and the pills move whenever the bar
+        changes, so an edge that would cut through one goes to the nearest
+        gap that stays clear while the camera rests. A view whose edges are
+        clear is left exactly as asked. Stops when no gap is within NUDGE,
+        or when the slide would cut a window or a drawer the hero asked to
+        show whole. Moves are exempt while they travel."""
+        rests: dict[tuple[float, float], list[tuple[float, float]]] = {}
+        for i, (start, v) in enumerate(self.views):
+            if v.y + v.h > BAR_Y:  # else the bar is out of the picture
+                end = self.views[i + 1][0] if i + 1 < len(self.views) else self.loop
+                rests.setdefault((v.x, v.w), []).append((start + (MOVE if i else 0.0), end))
+        settled = {}
+        for (x, w), spans in rests.items():
+            pills = self.pills(spans)
+            stops = [0.0, *(e for a, b, _ in pills for e in (a, b)), float(W)]
+            gaps = [(a, b) for a, b in zip(stops[::2], stops[1::2]) if b > a]
+
+            def places(edge: float) -> list[float]:
+                if not any(a < edge < b for a, b, _ in pills):
+                    return [edge]
+                near = []
+                for a, b in gaps:
+                    pad = min(3.0, (b - a) / 2)
+                    near.append(min(max(edge, a + pad), b - pad))
+                return [e for e in near if abs(e - edge) <= NUDGE]
+
+            pairs = [(l, r) for l in places(x) for r in places(x + w) if 0 < r - l <= CANVAS_W / MIN_ZOOM + 1e-6]
+            if not pairs:
+                cut = next(names for a, b, names in pills for e in (x, x + w) if a < e < b)
+                sys.exit(f"herokit: the view {x:.1f} to {x + w:.1f} cuts through {cut}, with no clear gap within "
+                         f"{NUDGE:.0f} px that keeps it {CANVAS_W / MIN_ZOOM:.0f} across or less; move the view")
+            l, r = min(pairs, key=lambda p: abs(p[0] - x) + abs(p[1] - x - w))
+            boxes = self.windows + [(p.x, max(d.w for _, d in p.looks), "the drawer") for p in self.panels]
+            for bx, bw, name in boxes:
+                if x <= bx and bx + bw <= x + w and not (l <= bx and bx + bw <= r):
+                    sys.exit(f"herokit: the bar's pills put the view at {l:.1f} to {r:.1f} (it asks for {x:.1f} to "
+                             f"{x + w:.1f}), which cuts {name} ({bx:.1f} to {bx + bw:.1f}); move one of them")
+            settled[(x, w)] = (l, r - l)
+        for i, (start, v) in enumerate(self.views):
+            l, w = settled.get((v.x, v.w), (v.x, v.w))
+            if v.y + v.h > BAR_Y and (l, w) != (v.x, v.w):
+                self.views[i] = (start, View(l, v.y + v.h - w * CANVAS_H / CANVAS_W, w))
 
     def render(self) -> str:
         """The finished SVG."""
-        self.crop_check()
+        self.settle()
         svg = self.svg
         content, svg.body = svg.body, []
         import apps  # the bar's media pill shows Tannoy's covers
