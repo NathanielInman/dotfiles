@@ -10,8 +10,11 @@ hl.config({
     -- explicit_column_widths defaults to "0.333, 0.5, 0.667, 1.0" (used by colresize +conf/-conf)
   },
 
+  -- The GPU draws the pointer on its own plane (the default), so moving the
+  -- mouse doesn't redraw the screen. Older NVIDIA drivers lost the pointer
+  -- this way and needed this true; 620.85 is fine (2026-12-17).
   cursor = {
-    no_hardware_cursors = true,
+    no_hardware_cursors = false,
   },
 
   input = {
