@@ -64,7 +64,7 @@ fwupd-refresh.timer}"
 # here means a repository someone else put on the share is refused.
 : "${RESTORE_MOUNT:=/home/$RB_USER/Rime}"
 : "${RESTORE_REPO:=$RESTORE_MOUNT/backups/frostyarch-restic}"
-: "${RESTORE_PASSWORD_SHA256:=9480dd02ba1f5e93e6f42fdbfdc6a00f485c988b4fee69598409396add769d42}"
+: "${RESTORE_PASSWORD_SHA256:=f177a24935679d41bda564ad83c63a38cbe6eca8a3537590a6d6e78ed3bf0174}"
 
 # What a whole home has (relative to it). home-backup.sh refuses to back up one
 # without them, and 40-first-boot.sh a backup without them.
