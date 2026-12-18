@@ -80,6 +80,9 @@ projects = [
 [serve]
 # The phone app's server. It borrows broker's certificate, whose name points
 # at this desk; broker-cert-renew restarts waybill-serve after a renewal.
+# It listens on the home LAN address only, not on the work VPN's. At boot it
+# starts before DHCP has answered, fails, and systemd retries every 5 s.
+listen = "192.168.1.55:8446"
 url = "https://broker.frosty.house:8446"
 cert = "~/.local/share/lego/certificates/broker.frosty.house.crt"
 key = "~/.local/share/lego/certificates/broker.frosty.house.key"
