@@ -142,6 +142,11 @@ do_mime() {
              text/x-makefile text/x-moc text/x-pascal text/x-tcl text/x-text text/xml; do
         xdg-mime default neovide.desktop "$m"
     done
+    # Without these a folder opens in kitty and most pictures in Chrome.
+    xdg-mime default thunar.desktop inode/directory
+    for m in image/png image/jpeg image/gif image/webp image/tiff image/avif image/heif image/svg+xml; do
+        xdg-mime default org.gnome.gthumb.desktop "$m"
+    done
 }
 
 do_orphans() {
