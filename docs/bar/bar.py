@@ -76,7 +76,8 @@ class Css:
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
         # @define-color names resolve wherever a value uses them
         self.defines = dict(re.findall(r"@define-color\s+([\w-]+)\s+([^;]+);", text))
-        text = re.sub(r"@define-color[^;]*;", "", text)
+        # Imports only add to modules the pictures draw without them
+        text = re.sub(r"@(?:define-color|import)[^;]*;", "", text)
         # @keyframes blocks nest braces; they only matter by name
         text = re.sub(r"@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*[^}]*\}", "", text)
         self.rules = []
