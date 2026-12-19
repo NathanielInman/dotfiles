@@ -78,30 +78,18 @@ window#waybar.empty #window {
   border-color: transparent;
 }
 
-/* Tannoy's group/pill-media draws its pill from its two modules, not the
-   group: waybar can't hide a group's padding and border when both modules
-   are empty, and an empty pill would sit there whenever nothing plays. The
-   text is a whole pill on its own; while there is a cover (class with-art)
-   the cover takes its left end. */
+/* Tannoy's cover and title are one module (bar.cover), so it is a pill of its
+   own. Without a cover it shows a clear picture 1px wide, and the 8px that
+   follow any picture; the padding makes up for both. */
 #custom-tannoy {
   background: rgba(40, 42, 46, 0.84);
   border: 1px solid rgba(76, 86, 106, 0.55);
   border-radius: 10px;
-  padding: 0 12px;
+  padding: 0 12px 0 3px;
 }
 
 #custom-tannoy.with-art {
-  border-left: none;
-  border-radius: 0 10px 10px 0;
-  padding-left: 8px;
-}
-
-#image.tannoy-art image {
-  background: rgba(40, 42, 46, 0.84);
-  border: 1px solid rgba(76, 86, 106, 0.55);
-  border-right: none;
-  border-radius: 10px 0 0 10px;
-  padding: 0 0 0 10px;
+  padding-left: 10px;
 }
 
 /* ---- Modules inside pills ---- */

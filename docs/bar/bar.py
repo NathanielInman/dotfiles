@@ -151,8 +151,13 @@ HOVER = CSS.get("#custom-points:hover", "background")
 WS_HOVER = CSS.get("#workspaces button:hover", "background")
 WS_ACTIVE = CSS.get("#workspaces button.active", "background")
 BRIGHT = CSS.defines["bright"]
-ART = CONFIG["image#tannoy-art"]["size"]
-ART_PAD = CSS.pad("#image.tannoy-art image")[0]
+# Tannoy's cover is in its text module ("icon": true). It is drawn as a module
+# of its own, left of the text: the box's padding, the cover, waybar's
+# icon-spacing, the text.
+COVER = "image#tannoy-art"
+ART = CONFIG["custom/tannoy"]["icon-size"]
+ART_PAD = CSS.pad("#custom-tannoy.with-art")[0]
+ART_GAP = CONFIG["custom/tannoy"].get("icon-spacing", 8)
 PULSE = 1.4  # seconds, style.css's alert animation
 TRAY_GAP = CONFIG.get("tray", {}).get("spacing", 8)
 
@@ -186,6 +191,9 @@ class Mod:
 
     def lpad(self, state: str) -> float:
         st = self.w.states.get(state)
+        if CONFIG.get(self.name, {}).get("icon"):
+            # Without a cover there is a clear one, 1px wide
+            return ART_GAP if st and st.art else CSS.pad(f"#{self.css}")[0] + 1 + ART_GAP
         left = CSS.pad(f"#{self.css}")[0]
         for c in (st.cls or "").split() if st else []:
             if CSS.get(f"#{self.css}.{c}", "padding-left") is not None:
@@ -258,7 +266,7 @@ def entries(names: list[str]) -> list[Entry]:
         if n.startswith("group/"):
             out.append(Entry(n, expand(n), CSS.pad(f"#{n.split('/', 1)[1]}")))
         else:
-            out.append(Entry(n, [n], (0.0, 0.0)))
+            out.append(Entry(n, [COVER, n] if CONFIG.get(n, {}).get("icon") else [n], (0.0, 0.0)))
     return out
 
 

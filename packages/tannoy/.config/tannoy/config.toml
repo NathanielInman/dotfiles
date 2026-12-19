@@ -5,6 +5,12 @@
 # A line under the title for how far the track is, drawn by waybar's
 # tannoy-progress.css.
 progress = true
+# The cover in the same module as the title ("icon" in waybar's config).
+cover = true
+
+[art]
+# No image module to redraw.
+signal = 0
 
 [output]
 # The player's Change button opens Points' devices.

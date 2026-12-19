@@ -21,24 +21,13 @@
     "hyprland/window"
   ],
   "modules-right": [
-    "group/pill-media",
+    "custom/tannoy",
     "group/pill-lamps",
     "group/pill-audio",
     "group/pill-desk",
     "custom/timetable",
     "group/pill-tray"
   ],
-  // Tannoy (~/Sites/tannoy): the cover and now playing share one pill. The
-  // daemon follows every MPRIS player over D-Bus and redraws the cover by
-  // sending SIGRTMIN+12; both stay empty (and the pill hidden) while nothing
-  // plays or do not disturb is on.
-  "group/pill-media": {
-    "orientation": "horizontal",
-    "modules": [
-      "image#tannoy-art",
-      "custom/tannoy"
-    ]
-  },
   // Every module that prints a program's own words has a max-length. Without
   // one waybar widens past the screen to fit them, and one long name pushes
   // every other module off the bar (docs/bar/build.py --check insists).
@@ -142,18 +131,16 @@
       "Waybill": "  tasks"
     }
   },
-  "image#tannoy-art": {
-    "exec": "tannoy art",
-    "size": 18,
-    "interval": "once",
-    "signal": 12,
-    "on-click": "tannoy toggle",
-    "tooltip": false
-  },
+  // Tannoy (~/Sites/tannoy): now playing with its cover, which Tannoy names in
+  // the text (bar.cover) and "icon" shows. The daemon follows every MPRIS
+  // player over D-Bus; the module is empty (and the pill hidden) while
+  // nothing plays.
   // Click opens the drawer (scrub, podcast skips, player pick, output),
   // right-click skips, middle-click pauses, scrolling seeks 5 seconds
   "custom/tannoy": {
     "exec": "tannoy bar",
+    "icon": true,
+    "icon-size": 18,
     "max-length": 48,
     "return-type": "json",
     "restart-interval": 5,
