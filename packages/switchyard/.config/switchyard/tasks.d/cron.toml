@@ -53,3 +53,11 @@ description = "restore a sample from the home backup and compare it"
 schedule = "sun 06:00"
 steps = ["$HOME/Sites/dot-files/rebuild/home-backup.sh verify"]
 errors = ["generic"]
+
+# The review marks made by hand sit on /scratch, which no backup covers.
+[task.picture-disc-marks]
+label = "picture-disc marks"
+description = "copy the review marks into ~/Sites/notes"
+schedule = "04:10"
+steps = ["$HOME/Sites/notes/picture-disc/backup-marks.sh"]
+errors = ["generic"]
