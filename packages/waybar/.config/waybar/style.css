@@ -8,6 +8,9 @@
  * "needs you". Every color is Nord.
  */
 
+/* Tannoy's progress line, a copy of its waybar-progress.css */
+@import "tannoy-progress.css";
+
 @define-color bar      #282A2E;
 @define-color fg       #C5C8C6;
 @define-color bright   #D8DEE9;

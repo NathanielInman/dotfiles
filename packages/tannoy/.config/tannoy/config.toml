@@ -1,6 +1,11 @@
 # Tannoy (~/Sites/tannoy). Only what differs from its defaults; every key is
 # in ~/Sites/tannoy/packaging/examples/config.toml.
 
+[bar]
+# A line under the title for how far the track is, drawn by waybar's
+# tannoy-progress.css.
+progress = true
+
 [output]
 # The player's Change button opens Points' devices.
 command = "points pick"

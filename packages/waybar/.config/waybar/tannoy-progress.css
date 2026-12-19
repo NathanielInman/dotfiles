@@ -1,0 +1,79 @@
+/* How far the track is, as a 2px line along the bottom of Tannoy's bar
+   module. Needs `progress = true` under [bar] in ~/.config/tannoy/config.toml.
+   Copy this next to waybar's style.css and put this at the top of that:
+
+       @import "tannoy-progress.css";
+
+   To change a color, define it again after the import. */
+@define-color tannoy_progress #ebcb8b;
+@define-color tannoy_progress_paused #616e88;
+@define-color tannoy_progress_track rgba(97, 110, 136, 0.45);
+
+/* .progress twice: it has to win over a `background` on :hover. */
+#custom-tannoy.progress.progress {
+  background-image:
+    linear-gradient(@tannoy_progress, @tannoy_progress),
+    linear-gradient(@tannoy_progress_track, @tannoy_progress_track);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  transition: background-size 1s linear;
+}
+
+#custom-tannoy.progress.paused {
+  background-image:
+    linear-gradient(@tannoy_progress_paused, @tannoy_progress_paused),
+    linear-gradient(@tannoy_progress_track, @tannoy_progress_track);
+}
+
+/* One rule per step. */
+#custom-tannoy.progress.progress-0 { background-size: 0% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-2 { background-size: 2% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-4 { background-size: 4% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-6 { background-size: 6% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-8 { background-size: 8% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-10 { background-size: 10% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-12 { background-size: 12% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-14 { background-size: 14% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-16 { background-size: 16% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-18 { background-size: 18% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-20 { background-size: 20% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-22 { background-size: 22% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-24 { background-size: 24% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-26 { background-size: 26% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-28 { background-size: 28% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-30 { background-size: 30% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-32 { background-size: 32% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-34 { background-size: 34% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-36 { background-size: 36% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-38 { background-size: 38% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-40 { background-size: 40% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-42 { background-size: 42% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-44 { background-size: 44% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-46 { background-size: 46% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-48 { background-size: 48% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-50 { background-size: 50% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-52 { background-size: 52% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-54 { background-size: 54% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-56 { background-size: 56% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-58 { background-size: 58% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-60 { background-size: 60% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-62 { background-size: 62% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-64 { background-size: 64% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-66 { background-size: 66% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-68 { background-size: 68% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-70 { background-size: 70% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-72 { background-size: 72% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-74 { background-size: 74% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-76 { background-size: 76% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-78 { background-size: 78% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-80 { background-size: 80% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-82 { background-size: 82% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-84 { background-size: 84% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-86 { background-size: 86% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-88 { background-size: 88% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-90 { background-size: 90% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-92 { background-size: 92% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-94 { background-size: 94% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-96 { background-size: 96% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-98 { background-size: 98% 2px, 100% 2px; }
+#custom-tannoy.progress.progress-100 { background-size: 100% 2px, 100% 2px; }
