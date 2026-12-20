@@ -18,7 +18,7 @@ The guide explains each piece. The scripts do it.
 
 ## Running it
 
-On the old machine, while it still works: `yard run home-backup` for a backup newer than 3am. If it doesn't, last night's is on Rime. Run `save-claude-token.sh` if the token on Rime is missing or close to its expiry (`~/Rime/rebuild/claude-oauth-token.age.expires`).
+On the old machine, while it still works: `yard run home-backup` for a backup newer than 3am. If it doesn't, last night's is on Rime. Run `save-claude-token.sh` if the token on Rime is missing or close to its expiry (`~/Rime/backups/rebuild/claude-oauth-token.age.expires`).
 
 On the new machine, boot the Arch ISO in UEFI mode, then:
 
@@ -74,7 +74,7 @@ Controls, as environment variables on any phase:
 - `/var/log/rebuild/followups.md`: every failed minor step with its log tail, plus notes from steps. **Work through this file after first boot.** Delete each entry once it is handled.
 - `/var/log/rebuild/<phase>.log`: full output of each phase. `<phase>.state` records each step as done or failed-minor.
 - `/var/log/rebuild/live/`: the live ISO phase's logs and the live Claude session transcripts (`claude-projects/`). Before rebooting, `bash /root/dot-files/rebuild/10-live.sh --save-logs` copies them again, so the transcript includes everything said after the script ended.
-- Rime keeps a copy of all of it under `rebuild/logs/<date>-<host>/`.
+- Rime keeps a copy of all of it under `backups/rebuild/logs/<date>-<host>/`.
 
 ## Not covered
 

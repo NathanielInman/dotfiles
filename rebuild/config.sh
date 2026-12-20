@@ -52,7 +52,7 @@ fwupd-refresh.timer}"
 : "${RIME_SHARE:=//192.168.1.51/private}"
 : "${RIME_USER:=ninman}"
 : "${RIME_LIVE_MNT:=/run/rime}"
-: "${RIME_REBUILD_DIR:=rebuild}"
+: "${RIME_REBUILD_DIR:=backups/rebuild}"
 
 # YubiKey 5C (serial 39616611) PIV recipient that the home backup's password and the
 # Claude token are encrypted to. Public key, safe to commit.

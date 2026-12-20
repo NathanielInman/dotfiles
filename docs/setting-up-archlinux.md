@@ -766,7 +766,7 @@ Windows exports shell out to `rcedit` (a Windows tool) through Wine to stamp the
 pacman -S wine wine-mono lib32-gcc-libs icoutils
 ```
 
-The project lives in `~/Sites/det33-godot` (it moved off the `~/Rime` SMB share on 2026-11-06; SMB has no exec bits and was slow for git). The art source folders such as `~/Rime/DET-33` are still on the share.
+The project lives in `~/Sites/det33-godot` (it moved off the `~/Rime` SMB share on 2026-11-06; SMB has no exec bits and was slow for git). The art source folders such as `~/Rime/games/det-33` are still on the share.
 
 For 3D asset work, Blender is in the official repos:
 
@@ -776,7 +776,7 @@ For 3D asset work, Blender is in the official repos:
 pacman -S blender
 ```
 
-- `oxipng` - lossless PNG compression optimizer; the DET-33 spritesheet renderers (`render_sprites.py` in `~/Rime/DET-33/props/` and `~/Rime/DET-33/enemies/`) shell out to it to shrink each finished sheet without altering a pixel
+- `oxipng` - lossless PNG compression optimizer; the DET-33 spritesheet renderers (`render_sprites.py` in `~/Rime/games/det-33/props/` and `~/Rime/games/det-33/enemies/`) shell out to it to shrink each finished sheet without altering a pixel
 
 ```
 pacman -S oxipng
