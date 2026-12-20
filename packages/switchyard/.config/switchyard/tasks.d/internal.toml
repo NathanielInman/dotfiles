@@ -49,3 +49,18 @@ steps = ["scripts/check-status.sh"]
 schedule = "hourly"
 catch_up = true
 errors = ["generic"]
+
+# Push local tender balances (Google AI quota, Cloud credits, Prepay, and monthly
+# creative credits) to dashboard.twinspear.com/operations/#fuel. Runs on this
+# desktop because tender's ledger and Antigravity transcripts live here.
+[task.tender-fuel]
+label = "Tender fuel sync"
+description = "Push tender balances (Google AI, ElevenLabs, Suno, Meshy) to dashboard.twinspear.com/operations/"
+tags = ["scheduled"]
+dir = "~/Sites/twinspear-internal"
+steps = ["broker exec CLOUDFLARE_D1_TOKEN CLOUDFLARE_ACCOUNT_ID -- node scripts/tender-push.ts"]
+schedule = "hourly"
+catch_up = true
+timeout = "2m"
+notify = "never"
+errors = ["typescript", "generic"]
