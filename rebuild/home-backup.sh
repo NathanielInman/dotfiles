@@ -205,7 +205,7 @@ verify() {
         > "$t.sites" || err "could not list ~/Sites in the backup"
     timeout -k 60 2h restic restore -q "$id:$HOME" --target "$t" "${include[@]}" || err "the restore failed"
     python3 -I - "$HOME" "$t" "$(restic snapshots --json "$id" | jq -r '.[0].time')" "$EXCLUDE_FILE" "$t.sites" "${CANARIES[@]}" <<'PY' || bad=1
-import datetime, fnmatch, os, re, sqlite3, sys
+import datetime, fnmatch, os, re, sqlite3, stat, sys
 home, got, when, exclude_path, sites_path, canaries = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6:]
 taken = datetime.datetime.fromisoformat(when).timestamp()
 bad = same = changed = dbs = 0
@@ -286,7 +286,13 @@ for c in canaries:
             live_p = os.path.join(root, name)
             if os.path.islink(live_p) or is_excluded(live_p, name):
                 continue
-            st = os.lstat(live_p)
+            try:
+                st = os.lstat(live_p)
+            except FileNotFoundError:
+                continue
+            # Restic skips Unix sockets (e.g. ~/.ssh/agent/s.*), and only regular files are checked below.
+            if not stat.S_ISREG(st.st_mode):
+                continue
             if st.st_mtime < taken and st.st_ctime < taken:
                 rel = os.path.relpath(live_p, home)
                 if not os.path.lexists(os.path.join(got, rel)):

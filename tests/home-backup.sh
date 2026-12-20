@@ -42,9 +42,17 @@ gitrepo() {
   git -C "$1" add a
   git -C "$1" commit -qm one
 }
-mkdir -p "$HOME"/{.ssh,.gnupg,.config/broker,.local/share/broker,.claude/projects/p,.t3/userdata,.local/share/atuin,.cache}
+mkdir -p "$HOME"/{.ssh/agent,.gnupg,.config/broker,.local/share/broker,.claude/projects/p,.t3/userdata,.local/share/atuin,.cache}
 for i in $(seq 400); do echo "key $i" >"$HOME/.ssh/k$i"; done
 for f in .ssh/id_ed25519 .gnupg/k .git-credentials .gitconfig .config/broker/c .local/share/broker/v .claude/projects/p/log .claude/settings.json .claude/.credentials.json .cache/junk; do echo x >"$HOME/$f"; done
+python3 - "$HOME/.ssh/agent/s.test" "$HOME/.ssh/test.sock" <<'PY'
+import os, socket, sys
+for p in sys.argv[1:]:
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.bind(p)
+    s.close()
+    os.utime(p, (1000000, 1000000))
+PY
 printf '{"projects":{"/old":1},"oauthAccount":{"email":"old@example.com"},"userID":"old-uid"}\n' >"$HOME/.claude.json"
 for r in dot-files tasks app .hidden; do mkdir -p "$HOME/Sites"; gitrepo "$HOME/Sites/$r"; done
 echo local-only >"$HOME/Sites/dot-files/local.txt"; git -C "$HOME/Sites/dot-files" add local.txt; git -C "$HOME/Sites/dot-files" commit -qm local-only
@@ -87,6 +95,7 @@ hidden "  nor live T3 sqlite" inside "$HOME/.t3/userdata/state.sqlite"
 check "  and copies of the databases" inside "$HOME/.local/state/home-backup/sqlite/.t3/userdata/state.sqlite"
 check "  Taskwarrior's too" inside "$HOME/.local/state/home-backup/sqlite/Sites/tasks/taskchampion.sqlite3"
 check "verify" run verify
+check "  ignores Unix sockets under canary dirs" test -S "$HOME/.ssh/test.sock" -a -S "$HOME/.ssh/agent/s.test"
 check "  proves something" says "identical"
 check "a second backup" run backup
 check "  has a parent, so it reads only what changed" test "$(r snapshots --tag nightly --json | jq '[.[] | select(.parent)] | length')" -ge 1
