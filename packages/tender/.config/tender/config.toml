@@ -12,6 +12,15 @@ notify_exclude = ["antigravity"]
 # (ElevenLabs). A refill seen ahead of reset_day closes that cycle early on its own; two
 # refills on another day make tender suggest a new reset_day here. It never edits this file.
 
+# Monthly Google Developer Program GenAI / Cloud credits (AI Ultra 20x: $100/mo, 12-month expiry).
+# Paid Gemini API calls burn active Cloud credits (earliest expiry first) before AI Studio Prepay cash.
+[cloud_credit]
+monthly_usd = 100.0
+reset_day = 20
+reset_time = "00:00"
+reset_tz = "local"
+valid_months = 12
+
 [credits.elevenlabs]
 plan = "Creator"
 allowance = 122600
