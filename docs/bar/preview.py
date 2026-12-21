@@ -98,13 +98,15 @@ def shot(svg: Path, png: Path, w: float, h: float, scale: float):
     makes Chrome try to restore the last session and hang."""
     env = {k: v for k, v in os.environ.items() if k != "TMPDIR"}
     profile = tempfile.mkdtemp(prefix="bp-", dir="/tmp")
-    subprocess.run(
-        [chrome(), "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={profile}",
-         f"--force-device-scale-factor={scale}", f"--window-size={int(w)},{int(h)}",
-         "--virtual-time-budget=3000", f"--screenshot={png}", svg.as_uri()],
-        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
-    )
-    shutil.rmtree(profile, ignore_errors=True)
+    try:
+        subprocess.run(
+            [chrome(), "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={profile}",
+             f"--force-device-scale-factor={scale}", f"--window-size={int(w)},{int(h)}",
+             "--virtual-time-budget=3000", f"--screenshot={png}", svg.as_uri()],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, timeout=30,
+        )
+    finally:
+        shutil.rmtree(profile, ignore_errors=True)
 
 
 if __name__ == "__main__":
