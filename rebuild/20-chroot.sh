@@ -163,11 +163,17 @@ do_user() {
 do_home() {
     chown "$U:$U" "$H/Sites" /data /scratch /scratch/{gradle,vms,avd}
     chown -R "$U:$U" "$H/Sites/dot-files"
-    # A nested subvolume, so @home snapshots skip the cache.
-    if [[ ! -e "$H/.cache" ]]; then
-        btrfs subvolume create "$H/.cache"
-    fi
-    chown "$U:$U" "$H/.cache"
+    # Nested subvolumes, so @home snapshots skip caches and churning agent state.
+    for sub in "$H/.cache" "$H/.claude" "$H/.claude-work" "$H/.t3/worktrees" "$H/.t3/userdata"; do
+        mkdir -p "$(dirname "$sub")"
+        if [[ ! -e "$sub" ]]; then
+            btrfs subvolume create "$sub"
+        fi
+        chown "$U:$U" "$sub"
+    done
+    chown "$U:$U" "$H/.t3"
+    chmod 700 "$H/.t3/userdata"
+    chattr +C "$H/.t3/userdata" || true
     install -d -o "$U" -g "$U" "$H/Rime"
 }
 
