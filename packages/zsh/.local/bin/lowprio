@@ -14,7 +14,10 @@
 #   - it is already inside a Switchyard run (YARD_TASK is set): queuing again
 #     would wait behind its own task;
 #   - stdin carries data (a pipe or a file), which a Switchyard unit can't read;
-#   - Switchyard isn't running, or LOWPRIO_HERE=1.
+#   - Switchyard isn't running, or LOWPRIO_DIRECT=1 is set as an emergency bypass.
+# LOWPRIO_HERE=1 still goes through Switchyard, passing --here to `yard exec`
+# so desktop-only jobs stay monitored, logged, memory-checked, and serialized on
+# the main line instead of bypassing Switchyard.
 # There, CPUWeight=idle puts the whole cgroup in the kernel's idle class
 # (cpu.idle=1), so it only gets CPU nobody else wants, which nice 19 alone
 # doesn't guarantee, and MemoryMax/MemorySwapMax make the kernel OOM-kill the
@@ -22,6 +25,7 @@
 # default.
 #
 #   lowprio ./gradlew build
+#   LOWPRIO_HERE=1 lowprio cargo test --release
 #   LOWPRIO_MEM=24G lowprio cargo build --release
 set -euo pipefail
 
@@ -31,12 +35,12 @@ if [[ $# -eq 0 ]]; then
 fi
 mem=${LOWPRIO_MEM:-}
 
-if [[ -z ${YARD_TASK:-} && -z ${LOWPRIO_HERE:-} && ! -p /dev/stdin && ! -f /dev/stdin ]] &&
+if [[ -z ${YARD_TASK:-} && -z ${LOWPRIO_DIRECT:-} && ! -p /dev/stdin && ! -f /dev/stdin ]] &&
   command -v yard > /dev/null 2>&1 && yard __request '{"cmd":"ping"}' > /dev/null 2>&1; then
-  if [[ -n $mem ]]; then
-    exec yard exec --mem "$mem" -- "$@"
-  fi
-  exec yard exec -- "$@"
+  args=()
+  [[ -n ${LOWPRIO_HERE:-} ]] && args+=(--here)
+  [[ -n $mem ]] && args+=(--mem "$mem")
+  exec yard exec "${args[@]}" -- "$@"
 fi
 
 exec systemd-run --user --scope -q \
