@@ -29,14 +29,22 @@ hl.on("hyprland.start", function()
   -- voxtype runs as a systemd user service (voxtype.service, enabled via
   -- `systemctl --user enable voxtype`) so it restarts if PipeWire drops it
 
-  -- App launches per workspace
+  -- App launches per workspace.
+  -- Run each GUI app in its own systemd user scope under app.slice (matching
+  -- Concourse) so all processes (including Electron zygotes, GPU processes,
+  -- and renderers) inherit user@.service's CPU core-0 headroom rule and
+  -- app.slice's systemd-oomd watch instead of staying in session-N.scope.
+  local function scoped(cmd)
+    return "systemd-run --user --scope --quiet --collect --slice=app.slice -- " .. cmd
+  end
+
   -- Chrome flags (wayland, restore-last-session) live in ~/.config/chrome-flags.conf
-  hl.exec_cmd("google-chrome-stable", { workspace = "1 silent" })
-  hl.exec_cmd("slack", { workspace = "2 silent" })
-  hl.exec_cmd("discord", { workspace = "3 silent" })
-  hl.exec_cmd("t3code", { workspace = "4 silent" })
-  hl.exec_cmd("~/.config/hypr/scripts/neovide-autostart.sh ~/Sites/notes/dt_frontend_todos.md", { workspace = "5 silent" })
+  hl.exec_cmd(scoped("google-chrome-stable"), { workspace = "1 silent" })
+  hl.exec_cmd(scoped("slack"), { workspace = "2 silent" })
+  hl.exec_cmd(scoped("discord"), { workspace = "3 silent" })
+  hl.exec_cmd(scoped("t3code"), { workspace = "4 silent" })
+  hl.exec_cmd(scoped("~/.config/hypr/scripts/neovide-autostart.sh ~/Sites/notes/dt_frontend_todos.md"), { workspace = "5 silent" })
   -- Waybill (~/Sites/waybill) is the task board and lives on workspace 6 for
   -- good; the bar lamp and its drawer bring this same window forward
-  hl.exec_cmd("waybill-board", { workspace = "6 silent" })
+  hl.exec_cmd(scoped("waybill-board"), { workspace = "6 silent" })
 end)
