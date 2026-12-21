@@ -55,9 +55,9 @@ Rebuilds hyprpm plugins after every Hyprland upgrade so boot doesn't complain ab
 
 ## Desktop headroom and SysRq
 
-`etc/systemd/system/user@.service.d/50-desktop-headroom.conf`, `etc/sysctl.d/90-sysrq.conf`
+`etc/systemd/system/user@.service.d/50-desktop-headroom.conf`, `etc/systemd/system/-.slice.d/50-oomd.conf`, `etc/systemd/user/app.slice.d/50-oomd.conf`, `etc/systemd/user/background.slice.d/50-oomd.conf`, `etc/sysctl.d/90-sysrq.conf`
 
-`install.sh -s` pins `user@.service` (interactive apps, agents and builds) off CPU core 0 (logical CPUs 0 and 8 on the 9800X3D) so Hyprland and the active terminal keep a clean core, sets `kernel.sysrq = 244` for emergency rescue keys (unraw, sync, remount, signal, reboot), and enables `systemd-oomd.service`.
+`install.sh -s` pins `user@.service` (interactive apps, agents and builds) off CPU core 0 (logical CPUs 0 and 8 on the 9800X3D) so Hyprland and the active terminal keep a clean core, sets `kernel.sysrq = 244` for emergency rescue keys (unraw, sync, remount, signal, reboot), and enables `systemd-oomd.service`. Because upstream `user@.service` sets `MemoryPressureWatch=skip` and `Delegate=pids memory cpu`, oomd monitoring lives on `-.slice` (system swap at 90%) and on the user manager's `app.slice` and `background.slice` (memory pressure at 50% for 30s).
 
 ## Swap settings for zram
 

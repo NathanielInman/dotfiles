@@ -366,20 +366,35 @@ setup_system() {
 
     # Desktop headroom: pin user@.service (apps, agents, builds) off CPU core 0
     # so Hyprland and the terminal always have a free core, let systemd-oomd
-    # kill runaway jobs under memory pressure, and enable the SysRq rescue keys.
+    # monitor -.slice swap and user app/background slices, and enable SysRq keys.
     local headroom_src="$DOTFILES_DIR/etc/systemd/system/user@.service.d/50-desktop-headroom.conf"
     local headroom_dst="/etc/systemd/system/user@.service.d/50-desktop-headroom.conf"
+    local oomd_root_src="$DOTFILES_DIR/etc/systemd/system/-.slice.d/50-oomd.conf"
+    local oomd_root_dst="/etc/systemd/system/-.slice.d/50-oomd.conf"
+    local oomd_app_src="$DOTFILES_DIR/etc/systemd/user/app.slice.d/50-oomd.conf"
+    local oomd_app_dst="/etc/systemd/user/app.slice.d/50-oomd.conf"
+    local oomd_bg_src="$DOTFILES_DIR/etc/systemd/user/background.slice.d/50-oomd.conf"
+    local oomd_bg_dst="/etc/systemd/user/background.slice.d/50-oomd.conf"
     local sysrq_src="$DOTFILES_DIR/etc/sysctl.d/90-sysrq.conf"
     local sysrq_dst="/etc/sysctl.d/90-sysrq.conf"
-    if cmp -s "$headroom_src" "$headroom_dst" && cmp -s "$sysrq_src" "$sysrq_dst" && systemctl is-enabled systemd-oomd.service &>/dev/null; then
+    if cmp -s "$headroom_src" "$headroom_dst" \
+        && cmp -s "$oomd_root_src" "$oomd_root_dst" \
+        && cmp -s "$oomd_app_src" "$oomd_app_dst" \
+        && cmp -s "$oomd_bg_src" "$oomd_bg_dst" \
+        && cmp -s "$sysrq_src" "$sysrq_dst" \
+        && systemctl is-enabled systemd-oomd.service &>/dev/null; then
         echo -e "  ${GREEN}[configured]${NC} desktop headroom (reserved core, systemd-oomd, SysRq)"
     else
         echo -n -e "  ${YELLOW}[available]${NC} Reserve CPU core 0 for the desktop, enable systemd-oomd and SysRq keys? [y/N] "
         if confirm; then
             sudo install -Dm644 "$headroom_src" "$headroom_dst"
+            sudo install -Dm644 "$oomd_root_src" "$oomd_root_dst"
+            sudo install -Dm644 "$oomd_app_src" "$oomd_app_dst"
+            sudo install -Dm644 "$oomd_bg_src" "$oomd_bg_dst"
             sudo install -Dm644 "$sysrq_src" "$sysrq_dst"
             in_chroot || sudo sysctl -q -p "$sysrq_dst"
             sudo systemctl daemon-reload
+            in_chroot || systemctl --user daemon-reload || true
             sudo systemctl enable --now systemd-oomd.service
             echo -e "  ${GREEN}[configured]${NC} desktop headroom (applies to user@ on next login)"
         else
