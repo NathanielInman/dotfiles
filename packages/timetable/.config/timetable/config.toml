@@ -13,6 +13,10 @@ own_time = ["Lunch"]
 # Owned events matching any of these silence reminders and bar alerts.
 away = ["PTO", "OOO", "Out of office", "Vacation"]
 
+[[calendar.away_feeds]]
+url_command = "broker get TIMETABLE_PTO_URL"
+match = ["Nate PTO"]
+
 [clock]
 zone = "America/Chicago"
 
