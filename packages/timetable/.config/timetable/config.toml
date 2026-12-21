@@ -10,6 +10,8 @@ url_command = "broker get TIMETABLE_ICAL_URL"
 
 # Lunch has a guest on it, so it is not own time on its own.
 own_time = ["Lunch"]
+# Owned events matching any of these silence reminders and bar alerts.
+away = ["PTO", "OOO", "Out of office", "Vacation"]
 
 [clock]
 zone = "America/Chicago"

@@ -642,6 +642,15 @@ window#waybar.empty #window {
   color: alpha(@green, 0.72);
 }
 
+/* Manual quiet or an active calendar.away event (PTO/OOO/Vacation). */
+#custom-timetable.quiet {
+  color: @dim;
+}
+
+#custom-timetable.quiet.away {
+  color: alpha(@green, 0.72);
+}
+
 #custom-timetable.offline {
   color: @dim;
 }
