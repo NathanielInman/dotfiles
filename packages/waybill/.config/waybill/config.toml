@@ -73,6 +73,7 @@ projects = [
   "lamproom",
   "ops",
   "tablet",
+  "gantry",
   "liner-notes",
   "picture-disc",
 ]
