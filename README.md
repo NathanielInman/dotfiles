@@ -1,7 +1,7 @@
 # Arch + Hyprland dotfiles
 
 <p align="center">
-  <img src="Pictures/bar/hero.svg" width="100%" alt="A Hyprland desktop under a floating waybar of frosted pills: workspaces with a glyph per open window, the window title, Tannoy&#x27;s cover and song, a pill of lamps for the programs in the suite, the audio pill, the desk pill with its drawer arrow and the Timetable clock. The tour goes left to right. The Tannoy player slides out of the cover, and picking Chrome swaps the bar to a podcast. A build turns the Roundhouse lamp red; its drawer says memory is stalling, then memory frees and the lamp calms. The Switchyard board opens from its own signal, android waiting for memory until storefront finishes. The Waybill lamp turns amber when an agent files a decision; its drawer lists what waits on you with the decision&#x27;s options as buttons, and a click on one rules and dims the lamp. An agent asks for a secret: broker&#x27;s request window waits for a YubiKey touch while the Signal Box lamp turns to an amber key, then the Signal Box panel lists every live grant and Revoke all dims the lamp. The Tablet lamp opens a drawer that starts the work VPN, pulses amber through the web sign-in and turns frost; the drawer shows the tunnel held, then stale when nothing gets through, and Reconnect brings it back. Logbook&#x27;s lamp turns frost when Chrome takes the mic; its drawer records the meeting on air while do not disturb crosses out Telegraph&#x27;s bell and hides the song, marks a moment and stops, and the transcript is ready to copy; dictation types a comment into the editor. Tender&#x27;s spark turns amber while the image quota resets; its drawer locks the paid API and lists what every call cost. Points&#x27; lamp moves to the headset when it comes on; its drawer mixes every app, then lists every output and input. Coupler&#x27;s lamp turns amber on the headset&#x27;s low battery, Connect in its drawer brings a soundbar in, and a right-click on the lamp warms the room with the key lights. A Telegraph popup arrives and the bell turns red for a failed build; its drawer lists what came in, and clearing the build calms the bell. Do not disturb on the bell hides the song, then Lineside&#x27;s camera shows a new shot and its drawer opens on the day&#x27;s shots. The desk drawer slides the quiet lamps and the power menu out of its arrow: Layover&#x27;s moon opens the idle line, and a hold moves it into the bar in red; Daypress&#x27;s leaf opens today&#x27;s botanical wallpaper and its calendar; Concourse&#x27;s clipboard opens the history and pastes a clip. The Timetable clock names the next meeting, its drawer starts a focus block, then the clock turns amber and red to join. A ring at the top left fills once over the tour.">
+  <img src="Pictures/bar/hero.svg" width="100%" alt="A Hyprland desktop under a floating Gantry bar of frosted 38 px pills: scrolling-tape workspaces with AppShape glyphs, the window title, Tannoy&#x27;s equalizer, cover art, song and progress underline, a pill of micro-instrument lamps for the suite, the audio pill, the desk pill with its quiet-drawer chevron and the Timetable clock with its day-strip ribbon. The tour goes left to right. The Tannoy player slides out of the cover, and picking Chrome swaps the bar to a podcast. A build turns Roundhouse&#x27;s three gauge rings red; its drawer says memory is stalling, then memory frees and the rings calm. The Switchyard board opens from its 3-aspect signal and step bars, android waiting for memory until storefront finishes. The Waybill lamp turns amber when an agent files a decision; its drawer lists what waits on you with the decision&#x27;s options as buttons, and a click on one rules and dims the lamp. An agent asks for a secret: broker&#x27;s request window waits for a YubiKey touch while Signal Box&#x27;s draining ring pulses amber inside, then the Signal Box panel lists every live grant and Revoke all dims the lamp. The Tablet lamp opens a drawer that starts the work VPN, pulses amber through the web sign-in and turns frost; the drawer shows the tunnel held, then stale when nothing gets through, and Reconnect brings it back. Logbook&#x27;s 5-bar VU meter turns frost when Chrome takes the mic and adds a pip on the active workspace; its drawer records the meeting on air in pulsing red while do not disturb crosses out Telegraph&#x27;s bell and hides the song, marks a moment and stops, and the transcript is ready to copy; dictation types a comment into the editor. Tender&#x27;s four fuel tanks show the first tank red while the image quota resets; its drawer locks the paid API and lists what every call cost. Points&#x27; inline fader follows the headset when it comes on; its drawer mixes every app, then lists every output and input. Coupler&#x27;s battery gauge turns amber on the headset&#x27;s low battery, Connect in its drawer brings a soundbar in, and a right-click lights a warm yellow Kelvin dot beside it and warms the room with the key lights. A Telegraph popup arrives and the bell turns red for a failed build; its drawer lists what came in, and clearing the build calms the bell. Do not disturb on the bell hides the song, then Lineside&#x27;s camera shows a new shot and its drawer opens on the day&#x27;s shots. The desk chevron expands Gantry&#x27;s native quiet drawer for the quiet lamps and the power button: Layover&#x27;s moon opens the idle line, and a hold promotes it into the bar in red; Daypress&#x27;s leaf opens today&#x27;s botanical wallpaper and its calendar; Concourse&#x27;s clipboard opens the history and pastes a clip. The Timetable clock names the next meeting over its day-strip ribbon, its drawer starts a focus block, then the clock turns amber and red to join. A ring at the top left fills once over the tour.">
 </p>
 
 <p align="center">
@@ -21,13 +21,13 @@
   <a href="#rebuilding-a-machine">Rebuilding a machine</a>
 </p>
 
-My Arch Linux desktop: Hyprland, waybar, kitty, zsh and Neovim, and the programs I wrote to run the bar. Each tool is its own [GNU Stow](https://www.gnu.org/software/stow/) package, so you can take the bar or the editor and leave the rest. The configs stay compact and commented; the bar is where the effort went.
+My Arch Linux desktop: Hyprland, Gantry, kitty, zsh and Neovim, and the programs I wrote to run the bar. Each tool is its own [GNU Stow](https://www.gnu.org/software/stow/) package, so you can take the bar or the editor and leave the rest. The configs stay compact and commented; the bar is where the effort went.
 
 - **Hyprland in Lua.** There is no `hyprland.conf`. Binds, rules, monitors and autostart are all [Lua files](packages/hyprland/.config/hypr). <!-- suite-summary:start -->
-- **A bar of real programs.** Sixteen of the bar's eighteen widgets are apps with their own repos: a `bar` command that waybar runs, and a drawer or board that opens from the lamp. Fifteen are Rust and credential-broker (Signal Box) is Go, over 270,000 lines and 2200 tests between them. The rest are one shell script and power, small enough to drop into your own waybar, and the table says what each one needs.
+- **A bar of real programs.** Sixteen of the bar's eighteen widgets are apps with their own repos: a `bar` command that [Gantry](https://github.com/Lamproom/gantry) runs, and a drawer or board that opens from the lamp. Fifteen are Rust and credential-broker (Signal Box) is Go, over 270,000 lines and 2200 tests between them. The rest are power and steam, built into Gantry, and the table says what each one needs.
 - **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Points](https://github.com/Lamproom/points) for where sound goes, [Coupler](https://github.com/Lamproom/coupler) for batteries, Bluetooth and key lights, [Telegraph](https://github.com/Lamproom/telegraph) for notifications, [Lineside](https://github.com/Lamproom/lineside) for screenshots, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Concourse](https://github.com/Lamproom/concourse) for launching, switching and the clipboard and [Timetable](https://github.com/Lamproom/timetable) for the day. The tour above opens each one. <!-- suite-summary:end -->
 - **The apps talk to each other.** Opening any app's drawer closes whichever one was open, by a lamp, a key or the command line ([bar-anchor](https://github.com/Lamproom/bar-anchor)'s one-drawer rule). A stopped meeting in Logbook queues its transcript in Switchyard, behind any build. Layover won't start the saver while Logbook is on air or a meeting is minutes away, and draws at half rate while Switchyard builds. Timetable reads its calendar address from broker, and agents ask Tablet for the VPN and Waybill for my decisions instead of guessing.
-- **Pictures that can't go stale.** The animation above and the widget strips are drawn from the real config and stylesheet by [`docs/bar/build.py`](docs/bar/README.md), not screenshotted, so they change when the bar does. Each app's panel comes from that app's own README animation, so it changes when the app does.
+- **Pictures that can't go stale.** The animation above and the widget strips are drawn from the real Gantry config and theme by [`docs/bar/build.py`](docs/bar/README.md), not screenshotted, so they change when the bar does. Each app's panel comes from that app's own README animation, so it changes when the app does.
 - **A one-reboot rebuild.** [`rebuild/`](rebuild/README.md) takes a blank machine from the Arch ISO to a working Hyprland session with every package installed.
 - **[Field notes](#field-notes)** for the problems real hardware threw at it, so you don't lose the evening I did.
 
@@ -44,47 +44,52 @@ git clone https://github.com/NathanielInman/dotfiles.git ~/Sites/dot-files
 cd ~/Sites/dot-files
 
 ./install.sh -l              # list the packages
-./install.sh waybar nvim     # link just those into ~
+./install.sh gantry nvim     # link just those into ~
 ./install.sh -a              # or everything
 ```
 
-`./install.sh -u nvim` removes a package and `./install.sh -r nvim` restows it after a pull. Stow refuses to overwrite a real file, so move an existing config aside before installing over it; `-a` carries on and lists the packages it had to leave. Every directory stays real and each file is its own link, so what an app saves beside its config stays out of the clone, and a new file in a package needs `-r` to be linked. `zsh` expects [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh) cloned to `~/.oh-my-zsh`, `git` reads your name and credentials from `~/.gitconfig`, and `hyprland` sets NVIDIA variables when the NVIDIA driver is loaded. Stowing `waybar` alone leaves the app lamps blank until the apps are installed; see [The suite](#the-suite).
+`./install.sh -u nvim` removes a package and `./install.sh -r nvim` restows it after a pull. Stow refuses to overwrite a real file, so move an existing config aside before installing over it; `-a` carries on and lists the packages it had to leave. Every directory stays real and each file is its own link, so what an app saves beside its config stays out of the clone, and a new file in a package needs `-r` to be linked. `zsh` expects [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh) cloned to `~/.oh-my-zsh`, `git` reads your name and credentials from `~/.gitconfig`, and `hyprland` sets NVIDIA variables when the NVIDIA driver is loaded. Stowing `gantry` alone leaves the app lamps blank until the apps are installed; see [The suite](#the-suite).
 
 ## The bar
 
-Every widget in [`packages/waybar`](packages/waybar/.config/waybar), as it looks in the bar. The name links to the script or program behind it.
+Every widget in [`packages/gantry`](packages/gantry/.config/gantry), as it looks in the bar. The name links to the program or config behind it.
 
 <!-- bar-widgets:start -->
 | | Widget | What it does | Needs |
 |---|---|---|---|
-| <img src="Pictures/bar/widgets/tannoy.svg" height="36" alt="Tannoy"> | [Tannoy](https://github.com/Lamproom/tannoy) | Now playing from any MPRIS player, the cover beside it and the text cut at a word. Click for the [Tannoy](https://github.com/Lamproom/tannoy) drawer: scrub, podcast skips, which player the media keys follow, the output device. Right-click skips, middle-click pauses, scroll seeks. While do not disturb is on only a dim note shows, so titles stay off screen shares. | [Tannoy](https://github.com/Lamproom/tannoy), [Telegraph](https://github.com/Lamproom/telegraph) |
-| <img src="Pictures/bar/widgets/roundhouse.svg" height="36" alt="Roundhouse"> | [Roundhouse](https://github.com/Lamproom/roundhouse) | One lamp for the whole machine: green, amber, red. Click it for the [Roundhouse](https://github.com/Lamproom/roundhouse) drawer: CPU, GPU, memory, disks and why the lamp is lit. | [Roundhouse](https://github.com/Lamproom/roundhouse) |
-| <img src="Pictures/bar/widgets/switchyard.svg" height="36" alt="Switchyard"> | [Switchyard](https://github.com/Lamproom/switchyard) | The signal for [Switchyard](https://github.com/Lamproom/switchyard), the board that builds, launches and deploys everything, one heavy build at a time: blue at rest, amber while building, green when it worked, red when it broke. | [Switchyard](https://github.com/Lamproom/switchyard) |
+| <img src="Pictures/bar/widgets/tannoy.svg" height="36" alt="Tannoy"> | [Tannoy](https://github.com/Lamproom/tannoy) | Now playing from any MPRIS player: an animated 3-bar equalizer while playing, rounded cover art, the track title, and a continuous progress underline. Click for the [Tannoy](https://github.com/Lamproom/tannoy) drawer: scrub, podcast skips, which player the media keys follow, the output device. Right-click skips, middle-click pauses, scroll seeks. While do not disturb is on only a dim note shows, so titles stay off screen shares. | [Tannoy](https://github.com/Lamproom/tannoy), [Telegraph](https://github.com/Lamproom/telegraph) |
+| <img src="Pictures/bar/widgets/roundhouse.svg" height="36" alt="Roundhouse"> | [Roundhouse](https://github.com/Lamproom/roundhouse) | Three concentric gauge arcs for CPU, memory, and GPU: calm frost at rest, amber for a heads-up, and red when the machine needs you. Click it for the [Roundhouse](https://github.com/Lamproom/roundhouse) drawer: CPU, GPU, memory, disks and why the lamp is lit. | [Roundhouse](https://github.com/Lamproom/roundhouse) |
+| <img src="Pictures/bar/widgets/switchyard.svg" height="36" alt="Switchyard"> | [Switchyard](https://github.com/Lamproom/switchyard) | A 3-aspect railway signal for [Switchyard](https://github.com/Lamproom/switchyard), the board that builds, launches and deploys everything, one heavy build at a time: green at rest, pulsing amber with step bars while building, pulsing red when a run breaks. | [Switchyard](https://github.com/Lamproom/switchyard) |
 | <img src="Pictures/bar/widgets/waybill.svg" height="36" alt="Waybill"> | [Waybill](https://github.com/Lamproom/waybill) | The lamp for [Waybill](https://github.com/Lamproom/waybill), the task board my agents work from: dim until a task of mine holds other work up or a decision is waiting on me, then amber with how many. Click opens the drawer, where a decision is settled with one click; right-click brings the board on workspace 6 forward. | [Waybill](https://github.com/Lamproom/waybill), `task` |
-| <img src="Pictures/bar/widgets/broker.svg" height="36" alt="Signal Box"> | [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) | The lamp for [Signal Box](https://github.com/Lamproom/credential-broker#signal-box): the secrets agents can use right now through broker. The pie drains with the soonest grant and turns to a key while an agent is asking. Click for the panel, middle-click revokes everything. | [credential-broker](https://github.com/Lamproom/credential-broker) |
+| <img src="Pictures/bar/widgets/broker.svg" height="36" alt="Signal Box"> | [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) | A draining circular grant gauge for [Signal Box](https://github.com/Lamproom/credential-broker#signal-box): the frost ring shrinks with the soonest secret grant, the count sits beside it, and the core pulses amber while an agent is asking. Click for the panel, middle-click revokes everything. | [credential-broker](https://github.com/Lamproom/credential-broker) |
 | <img src="Pictures/bar/widgets/tablet.svg" height="36" alt="Tablet"> | [Tablet](https://github.com/Lamproom/tablet) | The lamp for [Tablet](https://github.com/Lamproom/tablet), the work VPN through openvpn3: frost only while the tunnel is up and a probe answers through it, plain until one has, amber while it connects or waits on the web sign-in or an agent's request, orange when openvpn3 says connected but nothing gets through, red when it failed or dropped. Click opens the drawer, right-click opens it on Checks, middle-click checks now. | [Tablet](https://github.com/Lamproom/tablet), `openvpn3` |
-| <img src="Pictures/bar/widgets/logbook.svg" height="36" alt="Logbook"> | [Logbook](https://github.com/Lamproom/logbook) | One On Air lamp for the mic: dim while nothing listens, frost while another app has the mic, red with a running clock while a meeting or the screen records, red while dictating, amber while a transcript is made. Click for the [Logbook](https://github.com/Lamproom/logbook) drawer: the live recording with Stop and Mark, who else has the mic, every recording and its transcript with Copy. Right-click stops, middle-click dictates. | [Logbook](https://github.com/Lamproom/logbook), [voxtype](https://voxtype.io), `wf-recorder`, `slurp`, `ffmpeg` |
-| <img src="Pictures/bar/widgets/tender.svg" height="36" alt="Tender"> | [Tender](https://github.com/Lamproom/tender) | The spark for [Tender](https://github.com/Lamproom/tender), tracking Antigravity's 5h Nano Banana image quota from local transcripts and Gemini API Prepay wallet saturation: frost while using included quota, amber when low or waiting on reset, orange pill while actively spending paid API, pulsing red near cap, and blue when locked. Click opens Overview and the token Ledger; middle-click locks or unlocks paid API calls, right-click opens AI Studio billing. | [Tender](https://github.com/Lamproom/tender), [broker](https://github.com/Lamproom/credential-broker) |
-| <img src="Pictures/bar/widgets/points.svg" height="36" alt="Points"> | [Points](https://github.com/Lamproom/points) | The lamp for [Points](https://github.com/Lamproom/points), where sound goes: the output by name and its volume, amber when sound goes nowhere. It moves to the headset when the headset comes on and back when it goes off, and keeps an agent's workspace muted. Click opens the mixer, right-click the devices, middle-click mutes and scrolling sets the volume, with a pop-up for the keys. | [Points](https://github.com/Lamproom/points) |
-| <img src="Pictures/bar/widgets/coupler.svg" height="36" alt="Coupler"> | [Coupler](https://github.com/Lamproom/coupler) | The lamp for [Coupler](https://github.com/Lamproom/coupler): the battery that runs out first among the mouse, the headset and anything else paired, from BlueZ, UPower and the headset's base station. Dim while every battery is fine, amber at 25%, red at 10%, frost while it charges. Click opens the drawer: every device with its battery and Connect, the key lights and their presets, and the log of connects. Right-click toggles the key lights. | [Coupler](https://github.com/Lamproom/coupler), BlueZ, UPower |
+| <img src="Pictures/bar/widgets/logbook.svg" height="36" alt="Logbook"> | [Logbook](https://github.com/Lamproom/logbook) | One On Air lamp for the mic: a dim mic glyph while quiet, a 5-bar frost VU meter while another app has the mic, a pulsing red 5-bar VU meter while recording or dictating (with a matching pip on the active workspace), and an amber mic while transcribing. Click for the [Logbook](https://github.com/Lamproom/logbook) drawer; right-click stops, middle-click dictates. | [Logbook](https://github.com/Lamproom/logbook), [voxtype](https://voxtype.io), `wf-recorder`, `slurp`, `ffmpeg` |
+| <img src="Pictures/bar/widgets/tender.svg" height="36" alt="Tender"> | [Tender](https://github.com/Lamproom/tender) | Four vertical fuel tanks for [Tender](https://github.com/Lamproom/tender), tracking Antigravity's 5h Nano Banana quota and monthly ElevenLabs, Suno, and Meshy balances (red under 8%, amber under 25%, calm fg otherwise). Click opens Overview and the token Ledger; middle-click locks or unlocks paid API calls, right-click opens AI Studio billing. | [Tender](https://github.com/Lamproom/tender), [broker](https://github.com/Lamproom/credential-broker) |
+| <img src="Pictures/bar/widgets/points.svg" height="36" alt="Points"> | [Points](https://github.com/Lamproom/points) | Inline volume fader with the active output by name and volume, amber when muted or sound goes nowhere. It moves to the headset when the headset comes on and back when it goes off, and marks muted agent workspaces on the tape. Click opens the mixer, right-click the devices, middle-click mutes and scrolling sets the volume. | [Points](https://github.com/Lamproom/points) |
+| <img src="Pictures/bar/widgets/coupler.svg" height="36" alt="Coupler"> | [Coupler](https://github.com/Lamproom/coupler) | Horizontal battery gauge for the device that runs out first (with a warm Kelvin dot when the key lights are on): calm while every battery is fine, amber at 25%, red at 10%, frost while it charges. Click opens the drawer: every device with its battery and Connect, the key lights and their presets, and the log of connects. Right-click toggles the key lights. | [Coupler](https://github.com/Lamproom/coupler), BlueZ, UPower |
 | <img src="Pictures/bar/widgets/telegraph.svg" height="36" alt="Telegraph"> | [Telegraph](https://github.com/Lamproom/telegraph) | The bell for [Telegraph](https://github.com/Lamproom/telegraph), the notification daemon: dim when nothing is unread, frost with a count, amber when one waits on an answer, red only when one needs you. Click opens the drawer of what came in, grouped by app and searchable back 30 days. Right-click is do not disturb: the bell crosses out, popups wait in the drawer and the song title hides. Middle-click dismisses everything. | [Telegraph](https://github.com/Lamproom/telegraph) |
 | <img src="Pictures/bar/widgets/lineside.svg" height="36" alt="Lineside"> | [Lineside](https://github.com/Lamproom/lineside) | The lamp for [Lineside](https://github.com/Lamproom/lineside), screenshots: a camera and how many shots I took today, frost for a few minutes after one and amber while an agent waits for one. Super+P freezes the screen and takes a region in two clicks, and each shot is named for the app it shows. Click opens the shelf of shots, where one is copied, edited or sent to the agent that asked; right-click takes a region. | [Lineside](https://github.com/Lamproom/lineside), `grim`, `wl-copy` |
-| <img src="Pictures/bar/widgets/layover.svg" height="36" alt="Layover"> | [Layover](https://github.com/Lamproom/layover) | The moon for [Layover](https://github.com/Lamproom/layover), the screensaver that replaced hypridle: dim in the desk drawer while armed, out in the bar in amber while something keeps the saver away (a meeting about to start), red while a video, a call or a hold keeps the screens on, and the tooltip says which. After 15 minutes idle a hack runs; after an hour the session locks and the screens turn off. Click for the Layover drawer: the idle line now with Start and Hold, every hack with its wear numbers and a preview, and the history of what the line did and why. Middle-click starts the saver now, right-click holds everything for an hour. | [Layover](https://github.com/Lamproom/layover), `hyprlock`, `pactl` |
-| <img src="Pictures/bar/widgets/daypress.svg" height="36" alt="Daypress"> | [Daypress](https://github.com/Lamproom/daypress) | The leaf for [Daypress](https://github.com/Lamproom/daypress), the daily vector botanical wallpaper engine: dim in the desk drawer while active, out in the bar in amber while pinned or low on unseen plates, red on error. Traces curated specimens into semantic SVG plates graded in OKLCH across Nord, Gruvbox, Catppuccin, or Warm Paper with an optional Species Info Card. Click opens the Daypress drawer (Today preview, 12-month themed Calendar, and Catalog with representation bias weights); right-click advances to the next plate, middle-click pins. | [Daypress](https://github.com/Lamproom/daypress), `awww`, `potrace` |
-| <img src="Pictures/bar/widgets/concourse.svg" height="36" alt="Concourse"> | [Concourse](https://github.com/Lamproom/concourse) | The clipboard lamp for [Concourse](https://github.com/Lamproom/concourse), the launcher on Super+D: dim in the desk drawer while what I copy is recorded, out in the bar in amber while a screen share hides the previews or it is paused, red when the watcher is down. Click opens the history, where Enter pastes into the window I came from; right-click pauses it for 30 minutes. | [Concourse](https://github.com/Lamproom/concourse), `wl-clipboard`, `wtype`, `fd` |
-| <img src="Pictures/bar/widgets/power-menu.svg" height="36" alt="Power"> | [Power](packages/waybar/.config/waybar/config.jsonc) | [Concourse](https://github.com/Lamproom/concourse)'s power screen: lock, screens off, hold the idle line and the screensaver on top, suspend, log out, reboot and shut down under them. Those four ask twice and say which builds are still running. | [Concourse](https://github.com/Lamproom/concourse), `hyprlock` |
-| <img src="Pictures/bar/widgets/timetable.svg" height="36" alt="Timetable"> | [Timetable](https://github.com/Lamproom/timetable) | The clock with your next meeting beside it: amber 10 minutes out, red with Join at start time, a countdown during a focus block. Click for the [Timetable](https://github.com/Lamproom/timetable) drawer: Chicago, EET and GMT side by side, Join on workspace 2, the day with its free gaps, and focus blocks that end before the next meeting. Middle-click joins, right-click opens the calendar. | [Timetable](https://github.com/Lamproom/timetable), a Google Calendar secret iCal address in broker |
-| <img src="Pictures/bar/widgets/steam.svg" height="36" alt="Steam"> | [Steam](packages/waybar/.config/waybar/scripts/steam-friends.sh) | Steam's icon, shown while Steam runs, in place of its tray icon (which has no unread dot and ignores a click). Click floats the Friends List or hides it; right-click opens Steam's own menu: Friends, Library, Store and Settings. | `steam` |
+| <img src="Pictures/bar/widgets/layover.svg" height="36" alt="Layover"> | [Layover](https://github.com/Lamproom/layover) | The moon for [Layover](https://github.com/Lamproom/layover), the screensaver that replaced hypridle: dim in the quiet drawer while armed, promoted into the bar in amber while something keeps the saver away (a meeting about to start), red while a video, a call or a hold keeps the screens on, and the tooltip says which. After 15 minutes idle a hack runs; after an hour the session locks and the screens turn off. Click opens the drawer; middle-click starts now, right-click holds for an hour. | [Layover](https://github.com/Lamproom/layover), `hyprlock`, `pactl` |
+| <img src="Pictures/bar/widgets/daypress.svg" height="36" alt="Daypress"> | [Daypress](https://github.com/Lamproom/daypress) | The leaf for [Daypress](https://github.com/Lamproom/daypress), the daily vector botanical wallpaper engine: dim in the quiet drawer while active, promoted into the bar in amber while pinned or low on unseen plates, red on error. Traces curated specimens into semantic SVG plates graded in OKLCH across Nord, Gruvbox, Catppuccin, or Warm Paper with an optional Species Info Card. Click opens the drawer; right-click advances to the next plate, middle-click pins. | [Daypress](https://github.com/Lamproom/daypress), `awww`, `potrace` |
+| <img src="Pictures/bar/widgets/concourse.svg" height="36" alt="Concourse"> | [Concourse](https://github.com/Lamproom/concourse) | The clipboard lamp for [Concourse](https://github.com/Lamproom/concourse), the launcher on Super+D: dim in the quiet drawer while what I copy is recorded, promoted into the bar in amber while a screen share hides the previews or it is paused, red when the watcher is down. Click opens the history, where Enter pastes into the window I came from; right-click pauses it for 30 minutes. | [Concourse](https://github.com/Lamproom/concourse), `wl-clipboard`, `wtype`, `fd` |
+| <img src="Pictures/bar/widgets/power-menu.svg" height="36" alt="Power"> | [Power](packages/gantry/.config/gantry/gantry.toml) | [Concourse](https://github.com/Lamproom/concourse)'s power screen tucked inside the quiet drawer: lock, screens off, hold the idle line and the screensaver on top, suspend, log out, reboot and shut down under them. Those four ask twice and say which builds are still running. | [Concourse](https://github.com/Lamproom/concourse), `hyprlock` |
+| <img src="Pictures/bar/widgets/timetable.svg" height="36" alt="Timetable"> | [Timetable](https://github.com/Lamproom/timetable) | The clock with your next meeting and a micro day-strip ribbon along the bottom edge: amber 10 minutes out, red with Join at start time, a countdown during a focus block. Click for the [Timetable](https://github.com/Lamproom/timetable) drawer: Chicago, EET and GMT side by side, Join on workspace 2, the day with its free gaps, and focus blocks. Middle-click joins, right-click opens the month. | [Timetable](https://github.com/Lamproom/timetable), a Google Calendar secret iCal address in broker |
+| <img src="Pictures/bar/widgets/steam.svg" height="36" alt="Steam"> | [Steam](packages/gantry/.config/gantry/gantry.toml) | Gantry's built-in Steam button, shown while Steam runs, in place of Steam's tray icon. Click floats the Friends List or hides it; right-click opens Steam's menu: Friends, Library, Store, Settings and Quit. | `steam` |
 <!-- bar-widgets:end -->
 
-To use one widget without the rest, copy its script (if it has one) into `~/.config/waybar/scripts/`, its block from [`config.jsonc`](packages/waybar/.config/waybar/config.jsonc) and its `#custom-<name>` rules from [`style.css`](packages/waybar/.config/waybar/style.css). The power menu, for example:
+Gantry reads [`packages/gantry/.config/gantry/gantry.toml`](packages/gantry/.config/gantry/gantry.toml) and auto-discovers every installed Lamproom app on `$PATH`:
 
-```jsonc
-"custom/power-menu": {
-  "format": "⏻",
-  "on-click": "~/.local/bin/concourse toggle power",
-  "tooltip-format": "Power menu"
-}
+```toml
+suite = "auto"
+theme = "nord"
+form = "pills"
+height = 38
+
+[workspaces]
+style = "tape"
+
+[lamps]
+style = "instruments"
 ```
 
 ## The suite
@@ -94,22 +99,22 @@ Sixteen of the widgets are front ends for apps that live in their own repos in t
 
 | App | In the bar | Replaced | Built in | Runs on | Package | Stow here |
 |---|---|---|---|---|---|---|
-| [Tannoy](https://github.com/Lamproom/tannoy) | The cover and song from any MPRIS player | `currently-playing.sh` | Rust | Linux, Windows, macOS | `lamproom-tannoy-bin` |  |
-| [Roundhouse](https://github.com/Lamproom/roundhouse) | Green, amber or red for the whole machine, and a drawer that says why |  | Rust | Linux (Windows, macOS planned) | `lamproom-roundhouse-bin` | `roundhouse` |
-| [Switchyard](https://github.com/Lamproom/switchyard) | The build signal: blue at rest, teal while something runs, amber building, green or red when it ends, with a ! when a scheduled run was missed |  | Rust | Linux, Windows, macOS | `lamproom-switchyard-bin` | `switchyard` |
+| [Tannoy](https://github.com/Lamproom/tannoy) | 3-bar equalizer, rounded cover, song title and progress underline from any MPRIS player | `currently-playing.sh` | Rust | Linux, Windows, macOS | `lamproom-tannoy-bin` |  |
+| [Roundhouse](https://github.com/Lamproom/roundhouse) | Three concentric gauge arcs for CPU, memory and GPU: calm frost, amber or red, and a drawer that says why |  | Rust | Linux (Windows, macOS planned) | `lamproom-roundhouse-bin` | `roundhouse` |
+| [Switchyard](https://github.com/Lamproom/switchyard) | A 3-aspect build signal with step bars: green at rest, amber while building, red when a run fails |  | Rust | Linux, Windows, macOS | `lamproom-switchyard-bin` | `switchyard` |
 | [Waybill](https://github.com/Lamproom/waybill) | Amber when a decision or a task of yours holds work up | `vit` | Rust | Linux, Windows, macOS | `lamproom-waybill-bin` | `waybill` |
-| [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) | A pie that drains with the soonest grant, a key while an agent asks |  | Go | Linux, Windows, macOS | `lamproom-credential-broker-bin` |  |
+| [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) | A draining frost ring for the soonest grant, pulsing amber inside while an agent asks |  | Go | Linux, Windows, macOS | `lamproom-credential-broker-bin` |  |
 | [Tablet](https://github.com/Lamproom/tablet) | Frost only while the VPN's probes answer through it | `vpn.sh` | Rust | Linux, Windows, macOS | `lamproom-tablet-bin` | `tablet` |
-| [Logbook](https://github.com/Lamproom/logbook) | On Air for meetings, captures, dictation and any app with the mic | `meeting-record.sh`, `screen-record.sh`, `voxtype-status.sh` | Rust | Linux, Windows, macOS | `lamproom-logbook-bin` |  |
-| [Tender](https://github.com/Lamproom/tender) | The spark: dim when idle, frost while using included quota, yellow on low or reset wait, orange while spending paid API, red at cap |  | Rust | Linux (Windows, macOS planned) | `lamproom-tender-bin` |  |
-| [Points](https://github.com/Lamproom/points) | The device you're hearing and its volume, amber when sound goes nowhere | `headset-autoswitch.sh`, `workspace-mute.py`, `audio-switch.sh`, `swayosd` | Rust | Linux | `lamproom-points-bin` | `points` |
-| [Coupler](https://github.com/Lamproom/coupler) | The battery that runs out first, amber when it needs a charge; a bulb for the key lights | `mouse-battery.sh`, `keylights.sh`, `keylights-toggle.sh`, `blueman-applet` | Rust | Linux | `lamproom-coupler-bin` | `coupler` |
+| [Logbook](https://github.com/Lamproom/logbook) | A 5-bar VU meter (and workspace pip) for meetings, captures, dictation and any app with the mic | `meeting-record.sh`, `screen-record.sh`, `voxtype-status.sh` | Rust | Linux, Windows, macOS | `lamproom-logbook-bin` |  |
+| [Tender](https://github.com/Lamproom/tender) | Four vertical fuel tanks for Antigravity quota and monthly ElevenLabs, Suno and Meshy credits |  | Rust | Linux (Windows, macOS planned) | `lamproom-tender-bin` |  |
+| [Points](https://github.com/Lamproom/points) | Inline volume fader with the active device name, amber when muted or sound goes nowhere | `headset-autoswitch.sh`, `workspace-mute.py`, `audio-switch.sh`, `swayosd` | Rust | Linux | `lamproom-points-bin` | `points` |
+| [Coupler](https://github.com/Lamproom/coupler) | Horizontal battery gauge for the device that runs out first, with a warm Kelvin dot while key lights are on | `mouse-battery.sh`, `keylights.sh`, `keylights-toggle.sh`, `blueman-applet` | Rust | Linux | `lamproom-coupler-bin` | `coupler` |
 | [Telegraph](https://github.com/Lamproom/telegraph) | How many notifications are unread, red only when one needs you | `swaync`, `popup-watchdog.sh`, `log-notification.sh` | Rust | Linux | `lamproom-telegraph-bin` | `telegraph` |
 | [Lineside](https://github.com/Lamproom/lineside) | How many shots you took today, amber while an agent waits for one | `screenshot.sh`, `share-picker.py`, `share-picker.sh` | Rust | Linux | `lamproom-lineside-bin` | `lineside` |
-| [Layover](https://github.com/Lamproom/layover) | The moon: dim while armed, amber while something holds the screen on | `hypridle` | Rust | Linux (Windows, macOS planned) | `lamproom-layover-bin` |  |
-| [Daypress](https://github.com/Lamproom/daypress) | The leaf: dim while active, amber while pinned or low stock, red on error | `wallpaper.sh` | Rust | Linux (Windows, macOS planned) | `lamproom-daypress-bin` |  |
-| [Concourse](https://github.com/Lamproom/concourse) | Whether clipboard history is recording | `walker`, `elephant` | Rust | Linux | `lamproom-concourse-bin` |  |
-| [Timetable](https://github.com/Lamproom/timetable) | The clock, with the next meeting beside it | `timezone.sh`, `pomodoro.sh` | Rust | Linux, Windows, macOS | `lamproom-timetable-bin` | `timetable` |
+| [Layover](https://github.com/Lamproom/layover) | The moon in the quiet drawer: dim while armed, promoted into the bar in amber or red when held | `hypridle` | Rust | Linux (Windows, macOS planned) | `lamproom-layover-bin` |  |
+| [Daypress](https://github.com/Lamproom/daypress) | The leaf in the quiet drawer: dim while active, promoted in amber while pinned or low stock, red on error | `wallpaper.sh` | Rust | Linux (Windows, macOS planned) | `lamproom-daypress-bin` |  |
+| [Concourse](https://github.com/Lamproom/concourse) | The clipboard in the quiet drawer: dim while recording, promoted in amber when paused or screen-sharing | `walker`, `elephant` | Rust | Linux | `lamproom-concourse-bin` |  |
+| [Timetable](https://github.com/Lamproom/timetable) | The clock and day-strip ribbon, with the next meeting beside it | `timezone.sh`, `pomodoro.sh` | Rust | Linux, Windows, macOS | `lamproom-timetable-bin` | `timetable` |
 
 The apps aren't on the AUR yet, because it isn't taking new accounts. Until it does, [Lamproom/pkgbuilds](https://github.com/Lamproom/pkgbuilds) has an Arch package for each one, built from its releases, and `paru` installs from there. The `paru` package here adds that repo to its config, and `lamproom` pulls in every app:
 
@@ -117,7 +122,7 @@ The apps aren't on the AUR yet, because it isn't taking new accounts. Until it d
 cd ~/Sites/dot-files
 ./install.sh paru
 paru -Sy --pkgbuilds && paru -S lamproom
-./install.sh coupler lineside points roundhouse switchyard tablet telegraph timetable waybill
+./install.sh gantry coupler lineside points roundhouse switchyard tablet telegraph timetable waybill
 systemctl --user daemon-reload
 ```
 
@@ -126,6 +131,8 @@ systemctl --user daemon-reload
 Some apps need a step of their own the first time:
 
 ```bash
+# Gantry
+systemctl --user enable --now gantry.service
 # Switchyard
 yard setup
 # Signal Box
@@ -161,21 +168,19 @@ broker set TIMETABLE_ICAL_URL --public --desc "Google Calendar secret iCal addre
 Then check them:
 
 ```bash
+gantry doctor
 tannoy doctor
 rh doctor
 yard doctor
 waybill doctor
+broker doctor
 tablet doctor
 logbook doctor
 tender doctor
-points status
-points ls
-coupler status
-coupler devices
-telegraph status
-notify-send Telegraph 'It works'
-lineside status
-lineside last --path
+points doctor
+coupler doctor
+telegraph doctor
+lineside doctor
 layover doctor
 daypress doctor
 concourse doctor
@@ -195,15 +200,14 @@ How the apps are wired into this setup, beyond their own install:
 - **Layover** locks with `hyprlock` (its config is in the `hyprland` package) and starts with the session through `layover.service`.
 - **Coupler** keeps the key lights' addresses and the camera preset in `packages/coupler`, where `lightson` and `lightsoff` read them too. Pairing a new Bluetooth device still goes through `blueman-manager` or `bluetoothctl`; Coupler connects it from the drawer after that.
 - **Lineside** answers the screen-share portal through `custom_picker_binary` in `packages/hyprland`'s `xdph.conf`, and Super+P, Super+Ctrl+P and Super+I in `binds.lua`. Agents read `lineside last --path` (or `~/Downloads/current.png`, which it keeps) and ask for a shot with `lineside request`.
-- **Signal Box**, Tannoy, Logbook, Layover, Daypress and Tender need nothing stowed: their modules are already in the waybar config.
+- **Gantry** auto-discovers installed Lamproom apps on `$PATH` (`suite = "auto"`), so apps without a companion package here (Signal Box, Logbook, Layover, Daypress, Concourse) need nothing stowed.
 
 ## Packages
 
 | | Package | What it holds |
 | --- | --- | --- |
 | Desktop | `hyprland` | Wayland compositor (Lua config) and the lock screen |
-| | `waybar` | The bar above |
-| | `gantry` | Gantry bar config |
+| | `gantry` | The bar above (`gantry.toml`) |
 | | `telegraph` | Telegraph's D-Bus activation file, which makes it the notification daemon |
 | | `points` | Where each device's sound goes |
 | | `coupler` | Coupler's config (the key lights and their camera preset) |
@@ -261,7 +265,7 @@ Files outside `$HOME` (udev rules, systemd units, the NVIDIA profile, the Hyprla
 
 ## License
 
-[MIT](LICENSE) for what I wrote. `packages/nvim` carries its [own license](packages/nvim/.config/nvim/LICENSE), and the diff in `docs/patches` is under Waybar's.
+[MIT](LICENSE) for what I wrote. `packages/nvim` carries its [own license](packages/nvim/.config/nvim/LICENSE).
 
 ---
 

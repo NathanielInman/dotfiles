@@ -1,11 +1,11 @@
 """The apps' own README heroes, held to the bar.
 
 Every app hero draws the real bar through herokit, so a change to the bar
-changes sixteen pictures in sixteen repos. `build.py --check` runs each
-one's hero.py without writing anything and says which no longer build (an
-error: the change to the bar broke it) and which show an older bar (a
-warning). `build.py --heroes` redraws them all in their checkouts, for each
-repo to commit. The whole suite takes about a second.
+changes seventeen pictures in seventeen repos (the 16 apps plus Gantry).
+`build.py --check` runs each one's hero.py without writing anything and says
+which no longer build (an error: the change to the bar broke it) and which
+show an older bar (a warning). `build.py --heroes` redraws them all in their
+checkouts, for each repo to commit.
 """
 
 import os
@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from apps import APPS, HEROES
+
+ALL_HEROES = {**HEROES, "gantry": "gantry/docs/assets/hero.py"}
 
 HERE = Path(__file__).resolve().parent
 
@@ -53,7 +55,7 @@ class Drawn:
 def draw(name: str) -> Drawn:
     env = {**os.environ, "DOT_FILES": str(HERE.parents[1]), "BAR_APPS": str(APPS), "PYTHONIOENCODING": "utf-8"}
     try:
-        res = subprocess.run([sys.executable, "-B", "-c", RUNNER, str((APPS / HEROES[name]).resolve())],
+        res = subprocess.run([sys.executable, "-B", "-c", RUNNER, str((APPS / ALL_HEROES[name]).resolve())],
                              capture_output=True, encoding="utf-8", env=env, timeout=60)
     except subprocess.TimeoutExpired:
         return Drawn(name, error="still drawing after 60 s")
@@ -67,7 +69,7 @@ def draw(name: str) -> Drawn:
 def draw_all() -> list[Drawn]:
     """Every app's hero as it would be drawn now. A hero that is not checked
     out is left out (apps.py says so when the tour needs it)."""
-    names = [n for n, h in HEROES.items() if (APPS / h).exists()]
+    names = [n for n, h in ALL_HEROES.items() if (APPS / h).exists()]
     with ThreadPoolExecutor(8) as pool:
         return list(pool.map(draw, names))
 
@@ -75,7 +77,7 @@ def draw_all() -> list[Drawn]:
 def problems() -> tuple[list[str], list[str]]:
     """(errors, warnings) for `build.py --check`."""
     drawn = draw_all()
-    errors = [f"{HEROES[d.name]} no longer builds with this bar: {d.error}" for d in drawn if d.error]
+    errors = [f"{ALL_HEROES[d.name]} no longer builds with this bar: {d.error}" for d in drawn if d.error]
     stale = [d.name for d in drawn if d.stale]
     warnings = [f"the README heroes of {', '.join(stale)} show an older bar; run python3 docs/bar/build.py --heroes "
                 "and commit each hero.svg"] if stale else []
@@ -88,7 +90,7 @@ def redraw() -> int:
     for d in draw_all():
         if d.error:
             failed = 1
-            print(f"error: {HEROES[d.name]}: {d.error}", file=sys.stderr)
+            print(f"error: {ALL_HEROES[d.name]}: {d.error}", file=sys.stderr)
         elif d.stale:
             d.path.write_text(d.svg, encoding="utf-8")
             print(f"redrew {d.path.relative_to(APPS.resolve())}")

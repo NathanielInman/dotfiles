@@ -51,7 +51,7 @@ Do everything that doesn't need a running desktop from the archiso, so the first
    broot --install                       # writes the `br` launcher that .zshrc sources
    rustup default stable                 # before any AUR build, so nothing pulls in the conflicting `rust`
    git clone https://aur.archlinux.org/paru-bin.git /tmp/paru-bin && (cd /tmp/paru-bin && makepkg -si)
-   grep -v '^#' pkglist/aur.txt | paru -S --needed --removemake -   # openvpn3 needs --nocheck; waybar-git asks about its conflict
+   grep -v '^#' pkglist/aur.txt | paru -S --needed --removemake -   # openvpn3 needs --nocheck
    pacman -Qdtq                          # orphaned build tools: should print nothing (paru's RemoveMake)
    paru -Sy --pkgbuilds && paru -S lamproom   # the apps behind the bar (the stowed paru.conf has their repo)
    ./install.sh -s                       # in a chroot systemctl enables units and skips --now/daemon-reload
@@ -302,7 +302,7 @@ The Arctis Nova Pro Wireless is normally used through its 2.4 GHz base station, 
 Now for installing window manager stuff (Hyprland)
 
 - `hyprland` - tiling Wayland compositor with dynamic tiling, animations, and scripting
-- `waybar-git` (**AUR**) - highly customizable bar for Wayland compositors. Not the `extra/waybar` release: since the Hyprland config moved to the Lua root, `hyprctl dispatch workspace N` (the legacy keyword form) is rejected, and waybar 0.15.0's `hyprland/workspaces` still hardcodes it, so clicking a workspace icon does nothing. Upstream fixed it in April 2026 (`IPC::dispatch` detects the Lua protocol and emits `hl.dsp.*`) but no release has shipped it. Swap back to `pacman -S waybar` once a release newer than 0.15.0 lands. `paru --noconfirm` refuses the `waybar` -> `waybar-git` conflict and `yes |` loops on the provider prompt, so answer by hand or `printf '1\ny\ny\ny\n' | paru -S --skipreview aur/waybar-git`. Until [Waybar PR #5287](https://github.com/Alexays/Waybar/pull/5287) is merged, the build also needs `docs/patches/waybar-pr5287-sni-combined-registration.diff` applied in `prepare()` (add it to `source=`, `git apply` it): Electron 44+ apps (Slack 4.52+, Signal) register their tray icon as a combined `bus_name/object_path` string, waybar's watcher rejects it as an invalid bus name, and the app then drops the icon entirely. Any waybar-git rebuild from a plain PKGBUILD loses the Slack tray icon again.
+- `lamproom-gantry-bin` (from the [suite](../README.md#the-suite)) - native GTK4 layer-shell bar for Hyprland and the Lamproom lamps, replacing waybar (installed by `paru -S lamproom`).
 - `wtype` and `fd` - what [Concourse](https://github.com/Lamproom/concourse), the launcher, pastes and indexes files with. Concourse itself comes with the [suite](../README.md#the-suite) and replaced walker and elephant
 - `kitty` - GPU-accelerated terminal emulator with ligature support
 - `noto-fonts` - emoji extras & base fonts
@@ -338,7 +338,6 @@ Now for installing window manager stuff (Hyprland)
 
 ```
 pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard yad blueman grim slurp swappy wf-recorder hyprlock hyprpolkitagent hyprpicker neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-hyprland qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
-paru -S waybar-git
 ```
 
 Enable the polkit agent with `systemctl --user enable --now hyprpolkitagent.service`. Concourse's daemon runs as `concourse.service`, which its package installs; enable it with `systemctl --user enable --now concourse.service`. `autostart.lua` also starts `hyprland-session.target`, which is stowed with the `hyprland` package (`packages/hyprland/.config/systemd/user/`), so it doesn't need to be created by hand.
@@ -578,7 +577,7 @@ Afterwards, fix anything that recorded the old real path. Find it with `find ~/.
 Install the stow packages for the Wayland setup (the full list is in the [README](../README.md#packages); `./install.sh -a` installs all of them):
 
 ```
-./install.sh hyprland waybar telegraph paru kitty zsh git nvim starship vim topgrade task chrome
+./install.sh hyprland gantry telegraph paru kitty zsh git nvim starship vim topgrade task chrome
 ```
 
 Then install the system-level files (Hyprland launcher, NVIDIA profile, Bluetooth fixes, Rime shutdown fix, VPN DNS hook). Each one prompts, and the ones for tools that aren't installed yet are skipped, so rerun it after the later sections:
@@ -587,12 +586,11 @@ Then install the system-level files (Hyprland launcher, NVIDIA profile, Bluetoot
 ./install.sh -s
 ```
 
-Enable waybar's user service so systemd revives it if it ever segfaults
-(autostart.lua only does `systemctl --user start waybar.service`; the
-packaged unit ships `Restart=on-failure`):
+Enable gantry's user service so systemd revives it if it ever exits unexpectedly
+(autostart.lua starts `gantry.service`; the packaged unit ships `Restart=on-failure`):
 
 ```
-systemctl --user enable waybar
+systemctl --user enable --now gantry.service
 ```
 
 The `points` package stows Points' config: the output
@@ -978,7 +976,7 @@ Its config is the stowed `topgrade` package, a small `~/.config/topgrade.toml`
 that pins the choices made elsewhere in this guide: `paru` as the AUR helper,
 cache cleanup after upgrades, skipping `gcloud` (pacman owns it), ignoring
 container images that can't be pulled, rebuilding the Blender MCP venv, and
-restarting waybar afterwards so it doesn't keep stale libraries mapped. topgrade
+restarting gantry afterwards so it doesn't keep stale libraries mapped. topgrade
 auto-detects everything else. Run it any time with:
 
 ```
@@ -1007,7 +1005,7 @@ Enable the daemon as a user service so it starts with the session and comes back
 systemctl --user enable --now voxtype
 ```
 
-Voxtype is bound to F13 (code:191) as push-to-talk in `~/.config/hypr/binds.lua`. [Logbook](https://github.com/Lamproom/logbook)'s lamp in waybar shows when it listens. Logbook also records meetings to 15-minute WAV chunks and transcribes them with `voxtype transcribe` when they stop, toggled with F14 (code:192); Shift+F14 marks a moment.
+Voxtype is bound to F13 (code:191) as push-to-talk in `~/.config/hypr/binds.lua`. [Logbook](https://github.com/Lamproom/logbook)'s lamp in Gantry shows when it listens. Logbook also records meetings to 15-minute WAV chunks and transcribes them with `voxtype transcribe` when they stop, toggled with F14 (code:192); Shift+F14 marks a moment.
 
 Now for any other essentials for arch
 

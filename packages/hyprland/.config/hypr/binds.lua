@@ -10,7 +10,7 @@ local mod = "SUPER"
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd("kitty"), { description = "Terminal · kitty shell console" })
 hl.bind(mod .. " + T", hl.dsp.exec_cmd("kitty --class float-term"), { description = "Floating terminal · kitty shell console popup" })
 hl.bind(mod .. " + D", hl.dsp.exec_cmd("concourse"), { description = "App launcher · concourse run open start apps tasks repos" })
--- Switchyard board, centered on the focused monitor (the waybar signal opens it above itself)
+-- Switchyard board, centered on the focused monitor (the bar signal opens it above itself)
 hl.bind(mod .. " + Y", hl.dsp.exec_cmd("yard toggle --center"), { description = "Switchyard board · tasks builds deploys" })
 hl.bind(mod .. " + P", hl.dsp.exec_cmd("lineside region"), { description = "Screenshot a region, two clicks · capture snip print screen lineside" })
 hl.bind(mod .. " + CTRL + P", hl.dsp.exec_cmd("lineside monitor --focused"), { description = "Screenshot this monitor · capture print fullscreen lineside" })

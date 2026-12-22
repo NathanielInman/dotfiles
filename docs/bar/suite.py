@@ -180,9 +180,9 @@ def summary(apps: list[App], widgets: int, scripts: int, others: list[str], tour
     suite = listing([f"[{a.name}]({a.repo}) for {a.purpose}" for a in apps])
     return (
         f"- **A bar of real programs.** {words(len(apps)).capitalize()} of the bar's {words(widgets)} widgets are apps "
-        "with their own repos: a `bar` command that waybar runs, and a drawer or board that opens from the lamp. "
+        "with their own repos: a `bar` command that [Gantry](https://github.com/Lamproom/gantry) runs, and a drawer or board that opens from the lamp. "
         f"{built}, over {lines // 10000 * 10000:,} lines and {tests // 100 * 100} tests between them. "
-        f"The rest are {listing(others)}, small enough to drop into your own waybar, and the table says what each one needs.\n"
+        f"The rest are {listing(others)}, built into Gantry, and the table says what each one needs.\n"
         f"- **[A suite behind the bar](#the-suite).** {suite}. "
         + ("The tour above opens each one." if toured else "The tour above opens most of them.")
         + " "
@@ -223,7 +223,7 @@ def section(apps: list[App]) -> str:
         "cd ~/Sites/dot-files",
         "./install.sh paru",
         "paru -Sy --pkgbuilds && paru -S lamproom",
-        f"./install.sh {' '.join(sorted(a.stow for a in apps if a.stow))}",
+        f"./install.sh gantry {' '.join(sorted(a.stow for a in apps if a.stow))}",
         "systemctl --user daemon-reload",
         "```",
         "",
@@ -233,11 +233,13 @@ def section(apps: list[App]) -> str:
         "Some apps need a step of their own the first time:",
         "",
         "```bash",
+        "# Gantry",
+        "systemctl --user enable --now gantry.service",
     ]
     for a in apps:
         if a.setup:
             out += [f"# {a.name}", *a.setup]
-    out += ["```", "", "Then check them:", "", "```bash", *(line for a in apps for line in a.check), "```"]
+    out += ["```", "", "Then check them:", "", "```bash", "gantry doctor", *(line for a in apps for line in a.check), "```"]
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -298,14 +300,48 @@ def flatten(config: dict, names: list[str]) -> list[str]:
     return out
 
 
-def screenshot(modules: list[str], parse) -> str | None:
+def _parse_jsonc(s: str):
+    import json
+    out, i, in_str = [], 0, False
+    while i < len(s):
+        c = s[i]
+        if in_str:
+            out.append(c)
+            if c == "\\":
+                out.append(s[i + 1])
+                i += 1
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+            out.append(c)
+        elif s.startswith("//", i):
+            i = s.find("\n", i)
+            if i < 0:
+                break
+            continue
+        elif s.startswith("/*", i):
+            i = s.find("*/", i) + 2
+            continue
+        else:
+            out.append(c)
+        i += 1
+    text = re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+    data = json.loads(text)
+    return data[0] if isinstance(data, list) else data
+
+
+def screenshot(modules: list[str]) -> str | None:
     """Pictures/desktop.png shows the bar as it was when it was committed."""
     def git(*args):
         return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True).stdout
     sha = git("log", "-1", "--format=%H", "--", "Pictures/desktop.png").strip()
     if not sha:
         return None
-    then = parse(git("show", f"{sha}:packages/waybar/.config/waybar/config.jsonc"))
+    raw = git("show", f"{sha}:packages/waybar/.config/waybar/config.jsonc")
+    if not raw.strip():
+        return None
+    then = _parse_jsonc(raw)
     was = set(flatten(then, then.get("modules-right", [])))
     added = [m for m in modules if "#" not in m and m not in was]
     if added:
@@ -372,28 +408,42 @@ def hero_chrome(heroes: dict[str, Path]) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
-def problems(apps, config, beats, parse, fresh: str) -> tuple[list[str], list[str]]:
+def gantry_catalog_ids() -> set[str]:
+    cat = APPS / "bar-anchor/src/catalog.rs"
+    if cat.is_file():
+        src = cat.read_text(encoding="utf-8")
+        ids = set()
+        for block in re.findall(r"AppSpec\s*\{(.*?)\n\s*\},", src, re.S):
+            if "role: AppRole::Lamp" not in block:
+                continue
+            idm = re.search(r'id:\s*"([^"]+)"', block)
+            if idm:
+                ids.add(idm.group(1))
+        if ids:
+            return ids
+    disc = APPS / "gantry/crates/gantry-core/src/discover.rs"
+    if not disc.is_file():
+        return set()
+    return set(re.findall(r'LamproomSpec\s*\{\s*id:\s*"([^"]+)"', disc.read_text(encoding="utf-8")))
+
+
+def problems(apps, config, beats, fresh: str) -> tuple[list[str], list[str]]:
     """(errors, warnings). Errors fail `build.py --check`; warnings are
     reported but need a person (a screenshot)."""
     errors, warnings = [], []
-    by_module = {a.module: a for a in apps}
-    if config.get("fixed-center", True) is not False:
-        errors.append("config.jsonc: fixed-center is not false, so waybar caps each side at half the bar and "
-                      "shrinks the right side's words (the clock among them) once they pass the middle")
-    for module in unbounded(config):
-        errors.append(f"config.jsonc: {module} prints a program's own words with no max-length (1 to {MAX_LENGTH}), "
-                      "so a long one pushes the rest of the bar off the screen")
-    for module, binary in app_modules(config).items():
-        if module not in by_module:
-            errors.append(f"config.jsonc: {module} runs `{binary} bar`, but no app beside dot-files has a "
-                          f"suite.toml for it; add one beside its hero.py")
+    if not (ROOT / "packages/gantry/.config/gantry/gantry.toml").is_file():
+        errors.append("packages/gantry/.config/gantry/gantry.toml is missing")
+    catalog = gantry_catalog_ids()
     for a in apps:
         for key in a.unknown:
             errors.append(f"{a.root.name}/suite.toml has {key}, which docs/bar/suite.py does not read")
         if not a.platforms:
             errors.append(f"{a.root.name}/suite.toml has no platforms; list where it builds today")
         if a.module not in config:
-            errors.append(f"{a.root.name}/suite.toml names {a.module}, which is not in config.jsonc")
+            errors.append(f"{a.root.name}/suite.toml names {a.module}, which is not in Gantry's layout")
+        lamp_id = a.module.split("/", 1)[-1]
+        if catalog and lamp_id not in catalog:
+            errors.append(f"bar-anchor catalog.rs has no lamp spec for {lamp_id} ({a.name})")
         if a.hero.resolve() not in {(APPS / h).resolve() for h in HEROES.values()}:
             errors.append(f"apps.py does not draw {a.name}'s panel; add {a.hero.relative_to(APPS)} to HEROES")
         touched = any(a.module in b.set or b.click == a.module for b in beats)
@@ -421,10 +471,11 @@ def problems(apps, config, beats, parse, fresh: str) -> tuple[list[str], list[st
             errors.append(f"README.md has lost its <!-- {name}:start --> / <!-- {name}:end --> markers")
     if README.read_text(encoding="utf-8") != fresh:
         errors.append("README.md is out of date with the bar or the apps; run python3 docs/bar/build.py")
-    shot = screenshot(flatten(config, config.get("modules-right", [])), parse)
+    shot = screenshot(flatten(config, config.get("modules-right", [])))
     if shot:
         warnings.append(shot)
-    e, w = hero_chrome({name: APPS / h for name, h in HEROES.items()})
+    all_heroes = {**{name: APPS / h for name, h in HEROES.items()}, "gantry": APPS / "gantry/docs/assets/hero.py"}
+    e, w = hero_chrome(all_heroes)
     errors += e
     warnings += w
     return errors, warnings

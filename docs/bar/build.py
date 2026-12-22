@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Draws the README's waybar: an animated hero, one strip per widget, and the
+"""Draws the README's Gantry bar: an animated hero, one strip per widget, and the
 widget table in the README.
 
     python3 docs/bar/build.py            # this repo's pictures
     python3 docs/bar/build.py --heroes   # every app's README hero (heroes.py)
 
-Reads the real bar (packages/waybar/.config/waybar/config.jsonc for the
-pills, the module order and the window rewrites, style.css for the colors
-and the padding), widgets.py for what each module shows, story.py for the
-hero's timeline, and each app's own README hero for its panel (apps.py).
+Reads the real bar (packages/gantry/.config/gantry/gantry.toml plus Gantry's
+palette, layout, and quiet-drawer specs from ~/Sites/gantry), widgets.py for
+what each module shows, story.py for the hero's timeline, and each app's own
+README hero for its panel (apps.py).
 Writes:
 
 - Pictures/bar/hero.svg: the animated hero (pure CSS animation, so GitHub
@@ -17,7 +17,7 @@ Writes:
 - The table between the `bar-widgets` markers in README.md.
 
 The glyphs come from a Nerd Font subset embedded in each SVG, so the icons
-are the same ones waybar draws. BAR_FONT picks the font file; the default is
+match what Gantry draws. BAR_FONT picks the font file; the default is
 JetBrains Mono Nerd Font Propo (OFL). Needs fontTools, and the apps checked
 out beside dot-files (see apps.py).
 """
@@ -40,8 +40,8 @@ import heroes  # noqa: E402
 import scenes  # noqa: E402
 import suite  # noqa: E402
 from bar import (  # noqa: E402
-    ALL, ART, ART_PAD, BAR_CY, BAR_H, BAR_Y, CONFIG, CSS, DRAWERS, LEFT, PILL_LINE, RIGHT, W, H, Mod,
-    draw_module_states, parse_jsonc,
+    ALL, BAR_CY, BAR_H, BAR_Y, CONFIG, CSS, DRAWERS, LEFT, PILL_LINE, RIGHT, W, H, Mod,
+    draw_module_states,
 )
 from story import BEATS, DICTATED, LOOP, MOVE, ZOOM  # noqa: E402
 from svgkit import (  # noqa: E402
@@ -391,31 +391,33 @@ def check_order():
 
 
 ALT = (
-    "A Hyprland desktop under a floating waybar of frosted pills: workspaces with a glyph per open window, the window "
-    "title, Tannoy's cover and song, a pill of lamps for the programs in the suite, the audio pill, the desk pill "
-    "with its drawer arrow and the Timetable clock. The tour goes left to right. The Tannoy player slides out of the "
-    "cover, and picking Chrome swaps the bar to a podcast. A build turns the Roundhouse lamp red; its drawer says "
-    "memory is stalling, then memory frees and the lamp calms. The Switchyard board opens from its own signal, "
-    "android waiting for memory until storefront finishes. The Waybill lamp turns amber when an agent files a "
-    "decision; its drawer lists what waits on you with the decision's options as buttons, and a click on one "
-    "rules and dims the lamp. "
-    "An agent asks for a secret: broker's request window waits "
-    "for a YubiKey touch while the Signal Box lamp turns to an amber key, then the Signal Box panel lists every live "
-    "grant and Revoke all dims the lamp. The Tablet lamp opens a drawer that starts the work VPN, pulses amber "
-    "through the web sign-in and turns frost; the drawer shows the tunnel held, then stale when nothing gets through, and Reconnect brings it "
-    "back. Logbook's lamp turns frost when Chrome takes the mic; its drawer records the meeting on air while do not "
-    "disturb crosses out Telegraph's bell and hides the song, marks a moment and stops, and the transcript is ready "
-    "to copy; dictation types a comment into the editor. Tender's spark turns amber while the image quota resets; its "
-    "drawer locks the paid API and lists what every call cost. Points' lamp moves "
-    "to the headset when it comes on; its drawer mixes every app, then lists every output and input. Coupler's lamp "
-    "turns amber on the headset's low battery, Connect in its drawer brings a soundbar in, and a right-click on the "
-    "lamp warms the room with the key lights. A Telegraph popup arrives and the bell turns "
-    "red for a failed build; its drawer lists what came in, and clearing the build calms the bell. Do not disturb on "
-    "the bell hides the song, then Lineside's camera shows a new shot and its drawer opens on the day's shots. The "
-    "desk drawer slides the quiet lamps and the power menu out of its arrow: Layover's moon opens the idle line, and "
-    "a hold moves it into the bar in red; Daypress's leaf opens today's botanical wallpaper and its calendar; "
-    "Concourse's clipboard opens the history and pastes a clip. The Timetable clock names the next meeting, its drawer "
-    "starts a focus block, then the clock turns amber and red to join. A ring at the top left fills once over the tour."
+    "A Hyprland desktop under a floating Gantry bar of frosted 38 px pills: scrolling-tape workspaces with AppShape "
+    "glyphs, the window title, Tannoy's equalizer, cover art, song and progress underline, a pill of micro-instrument "
+    "lamps for the suite, the audio pill, the desk pill with its quiet-drawer chevron and the Timetable clock with its "
+    "day-strip ribbon. The tour goes left to right. The Tannoy player slides out of the cover, and picking Chrome "
+    "swaps the bar to a podcast. A build turns Roundhouse's three gauge rings red; its drawer says memory is "
+    "stalling, then memory frees and the rings calm. The Switchyard board opens from its 3-aspect signal and step "
+    "bars, android waiting for memory until storefront finishes. The Waybill lamp turns amber when an agent files a "
+    "decision; its drawer lists what waits on you with the decision's options as buttons, and a click on one rules "
+    "and dims the lamp. An agent asks for a secret: broker's request window waits for a YubiKey touch while Signal "
+    "Box's draining ring pulses amber inside, then the Signal Box panel lists every live grant and Revoke all dims "
+    "the lamp. The Tablet lamp opens a drawer that starts the work VPN, pulses amber through the web sign-in and "
+    "turns frost; the drawer shows the tunnel held, then stale when nothing gets through, and Reconnect brings it "
+    "back. Logbook's 5-bar VU meter turns frost when Chrome takes the mic and adds a pip on the active workspace; its "
+    "drawer records the meeting on air in pulsing red while do not disturb crosses out Telegraph's bell and hides the "
+    "song, marks a moment and stops, and the transcript is ready to copy; dictation types a comment into the editor. "
+    "Tender's four fuel tanks show the first tank red while the image quota resets; its drawer locks the paid API "
+    "and lists what every call cost. Points' inline fader follows the headset when it comes on; its drawer mixes "
+    "every app, then lists every output and input. Coupler's battery gauge turns amber on the headset's low battery, "
+    "Connect in its drawer brings a soundbar in, and a right-click lights a warm yellow Kelvin dot beside it and "
+    "warms the room with the key lights. A Telegraph popup arrives and the bell turns red for a failed build; its "
+    "drawer lists what came in, and clearing the build calms the bell. Do not disturb on the bell hides the song, "
+    "then Lineside's camera shows a new shot and its drawer opens on the day's shots. The desk chevron expands "
+    "Gantry's native quiet drawer for the quiet lamps and the power button: Layover's moon opens the idle line, and "
+    "a hold promotes it into the bar in red; Daypress's leaf opens today's botanical wallpaper and its calendar; "
+    "Concourse's clipboard opens the history and pastes a clip. The Timetable clock names the next meeting over its "
+    "day-strip ribbon, its drawer starts a focus block, then the clock turns amber and red to join. A ring at the "
+    "top left fills once over the tour."
 )
 
 
@@ -611,28 +613,19 @@ def own_widgets() -> list[Mod]:
 
 
 def strip(m: Mod):
-    states = [s for s, st in m.w.states.items() if any(st.frames)]
+    states = [s for s, st in m.w.states.items() if any(st.frames) or st.art]
     if not states:
         return None
     loop = STRIP_STEP * len(states) if len(states) > 1 else T
     timeline = [(i * STRIP_STEP, (i + 1) * STRIP_STEP, s) for i, s in enumerate(states)] if len(states) > 1 else [(0.0, loop, states[0])]
     arts = any(m.w.states[s].art for s in states)
-    art_w = ART_PAD + ART if arts else 0.0
-    width = max(m.lpad(s) + m.text_width(s) + CSS.pad(f"#{m.css}")[1] for s in states) + art_w + 8
+    width = max(m.width_for(s) for s in states) + 8
     height = BAR_H + 8
     svg = Svg(loop)
     defs = scenes.apps.tannoy_defs() if arts else ""
     svg.add(f"<defs>{defs}</defs>")
-    # Opaque: the pill's own color is see-through for the wallpaper, and a
-    # README can be white behind it.
     svg.add(f'<rect x=".5" y=".5" width="{width - 1:.1f}" height="{height - 1}" rx="12" fill="{CSS.defines["bar"]}" stroke="{PILL_LINE}"/>')
-    if arts:
-        for art in sorted({m.w.states[s].art for s in states} - {None}):
-            ivs = [(a, b) for a, b, s in timeline if m.w.states[s].art == art]
-            name = svg.keyframes("opacity", visible_points(ivs, loop=loop))
-            svg.add(f'<g class="a" style="animation-name:{name}" opacity="{1 if at(ivs, 0.0) else 0}">'
-                    f'<use href="#{art}" x="{4 + ART_PAD:.1f}" y="{4 + (BAR_H - ART) / 2:.1f}" width="{ART}" height="{ART}"/></g>')
-    draw_module_states(svg, m, 4, 4, timeline, loop, 0.0, art_w=art_w)
+    draw_module_states(svg, m, 4, 4, timeline, loop, 0.0, win_w=width - 8)
     return svg.render(round(width, 1), height, f"{m.w.name}: " + ", ".join(states), scale=1.5)
 
 
@@ -689,7 +682,7 @@ def pictures() -> dict[Path, str]:
 
 def check():
     """`build.py --check`: writes nothing, says what has drifted."""
-    errors, warnings = suite.problems(SUITE, CONFIG, BEATS, parse_jsonc, readme())
+    errors, warnings = suite.problems(SUITE, CONFIG, BEATS, readme())
     e, w = heroes.problems()
     errors += e
     warnings += w

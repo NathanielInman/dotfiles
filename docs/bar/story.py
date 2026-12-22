@@ -74,7 +74,7 @@ BEATS: list[Beat] = [
     Beat(5.2, set={"custom/switchyard": "building"}),
     Beat(5.4, camera="panel:roundhouse"),
     Beat(6.2, set={"custom/roundhouse": "act"},
-         caption=("Roundhouse", "one lamp for the whole machine, red when it needs you")),
+         caption=("Roundhouse", "three gauge rings, red when it needs you")),
     Beat(8.0, click="custom/roundhouse", open=("roundhouse", "act"),
          caption=("Roundhouse", "click it to see why: memory is stalling")),
     Beat(10.2, look=("roundhouse", "calm"), set={"custom/roundhouse": "calm"},
@@ -131,7 +131,7 @@ BEATS: list[Beat] = [
     # Logbook: a meeting on air, then its transcript, then dictation.
     Beat(41.9, camera="panel:logbook"),
     Beat(42.6, set={"custom/logbook": "mic"},
-         caption=("Logbook", "frost: Chrome has the mic, and Logbook says so")),
+         caption=("Logbook", "frost VU meter: Chrome has the mic, and Logbook says so")),
     Beat(43.7, click="custom/logbook", open=("logbook", "mic")),
     Beat(45.1, click="logbook:record-meeting", look=("logbook", "onair"),
          set={"custom/logbook": "recording", "custom/telegraph": "quiet-dnd", "custom/tannoy": "hidden"},
@@ -154,7 +154,7 @@ BEATS: list[Beat] = [
     # keeps every paid call.
     Beat(54.6, camera="panel:tender"),
     Beat(55.8, click="custom/tender", open=("tender", "cooldown"), set={"custom/tender": "on-reset"},
-         caption=("Tender", "amber while Antigravity's 5h image quota resets")),
+         caption=("Tender", "first tank red while image quota resets")),
     Beat(57.3, click="tender:action:lock", look=("tender", "held"), set={"custom/tender": "on-reset-locked"},
          caption=("Tender", "Lock API cuts off paid calls in one click")),
     Beat(58.9, click="tender:tab:ledger", look=("tender", "ledger"),
@@ -164,7 +164,7 @@ BEATS: list[Beat] = [
     # Points: the headset comes on and the sound follows it.
     Beat(61.0, camera="panel:points"),
     Beat(62.1, set={"custom/points": "headset"},
-         caption=("Points", "the headset comes on and the sound goes to it")),
+         caption=("Points", "the inline fader follows the headset when it comes on")),
     Beat(63.8, click="custom/points", open=("points", "mixer"),
          caption=("Points", "every app and its volume; an agent's game stays muted")),
     Beat(65.5, click="points:tab:devices", look=("points", "devices"),
@@ -174,7 +174,7 @@ BEATS: list[Beat] = [
     # Coupler: the battery that runs out first, and Connect in the drawer.
     Beat(67.6, camera="panel:coupler"),
     Beat(68.4, set={"custom/coupler": "headset"},
-         caption=("Coupler", "the battery that runs out first, amber when it needs a charge")),
+         caption=("Coupler", "the battery gauge, amber when it needs a charge")),
     Beat(70.3, click="custom/coupler", open=("coupler", "low"),
          caption=("Coupler", "every device on the desk with its battery")),
     Beat(71.9, click="coupler:connect:bar", look=("coupler", "joined"),
@@ -184,7 +184,7 @@ BEATS: list[Beat] = [
     # The key lights are a right-click on the same lamp, and the popup comes
     # while the whole desktop is in view, next door to the bell it lands in.
     Beat(73.9, camera=(1.0, None)),
-    Beat(75.1, click="custom/coupler", scene="lights-on",
+    Beat(75.1, click="custom/coupler", scene="lights-on", set={"custom/coupler": "headset-lit"},
          caption=("Coupler", "right-click sets both key lights to the camera preset")),
     Beat(77.1, scene="toast", set={"custom/telegraph": "amber"},
          caption=("Notifications", "a Telegraph popup, in the drawers' colors")),
@@ -217,7 +217,7 @@ BEATS: list[Beat] = [
     # behind the arrow. The next three stops are in there.
     Beat(93.9, camera=(ZOOM, "custom/desk-handle")),
     Beat(95.5, hover="custom/desk-handle", set={"group/desk-drawer": "open"},
-         caption=("Desk", "quiet lamps wait behind the arrow, and step out when they have something to say")),
+         caption=("Desk", "quiet lamps sit behind the chevron until they need you")),
 
     # Layover: the moon opens the idle line, and Hold keeps the screen on.
     Beat(97.7, camera="panel:layover"),

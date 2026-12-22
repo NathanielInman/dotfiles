@@ -1,11 +1,14 @@
 # The bar, drawn
 
 The animation at the top of the main README and the strips in its widget
-table are generated, not screenshots. `build.py` draws the waybar from the
-real config, so the pills, the order, the padding and the colors match the
-bar on the desk. The panels the bar opens are drawn by the apps themselves:
-each app's README hero keeps its panel's code where this build can run it.
-The apps' own heroes draw the same bar and the same drawer chrome through
+table are generated, not screenshots. `build.py` draws Gantry from the
+real config (`packages/gantry/.config/gantry/gantry.toml`) and Gantry's crate
+sources (`theme.rs`, `config.rs`, `discover.rs`, `protocol.rs`,
+`lamp_view.rs`, `workspace_view.rs`), so the pills, scrolling-tape workspaces,
+Option A micro-instruments, padding and colors match the bar on the desk. The
+panels the bar opens are drawn by the apps themselves: each app's README hero
+keeps its panel's code where this build can run it. The apps' own heroes draw
+the same Gantry bar and the same drawer chrome through
 [herokit](#app-heroes-herokit), so every picture in the suite shows one desk.
 
 ```sh
@@ -26,18 +29,18 @@ Chrome or Chromium. Set `BAR_FONT` to use another font file.
 
 | Input | Gives |
 |---|---|
-| `packages/waybar/.config/waybar/config.jsonc` | The pills (each group, or a module on its own), the module order, the drawer group and which side it opens to, the bar's height, margins and spacing, the workspace glyphs and the window title rewrites. |
-| `packages/waybar/.config/waybar/style.css` | The font size, the pill color and border, each module's padding, and every color: `#custom-timetable.soon` colors the clock in its `soon` state, the same rule waybar uses. A class with an `animation` pulses. |
+| `packages/gantry/.config/gantry/gantry.toml` | Theme, height, margins, spacing, font size, workspace style and lamp style. |
+| `gantry/crates/gantry-core/src/{theme.rs,config.rs,discover.rs}` | Nord palette tokens, default pill groups and order, and quiet-drawer specs. |
 | [`widgets.py`](widgets.py) | What each module prints in each state, its name and the sentence in the README table. |
 | [`story.py`](story.py) | The hero's timeline: camera moves, clicks, state changes, panels opening, captions. |
 | [`apps.py`](apps.py) | The panels: Roundhouse's drawer, Switchyard's board, Signal Box and broker's request window, Tannoy's player, Logbook's drawer, Timetable's drawer, Tablet's drawer, Waybill's drawer and Layover's drawer, each drawn by the app's own `hero.py`. |
 | Each app's `suite.toml` ([`suite.py`](suite.py)) | The README's counts and list of the suite, the suite table (what each lamp shows, what the app replaced, its language, Arch package and stow package) and the install steps. It sits beside the app's `hero.py`. |
 | [`scenes.py`](scenes.py) | Which states of each panel the tour shows, which module each springs out of, and the Telegraph popup. |
 | [`svgkit.py`](svgkit.py) | The embedded font, the SVG builder and its keyframes. |
-| [`bar.py`](bar.py) | The bar itself: config.jsonc, style.css and widgets.py read once and laid out for any states over time. `build.py` and herokit both draw it. |
+| [`bar.py`](bar.py) | The bar itself: Gantry's config, palette, layout, scrolling-tape workspaces, Option A micro-instruments and widgets.py read once and laid out for any states over time. `build.py` and herokit both draw it. |
 | [`herokit/`](herokit) | What every app hero draws with: the canonical desk and the real bar, bar-anchor's look read from its source, the drawer widgets, the camera and the open motion. |
 
-The desktop is 1920x1080, so the bar is drawn at waybar's real 15px on a
+The desktop is 1920x1080, so the bar is drawn at Gantry's real 15px on a
 screen it fits; the camera zooms in to a module or frames an open panel.
 
 ## Keeping the README honest
@@ -47,14 +50,8 @@ section are all written by `build.py`, so nothing in them is typed by hand.
 `build.py --check` writes nothing and says, one line each, where the repo
 has drifted from the bar and the apps:
 
-- a module that runs `<app> bar` with no `suite.toml` for it, or a
-  `suite.toml` whose module is not in the bar;
-- a module that prints a program's own words (its `exec`) with no
-  `max-length`: waybar widens past the screen to fit a long one, and the
-  rest of the bar goes with it;
-- `fixed-center` left on (waybar's default): it caps each side at half
-  the bar, so the right side's words shrink to "..." past the middle even
-  with the left side nearly empty, which the overlap check can't see;
+- a module in `suite.toml` missing from Gantry's layout or `discover.rs`;
+- `packages/gantry/.config/gantry/gantry.toml` missing;
 - an app whose panel `apps.py` doesn't draw, or that no beat in `story.py`
   clicks or changes;
 - an app with no `.gitattributes` holding `* text=auto eol=lf`: a Windows
@@ -103,7 +100,7 @@ whatever is still missing.
    "custom/weather": Widget(
        "Weather",
        "Today's forecast from wttr.in. Click for the week.",
-       f"{WAYBAR}/scripts/weather.sh",
+       f"{GANTRY}",
        states={
            "clear": State(" 18°", "clear"),
            "rain": State(" 11°", "rain"),
@@ -113,7 +110,7 @@ whatever is still missing.
    ```
 
    A state's text is exactly what the script prints (an empty string hides
-   the module, as in waybar), and its class is the one the script sets, so
+   the module, as in Gantry), and its class is the one the script sets, so
    the color comes from `style.css`. `tail` is text drawn after it in the
    module's own color (Timetable's date and time), and `art` names a cover
    for the media pill. Write glyphs as `\u` escapes so the file stays
@@ -219,7 +216,7 @@ the hero: change a default in `widgets.py` and every hero follows.
 
 `kit.modules()` gives each module's box on that desk, `(x, y, w, h)`;
 `kit.modules({"custom/waybill": "needs"})` gives the boxes with a state
-changed (a wider module pushes its neighbours, as in waybar).
+changed (a wider module pushes its neighbours, as in Gantry).
 
 ### State overrides
 
@@ -251,7 +248,7 @@ Every app hero is 1200x675 (16:9, the desk's shape). The bar is never
 redrawn smaller or shortened: the camera shows a crop of the real desk,
 `kit.View(x, y, w)` being `w` desk pixels across from `(x, y)`, so the
 bar's left end, say, can fall outside the picture but what shows is
-waybar's own layout. A view is at most 1200 desk pixels across
+Gantry's own layout. A view is at most 1200 desk pixels across
 (`kit.MIN_ZOOM` = 1): GitHub shows a README hero about 880 px wide, which
 puts the bar's 15 px text at 11 px or more. `kit.frame(x0, y0, x1, y1)`
 fits a box with a margin, and `hero.view(v, t)` moves the camera at `t`
@@ -329,7 +326,7 @@ opaque: the desk blurs what is behind one, which a picture can't.
 For a change that snaps, put two points `svgkit.CUT` apart: they step, with no
 blend between them. The returned `Placed` gives a spot's point at a time
 (`drawer.point("option:0", t)`), `hero.click(t, target)` moves the cursor
-there with a ripple (a module also gets waybar's hover), and
+there with a ripple (a module also gets Gantry's hover), and
 `hero.press(drawer, spot, t)` flashes a button under the click. Rows do
 not stagger in (Roundhouse and Switchyard's drawers do; a hero that wants
 it still has to draw it).

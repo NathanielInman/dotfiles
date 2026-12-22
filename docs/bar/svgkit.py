@@ -26,8 +26,9 @@ FROST, GO, CAUTION, STOP, VIOLET, ORANGE = "#88c0d0", "#a3be8c", "#ebcb8b", "#bf
 PANEL, PANEL_LINE, TILE, TILE_LINE, DARK = "#25282c", "#41464e", "#2c2f34", "#363a40", "#1d2024"
 
 
-# Waybar draws these from an emoji font; the Nerd Font has its own versions.
-SUBST = {"\u23f3": "\U000f051f", "\u23fa": "\U000f044a"}
+# Gantry draws these with Nerd Font glyphs; substitute missing codepoints in
+# JetBrains Mono Nerd Font Propo.
+SUBST = {"\u23f3": "\U000f051f", "\u23fa": "\U000f044a", "\uf6a9": "\U000f075f"}
 
 
 def shown(s: str) -> str:

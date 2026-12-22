@@ -392,7 +392,7 @@ class Hero:
 
     def click(self, t: float, target: str | tuple[float, float], ripple: bool = True):
         """The cursor clicks `target` at `t`: a module (which also lights
-        waybar's hover around it) or a desk point."""
+        Gantry's hover around it) or a desk point."""
         if isinstance(target, str):
             self.touches.append((t, target))
             target = self.anchor(target, t - 0.01)

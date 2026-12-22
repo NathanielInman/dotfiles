@@ -576,11 +576,11 @@ echo -e "${GREEN}Done!${NC}"
 
 # The bar and the key binds run the suite's apps by name, so without them the
 # desktop comes up with dead keys and empty pills. Say so here.
-if [[ "$ACTION" != "unstow" && " ${PACKAGES[*]} " =~ \ (waybar|gantry|hyprland)\  ]]; then
+if [[ "$ACTION" != "unstow" && " ${PACKAGES[*]} " =~ \ (gantry|hyprland)\  ]]; then
     missing=()
-    while read -r app; do
+    for app in gantry tannoy rh yard waybill broker tablet logbook tender points coupler telegraph lineside layover daypress concourse timetable; do
         command -v "$app" &> /dev/null || missing+=("$app")
-    done < <(grep -oE '[a-z-]+ bar"' "$PACKAGES_DIR/waybar/.config/waybar/config.jsonc" | cut -d' ' -f1 | sort -u)
+    done
     if (( ${#missing[@]} )); then
         echo ""
         echo -e "${YELLOW}Not installed:${NC} ${missing[*]}"
