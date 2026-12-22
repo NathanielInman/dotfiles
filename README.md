@@ -1,7 +1,7 @@
 # Arch + Hyprland dotfiles
 
 <p align="center">
-  <img src="Pictures/bar/hero.svg" width="100%" alt="A Hyprland desktop under a floating Gantry bar of frosted 38 px pills: scrolling-tape workspaces with AppShape glyphs, the window title, Tannoy&#x27;s equalizer, cover art, song and progress underline, a pill of micro-instrument lamps for the suite, the audio pill, the desk pill with its quiet-drawer chevron and the Timetable clock with its day-strip ribbon. The tour goes left to right. The Tannoy player slides out of the cover, and picking Chrome swaps the bar to a podcast. A build turns Roundhouse&#x27;s three gauge rings red; its drawer says memory is stalling, then memory frees and the rings calm. The Switchyard board opens from its 3-aspect signal and step bars, android waiting for memory until storefront finishes. The Waybill lamp turns amber when an agent files a decision; its drawer lists what waits on you with the decision&#x27;s options as buttons, and a click on one rules and dims the lamp. An agent asks for a secret: broker&#x27;s request window waits for a YubiKey touch while Signal Box&#x27;s draining ring pulses amber inside, then the Signal Box panel lists every live grant and Revoke all dims the lamp. The Tablet lamp opens a drawer that starts the work VPN, pulses amber through the web sign-in and turns frost; the drawer shows the tunnel held, then stale when nothing gets through, and Reconnect brings it back. Logbook&#x27;s 5-bar VU meter turns frost when Chrome takes the mic and adds a pip on the active workspace; its drawer records the meeting on air in pulsing red while do not disturb crosses out Telegraph&#x27;s bell and hides the song, marks a moment and stops, and the transcript is ready to copy; dictation types a comment into the editor. Tender&#x27;s four fuel tanks show the first tank red while the image quota resets; its drawer locks the paid API and lists what every call cost. Points&#x27; inline fader follows the headset when it comes on; its drawer mixes every app, then lists every output and input. Coupler&#x27;s battery gauge turns amber on the headset&#x27;s low battery, Connect in its drawer brings a soundbar in, and a right-click lights a warm yellow Kelvin dot beside it and warms the room with the key lights. A Telegraph popup arrives and the bell turns red for a failed build; its drawer lists what came in, and clearing the build calms the bell. Do not disturb on the bell hides the song, then Lineside&#x27;s camera shows a new shot and its drawer opens on the day&#x27;s shots. The desk chevron expands Gantry&#x27;s native quiet drawer for the quiet lamps and the power button: Layover&#x27;s moon opens the idle line, and a hold promotes it into the bar in red; Daypress&#x27;s leaf opens today&#x27;s botanical wallpaper and its calendar; Concourse&#x27;s clipboard opens the history and pastes a clip. The Timetable clock names the next meeting over its day-strip ribbon, its drawer starts a focus block, then the clock turns amber and red to join. A ring at the top left fills once over the tour.">
+  <img src="Pictures/bar/hero.svg" width="100%" alt="A zoomed-in tour of a floating 38 px Gantry status bar of frosted pills on a Hyprland desktop. Starting from the full bar, the camera zooms in and glides left to right with a frost spotlight caret above each module: scrolling-tape workspaces with app glyphs and the window title, Tannoy, Roundhouse, Switchyard, Waybill, Signal Box, Tablet, Logbook, Tender, Points, Coupler, Telegraph, Lineside, Layover, Daypress and Concourse in the quiet drawer, and the Timetable clock with its day-strip ribbon. It zooms back out to a closing card noting that individual app walkthroughs are expandable below. A ring at the top left fills once over the loop.">
 </p>
 
 <p align="center">
@@ -15,6 +15,7 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#the-bar">The bar</a> ·
+  <a href="#walkthroughs">Walkthroughs</a> ·
   <a href="#the-suite">The suite</a> ·
   <a href="#packages">Packages</a> ·
   <a href="#field-notes">Field notes</a> ·
@@ -25,9 +26,9 @@ My Arch Linux desktop: Hyprland, Gantry, kitty, zsh and Neovim, and the programs
 
 - **Hyprland in Lua.** There is no `hyprland.conf`. Binds, rules, monitors and autostart are all [Lua files](packages/hyprland/.config/hypr). <!-- suite-summary:start -->
 - **A bar of real programs.** Sixteen of the bar's eighteen widgets are apps with their own repos: a `bar` command that [Gantry](https://github.com/Lamproom/gantry) runs, and a drawer or board that opens from the lamp. Fifteen are Rust and credential-broker (Signal Box) is Go, over 270,000 lines and 2200 tests between them. The rest are power and steam, built into Gantry, and the table says what each one needs.
-- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Points](https://github.com/Lamproom/points) for where sound goes, [Coupler](https://github.com/Lamproom/coupler) for batteries, Bluetooth and key lights, [Telegraph](https://github.com/Lamproom/telegraph) for notifications, [Lineside](https://github.com/Lamproom/lineside) for screenshots, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Concourse](https://github.com/Lamproom/concourse) for launching, switching and the clipboard and [Timetable](https://github.com/Lamproom/timetable) for the day. The tour above opens each one. <!-- suite-summary:end -->
+- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Points](https://github.com/Lamproom/points) for where sound goes, [Coupler](https://github.com/Lamproom/coupler) for batteries, Bluetooth and key lights, [Telegraph](https://github.com/Lamproom/telegraph) for notifications, [Lineside](https://github.com/Lamproom/lineside) for screenshots, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Concourse](https://github.com/Lamproom/concourse) for launching, switching and the clipboard and [Timetable](https://github.com/Lamproom/timetable) for the day. The header above tours each lamp in the bar; full drawer walkthroughs are [below](#walkthroughs). <!-- suite-summary:end -->
 - **The apps talk to each other.** Opening any app's drawer closes whichever one was open, by a lamp, a key or the command line ([bar-anchor](https://github.com/Lamproom/bar-anchor)'s one-drawer rule). A stopped meeting in Logbook queues its transcript in Switchyard, behind any build. Layover won't start the saver while Logbook is on air or a meeting is minutes away, and draws at half rate while Switchyard builds. Timetable reads its calendar address from broker, and agents ask Tablet for the VPN and Waybill for my decisions instead of guessing.
-- **Pictures that can't go stale.** The animation above and the widget strips are drawn from the real Gantry config and theme by [`docs/bar/build.py`](docs/bar/README.md), not screenshotted, so they change when the bar does. Each app's panel comes from that app's own README animation, so it changes when the app does.
+- **Pictures that can't go stale.** The animation above and the widget strips are drawn from the real Gantry config and theme by [`docs/bar/build.py`](docs/bar/README.md), not screenshotted, so they change when the bar does. Each app's [walkthrough](#walkthroughs) below comes straight from that app's own README hero, built on the same bar through [herokit](https://github.com/Lamproom/herokit).
 - **A one-reboot rebuild.** [`rebuild/`](rebuild/README.md) takes a blank machine from the Arch ISO to a working Hyprland session with every package installed.
 - **[Field notes](#field-notes)** for the problems real hardware threw at it, so you don't lose the evening I did.
 
@@ -91,6 +92,199 @@ style = "tape"
 [lamps]
 style = "instruments"
 ```
+
+### Walkthroughs
+
+<!-- bar-walkthroughs:start -->
+Each app draws its own drawer walkthrough on the same Gantry bar. Expand one below, or click the animation to open its repo.
+
+<details>
+<summary><strong>Gantry</strong> - the bar itself</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/gantry">
+    <img src="https://raw.githubusercontent.com/Lamproom/gantry/main/docs/assets/hero.svg" width="100%" alt="Gantry walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Tannoy</strong> - what's playing</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/tannoy">
+    <img src="https://raw.githubusercontent.com/Lamproom/tannoy/main/docs/assets/hero.svg" width="100%" alt="Tannoy walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Roundhouse</strong> - the machine's health</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/roundhouse">
+    <img src="https://raw.githubusercontent.com/Lamproom/roundhouse/main/docs/assets/hero.svg" width="100%" alt="Roundhouse walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Switchyard</strong> - builds and deploys</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/switchyard">
+    <img src="https://raw.githubusercontent.com/Lamproom/switchyard/main/docs/assets/hero.svg" width="100%" alt="Switchyard walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Waybill</strong> - the task list my agents work from</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/waybill">
+    <img src="https://raw.githubusercontent.com/Lamproom/waybill/main/docs/assets/hero.svg" width="100%" alt="Waybill walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Signal Box</strong> - the secrets agents hold</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/credential-broker#signal-box">
+    <img src="https://raw.githubusercontent.com/Lamproom/credential-broker/master/artwork/hero.svg" width="100%" alt="Signal Box walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Tablet</strong> - the work VPN</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/tablet">
+    <img src="https://raw.githubusercontent.com/Lamproom/tablet/main/docs/assets/hero.svg" width="100%" alt="Tablet walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Logbook</strong> - the mic</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/logbook">
+    <img src="https://raw.githubusercontent.com/Lamproom/logbook/main/docs/assets/hero.svg" width="100%" alt="Logbook walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Tender</strong> - Nano Banana image quota and Gemini API Prepay saturation</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/tender">
+    <img src="https://raw.githubusercontent.com/Lamproom/tender/main/docs/assets/hero.svg" width="100%" alt="Tender walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Points</strong> - where sound goes</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/points">
+    <img src="https://raw.githubusercontent.com/Lamproom/points/main/docs/assets/hero.svg" width="100%" alt="Points walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Coupler</strong> - batteries, Bluetooth and key lights</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/coupler">
+    <img src="https://raw.githubusercontent.com/Lamproom/coupler/main/docs/assets/hero.svg" width="100%" alt="Coupler walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Telegraph</strong> - notifications</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/telegraph">
+    <img src="https://raw.githubusercontent.com/Lamproom/telegraph/main/docs/assets/hero.svg" width="100%" alt="Telegraph walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Lineside</strong> - screenshots</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/lineside">
+    <img src="https://raw.githubusercontent.com/Lamproom/lineside/main/docs/assets/hero.svg" width="100%" alt="Lineside walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Layover</strong> - the screensaver and idle</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/layover">
+    <img src="https://raw.githubusercontent.com/Lamproom/layover/main/docs/assets/hero.svg" width="100%" alt="Layover walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Daypress</strong> - the daily botanical wallpaper</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/daypress">
+    <img src="https://raw.githubusercontent.com/Lamproom/daypress/main/docs/assets/hero.svg" width="100%" alt="Daypress walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Concourse</strong> - launching, switching and the clipboard</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/concourse">
+    <img src="https://raw.githubusercontent.com/Lamproom/concourse/main/docs/assets/hero.svg" width="100%" alt="Concourse walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Timetable</strong> - the day</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/timetable">
+    <img src="https://raw.githubusercontent.com/Lamproom/timetable/main/docs/assets/hero.svg" width="100%" alt="Timetable walkthrough">
+  </a>
+</p>
+
+</details>
+<!-- bar-walkthroughs:end -->
 
 ## The suite
 

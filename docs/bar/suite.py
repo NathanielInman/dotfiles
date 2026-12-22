@@ -184,7 +184,11 @@ def summary(apps: list[App], widgets: int, scripts: int, others: list[str], tour
         f"{built}, over {lines // 10000 * 10000:,} lines and {tests // 100 * 100} tests between them. "
         f"The rest are {listing(others)}, built into Gantry, and the table says what each one needs.\n"
         f"- **[A suite behind the bar](#the-suite).** {suite}. "
-        + ("The tour above opens each one." if toured else "The tour above opens most of them.")
+        + (
+            "The header above tours each lamp in the bar; full drawer walkthroughs are [below](#walkthroughs)."
+            if toured
+            else "The header above tours most of the lamps in the bar; full drawer walkthroughs are [below](#walkthroughs)."
+        )
         + " "
     )
 
@@ -240,6 +244,65 @@ def section(apps: list[App]) -> str:
         if a.setup:
             out += [f"# {a.name}", *a.setup]
     out += ["```", "", "Then check them:", "", "```bash", "lamproom doctor", "lamproom status", "```"]
+    return "\n".join(out).rstrip() + "\n"
+
+
+def _default_branch(root: Path) -> str:
+    res = subprocess.run(
+        ["git", "-C", str(root), "symbolic-ref", "--short", "refs/remotes/origin/HEAD"],
+        capture_output=True, text=True, check=False,
+    )
+    if res.returncode == 0 and res.stdout.strip():
+        return res.stdout.strip().removeprefix("origin/")
+    res = subprocess.run(
+        ["git", "-C", str(root), "symbolic-ref", "--short", "HEAD"],
+        capture_output=True, text=True, check=False,
+    )
+    if res.returncode == 0 and res.stdout.strip():
+        return res.stdout.strip()
+    return "main"
+
+
+def _hero_svg(root: Path, hero_py: Path) -> Path:
+    beside = hero_py.with_name("hero.svg")
+    return beside if beside.exists() else hero_py.parents[1] / "hero.svg"
+
+
+def _raw_hero_url(repo: str, root: Path, hero_svg: Path) -> str:
+    url_path = repo.split("#", 1)[0].rstrip("/")
+    owner_repo = "/".join(url_path.split("/")[-2:])
+    branch = _default_branch(root)
+    rel = hero_svg.relative_to(root).as_posix()
+    return f"https://raw.githubusercontent.com/{owner_repo}/{branch}/{rel}"
+
+
+def walkthroughs(apps: list[App]) -> str:
+    """Collapsible <details> drawer walkthroughs pointing to each repo's hero.svg."""
+    entries = [
+        ("Gantry", "https://github.com/Lamproom/gantry", "the bar itself",
+         APPS / "gantry", APPS / "gantry/docs/assets/hero.svg"),
+        *((a.name, a.repo, a.purpose, a.root, _hero_svg(a.root, a.hero)) for a in apps),
+    ]
+    out = [
+        "Each app draws its own drawer walkthrough on the same Gantry bar. "
+        "Expand one below, or click the animation to open its repo.",
+        "",
+    ]
+    for name, repo, purpose, root, hero_svg in entries:
+        raw_url = _raw_hero_url(repo, root, hero_svg)
+        out += [
+            "<details>",
+            f"<summary><strong>{name}</strong> - {purpose}</summary>",
+            "",
+            '<p align="center">',
+            f'  <a href="{repo}">',
+            f'    <img src="{raw_url}" width="100%" alt="{name} walkthrough">',
+            "  </a>",
+            "</p>",
+            "",
+            "</details>",
+            "",
+        ]
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -446,12 +509,20 @@ def problems(apps, config, beats, fresh: str) -> tuple[list[str], list[str]]:
             errors.append(f"bar-anchor catalog.rs has no lamp spec for {lamp_id} ({a.name})")
         if a.hero.resolve() not in {(APPS / h).resolve() for h in HEROES.values()}:
             errors.append(f"apps.py does not draw {a.name}'s panel; add {a.hero.relative_to(APPS)} to HEROES")
-        touched = any(a.module in b.set or b.click == a.module for b in beats)
+        touched = any(
+            a.module in b.set or getattr(b, "focus", None) == a.module or getattr(b, "click", None) == a.module
+            for b in beats
+        )
         if not touched:
-            errors.append(f"story.py: no beat clicks or changes {a.module}, so the tour skips {a.name}")
+            errors.append(f"story.py: no beat focuses or changes {a.module}, so the tour skips {a.name}")
+        if not _hero_svg(a.root, a.hero).is_file():
+            errors.append(f"{a.root.name} has no hero.svg beside {a.hero.relative_to(APPS)} or one directory up")
         if not checks_out_lf(a.root):
             errors.append(f"{a.root.name} has no .gitattributes with `* text=auto eol=lf`, so a Windows "
                           f"checkout turns its text CRLF and byte-for-byte tests fail there; copy waybill's")
+    gantry_hero = APPS / "gantry/docs/assets/hero.svg"
+    if not gantry_hero.is_file():
+        errors.append("gantry/docs/assets/hero.svg is missing")
     have = {p.name for p in (ROOT / "packages").iterdir() if p.is_dir()}
     listed = packages_table()
     for p in sorted(have - listed):
@@ -466,7 +537,7 @@ def problems(apps, config, beats, fresh: str) -> tuple[list[str], list[str]]:
             errors.append(f"{a.root.name}/suite.toml stows {a.stow}, which is not in packages/")
     errors += retired_mentions(apps)
     text = README.read_text(encoding="utf-8")
-    for name in ("bar-widgets", "suite-summary", "suite"):
+    for name in ("bar-widgets", "bar-walkthroughs", "suite-summary", "suite"):
         if f"<!-- {name}:start -->" not in text or f"<!-- {name}:end -->" not in text:
             errors.append(f"README.md has lost its <!-- {name}:start --> / <!-- {name}:end --> markers")
     if README.read_text(encoding="utf-8") != fresh:

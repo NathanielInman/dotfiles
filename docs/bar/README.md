@@ -6,10 +6,12 @@ real config (`packages/gantry/.config/gantry/gantry.toml`) and Gantry's crate
 sources (`theme.rs`, `config.rs`, `discover.rs`, `protocol.rs`,
 `lamp_view.rs`, `workspace_view.rs`), so the pills, scrolling-tape workspaces,
 Option A micro-instruments, padding and colors match the bar on the desk. The
-panels the bar opens are drawn by the apps themselves: each app's README hero
-keeps its panel's code where this build can run it. The apps' own heroes draw
-the same Gantry bar and the same drawer chrome through
-[herokit](#app-heroes-herokit), so every picture in the suite shows one desk.
+header banner (`1920x460`) zooms in and walks quickly left to right across each
+lamp; below the widget table, `build.py` generates a collapsible
+`bar-walkthroughs` section embedding each app's own README hero directly from
+its GitHub repo. All seventeen heroes share the same Gantry bar and drawer
+chrome through [herokit](#app-heroes-herokit), so every picture in the suite
+shows one desk.
 
 ```sh
 python3 docs/bar/build.py                  # writes Pictures/bar/ and the README's generated parts
@@ -32,16 +34,16 @@ Chrome or Chromium. Set `BAR_FONT` to use another font file.
 | `packages/gantry/.config/gantry/gantry.toml` | Theme, height, margins, spacing, font size, workspace style and lamp style. |
 | `gantry/crates/gantry-core/src/{theme.rs,config.rs,discover.rs}` | Nord palette tokens, default pill groups and order, and quiet-drawer specs. |
 | [`widgets.py`](widgets.py) | What each module prints in each state, its name and the sentence in the README table. |
-| [`story.py`](story.py) | The hero's timeline: camera moves, clicks, state changes, panels opening, captions. |
-| [`apps.py`](apps.py) | The panels: Roundhouse's drawer, Switchyard's board, Signal Box and broker's request window, Tannoy's player, Logbook's drawer, Timetable's drawer, Tablet's drawer, Waybill's drawer and Layover's drawer, each drawn by the app's own `hero.py`. |
-| Each app's `suite.toml` ([`suite.py`](suite.py)) | The README's counts and list of the suite, the suite table (what each lamp shows, what the app replaced, its language, Arch package and stow package) and the install steps. It sits beside the app's `hero.py`. |
-| [`scenes.py`](scenes.py) | Which states of each panel the tour shows, which module each springs out of, and the Telegraph popup. |
+| [`story.py`](story.py) | The banner hero's timeline: camera moves, focused modules, state changes, captions and the closing card. |
+| [`apps.py`](apps.py) | Loads each app's panel code from its `hero.py` (used by `preview.py --panel`, `heroes.py` and Tannoy's cover art defs). |
+| Each app's `suite.toml` ([`suite.py`](suite.py)) | The README's counts and list of the suite, the collapsible walkthroughs section, the suite table (what each lamp shows, what the app replaced, its language, Arch package and stow package) and the install steps. It sits beside the app's `hero.py`. |
 | [`svgkit.py`](svgkit.py) | Compatibility stub forwarding to `Lamproom/herokit` (`herokit.svgkit`). |
 | [`bar.py`](bar.py) | Compatibility stub forwarding to `Lamproom/herokit` (`herokit.bar`). |
 | `herokit` | Extracted to [Lamproom/herokit](https://github.com/Lamproom/herokit): canonical desk, bar, `bar-anchor` look reader, drawer widgets, camera and open motion. |
 
-The desktop is 1920x1080, so the bar is drawn at Gantry's real 15px on a
-screen it fits; the camera zooms in to a module or frames an open panel.
+The header banner frames the bottom `460` px of the `1920x1080` desktop, so
+the bar is drawn at Gantry's real 15px on a screen it fits; the camera zooms
+in to `2.8x` to glide across each module with a frost caret above it.
 
 ## Keeping the README honest
 
@@ -52,8 +54,8 @@ has drifted from the bar and the apps:
 
 - a module in `suite.toml` missing from Gantry's layout or `discover.rs`;
 - `packages/gantry/.config/gantry/gantry.toml` missing;
-- an app whose panel `apps.py` doesn't draw, or that no beat in `story.py`
-  clicks or changes;
+- an app whose panel `apps.py` doesn't draw, whose `hero.svg` is missing, or
+  that no beat in `story.py` focuses or changes;
 - an app with no `.gitattributes` holding `* text=auto eol=lf`: a Windows
   runner checks text out as CRLF, so tests that read files byte for byte
   pass on Linux and fail there;
@@ -119,49 +121,19 @@ whatever is still missing.
    Tannoy's cover).
 3. Optionally give it a moment in the hero: add beats to `BEATS` in
    `story.py` (and widen `LOOP` if the story gets longer). A beat can zoom
-   the camera to the module, click it, change states and show a caption.
-   Put it where the module sits in the bar: the tour runs left to right, and
-   `build.py` stops at a click or a panel that goes back. A ring at the top
-   left fills once over the loop, so a viewer sees how far along it is.
-   Keep the camera to one move per app: frame the panel
-   (`camera="panel:weather"`) before its lamp changes and stay there.
-   A caption fades in and out on its own, never across another: it cuts to
-   one that follows straight on, and leaves with its panel or before the
-   camera moves. `build.py` stops if it has too little time to be read, if it
-   starts while the camera moves, or if two clicks leave the cursor no time
-   to travel.
-   Every module must be back in its default state by the end of the loop;
-   `build.py` says which one is not. It also stops if a state's text is
-   long enough to push the bar's right side into its left.
+   the camera to the module, set `focus` for the hover glow and frost caret,
+   change states and show a caption. Put it where the module sits in the bar:
+   the tour runs left to right, and `build.py` stops at a focused module left
+   of the one before it. A ring at the top left fills once over the loop, so a
+   viewer sees how far along it is. A caption fades in and out on its own,
+   never across another: it cuts to one that follows straight on, and leaves
+   before the camera moves. `build.py` stops if it has too little time to be
+   read or if it starts while the camera moves. Every module must be back in
+   its default state by the end of the loop; `build.py` says which one is not.
+   It also stops if a state's text is long enough to push the bar's right side
+   into its left.
 4. Run `build.py`, look at a few moments with `preview.py`, and commit the
    changed files under `Pictures/bar/` with the README.
-
-## Panels
-
-A beat opens a panel with `open=("tannoy", "song")`, switches it with
-`look=("tannoy", "podcast")`, and closes it with `close="tannoy"`. A click
-on `"tannoy:chip:Chrome"` lands on a spot the app's own hero names; the
-build says which spots a look has when one is wrong. `camera="panel:tannoy"`
-frames the panel (open, or opening at that beat) with room for a caption.
-
-Each app's `hero.py` keeps its panel above a line that reads
-`# ---- end of the panel ----`, and `apps.py` runs only that part. So a
-change to an app's interface goes into its own hero first, and this tour
-picks it up on the next build. To show a new state, add a function to
-`apps.py` if the app's panel needs one, then a key in `scenes.LOOKS`.
-
-## Scenes
-
-Some beats trigger effects that are not a module or a panel:
-
-- `type`: dictated words appear in the editor.
-- `toast` / `toast-dismiss`: a Telegraph popup slides in at the top
-  right, styled as Telegraph's `crates/telegraph-board/src/style.css`
-  draws one, and out.
-- `lights-on` / `lights-off`: the room warms up with the key lights.
-
-A drawer group opens and closes like a module changes state:
-`set={"group/desk-drawer": "open"}`, usually with a `hover` on its arrow.
 
 ## App heroes (herokit)
 
