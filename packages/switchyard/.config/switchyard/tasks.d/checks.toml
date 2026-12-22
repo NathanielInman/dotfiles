@@ -86,3 +86,13 @@ steps = ["scripts/vulncheck.sh"]
 schedule = "mon 09:30"
 catch_up = true
 errors = ["go", "generic"]
+
+# Weekly RustSec advisory check across every ~/Sites repo with deny.toml
+# (replaces the retired GitHub Actions Dependencies schedules).
+[task.lamproom-advisories]
+label = "Lamproom advisories"
+description = "cargo deny check advisories across every repo with deny.toml"
+steps = ["scripts/check-advisories.sh"]
+schedule = "mon 06:30"
+catch_up = true
+errors = ["rust", "generic"]

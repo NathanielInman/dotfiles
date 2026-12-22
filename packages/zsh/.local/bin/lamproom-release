@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Convenience wrapper for the shared Lamproom local release script.
+exec "${BAR_APPS:-$HOME/Sites}/bar-anchor/tools/release.sh" "$@"
