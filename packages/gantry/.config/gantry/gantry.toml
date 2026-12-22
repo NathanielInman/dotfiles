@@ -15,7 +15,11 @@ show_window_icons = true
 
 [lamps]
 style = "instruments"
+show_values = false
 restart_interval_secs = 5
+
+[lamp.telegraph]
+show_value = true
 
 [tray]
 xdg_activation = true
