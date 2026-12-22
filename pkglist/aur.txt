@@ -31,4 +31,3 @@ udict-bin
 vfox
 voxtype-bin
 vscode-langservers-extracted
-waybar-git

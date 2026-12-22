@@ -576,7 +576,7 @@ echo -e "${GREEN}Done!${NC}"
 
 # The bar and the key binds run the suite's apps by name, so without them the
 # desktop comes up with dead keys and empty pills. Say so here.
-if [[ "$ACTION" != "unstow" && " ${PACKAGES[*]} " =~ \ (waybar|hyprland)\  ]]; then
+if [[ "$ACTION" != "unstow" && " ${PACKAGES[*]} " =~ \ (waybar|gantry|hyprland)\  ]]; then
     missing=()
     while read -r app; do
         command -v "$app" &> /dev/null || missing+=("$app")

@@ -1,0 +1,26 @@
+suite = "auto"
+theme = "nord"
+position = "bottom"
+form = "pills"
+height = 34
+margins = [0, 6, 6, 6]
+spacing = 6
+font = "PragmataPro Liga"
+font_size = 14
+
+[workspaces]
+style = "tape"
+ignore_workspaces = ["^1[1-9]$", "^[2-9][0-9]+$"]
+show_window_icons = true
+
+[lamps]
+style = "instruments"
+restart_interval_secs = 5
+
+[tray]
+xdg_activation = true
+steam_friends = true
+
+[tray.focus_map]
+slack = 2
+discord = 3

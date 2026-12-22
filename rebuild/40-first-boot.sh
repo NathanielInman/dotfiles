@@ -69,8 +69,7 @@ do_session() {
 
 do_user_units() {
     systemctl --user daemon-reload
-    systemctl --user enable --now waybar.service
-    systemctl --user enable tray-activate.service
+    systemctl --user enable --now gantry.service
     systemctl --user enable --now broker-cert-renew.timer
     # The daemons behind the bar. 30-chroot-user.sh installed them; one that
     # is missing must not stop the rest, and do_suite reports it.
@@ -348,7 +347,7 @@ do_switchyard() {
 
 rb_init first-boot "$RB_LOG_DIR"
 step critical session "Running as $RB_USER inside the desktop session" do_session
-step minor user_units "Enable waybar, Concourse and the desktop helpers" do_user_units
+step minor user_units "Enable gantry, Concourse and the desktop helpers" do_user_units
 step minor system_files "install.sh -y -s (deferred bits)" do_system_files
 step minor theme "GTK theme and dark mode" do_theme
 step minor snapshot_menu "First limine-snapper-sync run" do_snapshot_menu

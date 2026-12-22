@@ -12,10 +12,10 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
   hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme 'Nordic'")
 
-  -- waybar runs as a systemd user service (enabled via `systemctl --user
-  -- enable waybar`) so Restart=on-failure revives it if it segfaults, e.g.
+  -- gantry runs as a systemd user service (enabled via `systemctl --user
+  -- enable gantry`) so Restart=on-failure revives it if needed, e.g.
   -- after an in-place glibc upgrade invalidates its mapped libraries.
-  hl.exec_cmd("systemctl --user start waybar.service")
+  hl.exec_cmd("systemctl --user start gantry.service")
 
   -- Batteries, Bluetooth and the key lights are Coupler's: coupler.service
   -- under graphical-session.target, in place of blueman-applet.

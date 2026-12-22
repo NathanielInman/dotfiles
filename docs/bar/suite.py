@@ -133,7 +133,7 @@ def _head_texts(root: Path, language: str) -> list[str] | None:
 
 
 # Crates the apps share from repos of their own, counted with the suite.
-SHARED = ["bar-anchor"]
+SHARED = ["bar-anchor", "gantry"]
 
 
 def size(apps: list[App]) -> tuple[int, int]:

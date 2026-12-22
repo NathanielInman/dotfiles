@@ -70,8 +70,8 @@ hl.bind(mod .. " + CTRL + F", hl.dsp.layout("fit active"), { description = "Fit 
 hl.bind(mod .. " + ALT + F", hl.dsp.layout("fit all"), { description = "Fit all columns to screen · resize overview" })
 hl.bind(mod .. " + Equal", hl.dsp.layout("colresize +conf"), { description = "Widen column · resize grow bigger" })
 
--- Waybar toggle
-hl.bind(mod .. " + B", hl.dsp.exec_cmd("killall -SIGUSR1 waybar"), { description = "Show or hide the bar · waybar panel" })
+-- Bar toggle
+hl.bind(mod .. " + B", hl.dsp.exec_cmd("gantry toggle"), { description = "Show or hide the bar · gantry panel" })
 
 -- Media keys. Points (~/Sites/points) shows the volume pop-up.
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("points vol +5"), { repeating = true, description = "Volume up · sound audio louder" })

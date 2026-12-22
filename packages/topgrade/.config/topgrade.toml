@@ -42,6 +42,6 @@ ignored_containers = [
 # stdin because topgrade runs this in zsh, which won't word-split $o.
 "Remove orphans" = "o=$(pacman -Qdtq) || exit 0; printf '%s\\n' \"$o\" | sudo pacman -Rns -"
 # Long-running GTK daemons keep old (now-deleted) .so mappings after an
-# in-place glibc/gtk upgrade and eventually segfault; bounce waybar so it
+# in-place glibc/gtk upgrade and eventually segfault; bounce gantry so it
 # reloads against the fresh libraries. Restart is instant and stateless.
-"Restart waybar" = "systemctl --user restart waybar"
+"Restart gantry" = "systemctl --user restart gantry"
