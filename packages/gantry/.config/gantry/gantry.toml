@@ -2,11 +2,11 @@ suite = "auto"
 theme = "nord"
 position = "bottom"
 form = "pills"
-height = 34
+height = 38
 margins = [0, 6, 6, 6]
 spacing = 6
 font = "PragmataPro Liga"
-font_size = 14
+font_size = 15
 
 [workspaces]
 style = "tape"
