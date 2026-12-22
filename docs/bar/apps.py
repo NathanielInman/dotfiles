@@ -49,9 +49,12 @@ HEROES = {
 # the embedded font on its own text, so this only reaches the others.
 FONT = "JetBrains Mono, DejaVu Sans Mono, Menlo, Consolas, monospace"
 
-# An app's hero imports herokit from this checkout when this build runs
-# it (a hero only adds ~/Sites/dot-files to the path when nothing has
-# loaded the kit yet), so the panel and the tour share one bar and one look.
+# An app's hero imports herokit from Lamproom/herokit when this build runs
+# it, so the panel and the tour share one bar and one look.
+if "herokit" not in sys.modules:
+    _hk = os.environ.get("HEROKIT") or str(APPS / "herokit")
+    if Path(_hk).is_dir() and _hk not in sys.path:
+        sys.path.insert(0, _hk)
 import herokit  # noqa: E402,F401
 
 

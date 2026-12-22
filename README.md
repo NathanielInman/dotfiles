@@ -168,23 +168,8 @@ broker set TIMETABLE_ICAL_URL --public --desc "Google Calendar secret iCal addre
 Then check them:
 
 ```bash
-gantry doctor
-tannoy doctor
-rh doctor
-yard doctor
-waybill doctor
-broker doctor
-tablet doctor
-logbook doctor
-tender doctor
-points doctor
-coupler doctor
-telegraph doctor
-lineside doctor
-layover doctor
-daypress doctor
-concourse doctor
-timetable doctor
+lamproom doctor
+lamproom status
 ```
 <!-- suite:end -->
 

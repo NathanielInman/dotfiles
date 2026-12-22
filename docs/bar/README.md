@@ -36,9 +36,9 @@ Chrome or Chromium. Set `BAR_FONT` to use another font file.
 | [`apps.py`](apps.py) | The panels: Roundhouse's drawer, Switchyard's board, Signal Box and broker's request window, Tannoy's player, Logbook's drawer, Timetable's drawer, Tablet's drawer, Waybill's drawer and Layover's drawer, each drawn by the app's own `hero.py`. |
 | Each app's `suite.toml` ([`suite.py`](suite.py)) | The README's counts and list of the suite, the suite table (what each lamp shows, what the app replaced, its language, Arch package and stow package) and the install steps. It sits beside the app's `hero.py`. |
 | [`scenes.py`](scenes.py) | Which states of each panel the tour shows, which module each springs out of, and the Telegraph popup. |
-| [`svgkit.py`](svgkit.py) | The embedded font, the SVG builder and its keyframes. |
-| [`bar.py`](bar.py) | The bar itself: Gantry's config, palette, layout, scrolling-tape workspaces, Option A micro-instruments and widgets.py read once and laid out for any states over time. `build.py` and herokit both draw it. |
-| [`herokit/`](herokit) | What every app hero draws with: the canonical desk and the real bar, bar-anchor's look read from its source, the drawer widgets, the camera and the open motion. |
+| [`svgkit.py`](svgkit.py) | Compatibility stub forwarding to `Lamproom/herokit` (`herokit.svgkit`). |
+| [`bar.py`](bar.py) | Compatibility stub forwarding to `Lamproom/herokit` (`herokit.bar`). |
+| `herokit` | Extracted to [Lamproom/herokit](https://github.com/Lamproom/herokit): canonical desk, bar, `bar-anchor` look reader, drawer widgets, camera and open motion. |
 
 The desktop is 1920x1080, so the bar is drawn at Gantry's real 15px on a
 screen it fits; the camera zooms in to a module or frames an open panel.

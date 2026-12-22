@@ -239,7 +239,7 @@ def section(apps: list[App]) -> str:
     for a in apps:
         if a.setup:
             out += [f"# {a.name}", *a.setup]
-    out += ["```", "", "Then check them:", "", "```bash", "gantry doctor", *(line for a in apps for line in a.check), "```"]
+    out += ["```", "", "Then check them:", "", "```bash", "lamproom doctor", "lamproom status", "```"]
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -401,7 +401,7 @@ def hero_chrome(heroes: dict[str, Path]) -> tuple[list[str], list[str]]:
         own = [what for pat, what in OWN_CHROME if pat.search(src)]
         where = path.relative_to(APPS) if path.is_relative_to(APPS) else path
         if not USES_KIT.search(src):
-            warnings.append(f"{where} draws its own bar and drawer chrome instead of docs/bar/herokit; "
+            warnings.append(f"{where} draws its own bar and drawer chrome instead of Lamproom/herokit; "
                             "move it onto the kit (docs/bar/README.md, App heroes)")
         elif own:
             errors.append(f"{where} uses herokit but still draws {', '.join(own)}; take them from the kit")

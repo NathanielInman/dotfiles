@@ -31,9 +31,15 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ next to widgets.py and story.py
 
+import os
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+_hk = os.environ.get("HEROKIT") or str(Path(os.environ.get("BAR_APPS", ROOT.parent)) / "herokit")
+if Path(_hk).is_dir() and _hk not in sys.path:
+    sys.path.insert(0, _hk)
+import herokit  # noqa: E402,F401  # registers bar, svgkit, widgets
 
 import bar  # noqa: E402
 import heroes  # noqa: E402
