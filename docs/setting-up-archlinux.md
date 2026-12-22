@@ -57,7 +57,7 @@ Do everything that doesn't need a running desktop from the archiso, so the first
    ./install.sh -s                       # in a chroot systemctl enables units and skips --now/daemon-reload
    ```
 
-   `systemctl --user` needs a running user manager, so enable the user units (`waybar`, `points`, `tray-activate`, `telegraph`, `broker-cert-renew.timer`, `concourse`, `hyprpolkitagent`) from the first Hyprland terminal. PipeWire's sockets are enabled by default.
+   `systemctl --user` needs a running user manager, so enable the user units (`gantry`, `points`, `telegraph`, `broker-cert-renew.timer`, `concourse`, `hyprpolkitagent`) from the first Hyprland terminal. PipeWire's sockets are enabled by default.
 
 4. **Leave the chroot**, point `resolv.conf` at resolved (arch-chroot bind-mounts over it, so do it from outside), and reboot. This is the only reboot:
 
