@@ -1,5 +1,5 @@
 suite = "auto"
-theme = "nord"
+theme = "lamproom"
 position = "bottom"
 form = "pills"
 height = 38
