@@ -26,6 +26,7 @@ brightnessctl
 broot
 btrfs-progs
 bun
+cargo-deny
 ccid
 chafa
 cifs-utils
