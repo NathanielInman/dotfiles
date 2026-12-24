@@ -106,6 +106,7 @@ man-db
 maven
 mingw-w64-gcc
 mpv
+nasm
 ncdu
 neovide
 nodejs
