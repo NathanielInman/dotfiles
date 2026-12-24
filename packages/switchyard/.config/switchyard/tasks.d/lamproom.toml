@@ -1,0 +1,19 @@
+# The Lamproom docs site (lamproom.github.io, repo ~/Sites/lamproom-site).
+# Built from every app repo's README, --help and example configs, so a
+# nightly rebuild carries README changes to the site without anyone
+# remembering. It fails, and lights the bar, when an app's code reads a
+# config key its docs don't name, a link breaks, or the captured --help is
+# older than the installed release (run `make help` there, then deploy).
+
+[task.lamproom-docs]
+label = "lamproom docs → web"
+description = "lamproom.github.io: rebuild from the app repos, commit docs/ if it changed, push"
+dir = "~/Sites/lamproom-site"
+tags = ["deploy"]
+steps = ["make deploy"]
+schedule = "04:30"
+catch_up = true
+timeout = "10m"
+target = "web"
+errors = ["python", "generic"]
+notify = "failure"
