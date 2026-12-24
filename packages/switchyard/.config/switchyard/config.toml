@@ -199,7 +199,7 @@ unattended = true
 # The same volume names on this desktop, for a job that spills here when the
 # places are full or down: a repo's job skips here without them.
 [here]
-volumes = { dxt = "~/Rime/games/detect-extract-terminate", det33_enemies = "~/Rime/games/det-33/enemies" }
+volumes = { dxt = "~/Rime/games/detect-extract-terminate", det33_enemies = "~/Rime/games/det-33/enemies", roms = "/mnt/pd-roms" }
 
 # Peers (since 2026-12-16, fleet-schedules step 3): the other machines'
 # Switchyard daemons, linked over SSH. Their runs show here as <peer>.<id>,
