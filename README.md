@@ -19,7 +19,8 @@
   <a href="#the-suite">The suite</a> ·
   <a href="#packages">Packages</a> ·
   <a href="#field-notes">Field notes</a> ·
-  <a href="#rebuilding-a-machine">Rebuilding a machine</a>
+  <a href="#rebuilding-a-machine">Rebuilding a machine</a> ·
+  <a href="https://lamproom.github.io/">Lamproom docs</a>
 </p>
 
 My Arch Linux desktop: Hyprland, Gantry, kitty, zsh and Neovim, and the programs I wrote to run the bar. Each tool is its own [GNU Stow](https://www.gnu.org/software/stow/) package, so you can take the bar or the editor and leave the rest. The configs stay compact and commented; the bar is where the effort went.
