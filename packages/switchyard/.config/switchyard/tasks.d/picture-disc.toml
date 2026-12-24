@@ -1,0 +1,14 @@
+# Picture Disc captures: keep every place (hoarfrost, rime, here) running one.
+# keep-busy.sh (notes repo) starts the next line of /scratch/picture-disc/loop/queue.tsv on any
+# idle place as a systemd user unit, and fails, lighting the board, when a place is idle with
+# nothing queued or a pd-* capture unit failed.
+
+[task.pd-keep-busy]
+label = "Picture Disc: keep busy"
+description = "start queued captures on idle places; red when a place idles or a run failed"
+tags = ["scheduled"]
+dir = "~/Sites/notes/picture-disc/scripts/keep-busy"
+steps = ["./keep-busy.sh"]
+schedule = "every 15m"
+timeout = "5m"
+errors = ["generic"]
