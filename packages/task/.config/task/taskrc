@@ -21,7 +21,7 @@ uda.dupof.type=string
 uda.dupof.label=Dup of
 
 # Keep the list glanceable: annotations (the per-visit log) collapse to a
-# [N] count; Enter in vit shows them in full.
+# [N] count; Waybill shows them on the card (or task <id> info in the shell).
 # Alarms (something broke; Switchyard's on-finish hook files them in ops)
 # outrank everything else, so they top the Ready lane and `waybill next`.
 urgency.user.tag.alarm.coefficient=20.0

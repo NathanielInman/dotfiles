@@ -325,14 +325,12 @@ Now for installing window manager stuff (Hyprland)
 - `bc` - tiny precision calculator used for netstats averaging
 - `xdg-user-dirs` - help ensure well-known user directories are created automatically
 - `xdg-utils` - for helpful things such as mime detection
-- `yad` - lightweight GTK dialog tool for scripts (formerly used for waybar cheat-sheet popups, now replaced by Switchyard's shelf)
 - `wf-recorder` - screen recording backend for Logbook (Super+R, `logbook toggle screen`)
-- `hyprpicker` - screen color picker, kept installed; Lineside's `lineside colour` replaced it on Super+I
 - `neovide` - GPU NeoVim GUI that `autostart.lua` opens on login (`scripts/neovide-autostart.sh`)
 - `noto-fonts-emoji` - color emoji font
 
 ```
-pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard yad blueman grim slurp swappy wf-recorder hyprlock hyprpolkitagent hyprpicker neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-hyprland qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
+pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard blueman grim slurp swappy wf-recorder hyprlock hyprpolkitagent neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-hyprland qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
 ```
 
 Enable the polkit agent with `systemctl --user enable --now hyprpolkitagent.service`. Concourse's daemon runs as `concourse.service`, which its package installs; enable it with `systemctl --user enable --now concourse.service`. `autostart.lua` also starts `hyprland-session.target`, which is stowed with the `hyprland` package (`packages/hyprland/.config/systemd/user/`), so it doesn't need to be created by hand.
@@ -1103,7 +1101,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable rime-umount.service
 ```
 
-Finally we should make sure our `/etc/hosts` file is prioritized for blocking hosts if we want. Within `sudo vim /etc/nsswitch.conf` make sure the `files` attribute is before the others:
+Finally we should make sure our `/etc/hosts` file is prioritized for blocking hosts if we want. Within `sudo nvim /etc/nsswitch.conf` make sure the `files` attribute is before the others:
 
 ```
 hosts: files mymachines resolve [!UNAVAIL=return] myhostname dns
@@ -1230,7 +1228,7 @@ If something isn't within your `~/.config/mimeapps.list` then `xdg-open` will lo
 
 ## Setting up Titan Security Key
 
-First validate udev is over version 188 with `sudo udevadm --version`, and if so in `sudo vim /etc/udev/rules.d/70-titan-key.rules`:
+First validate udev is over version 188 with `sudo udevadm --version`, and if so in `sudo nvim /etc/udev/rules.d/70-titan-key.rules`:
 
 ```
 KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="18d1|096e", ATTRS{idProduct}=="5026|0858|085b", TAG+="uaccess"
@@ -1240,7 +1238,7 @@ then `:wq` and `sudo udevadm control --reload-rules`.
 
 ## ZSA keyboard (Oryx flashing and live training)
 
-Oryx flashes and live-trains the ZSA keyboard from Chrome over WebHID, which needs the board's `hidraw` nodes to be user-accessible. In `sudo vim /etc/udev/rules.d/50-zsa.rules`:
+Oryx flashes and live-trains the ZSA keyboard from Chrome over WebHID, which needs the board's `hidraw` nodes to be user-accessible. In `sudo nvim /etc/udev/rules.d/50-zsa.rules`:
 
 ```
 # Rules for Oryx web flashing and live training

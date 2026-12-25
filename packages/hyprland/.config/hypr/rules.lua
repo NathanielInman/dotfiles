@@ -2,10 +2,8 @@
 
 -- Simple floating dialogs
 for _, class in ipairs({
-  "gnome-calendar",
   "pavucontrol",
   "blueman-manager",
-  "yad",
   "hyprland-share-picker",
 }) do
   hl.window_rule({ name = "float-" .. class, match = { class = class }, float = true })
@@ -153,7 +151,7 @@ end)
 hl.window_rule({ name = "no-window-blur", match = { class = ".*" }, no_blur = true })
 hl.layer_rule({
   name         = "bar-blur",
-  match        = { namespace = "^(gantry|waybar|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|lineside|coupler|concourse|points|points-osd)$" },
+  match        = { namespace = "^(gantry|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|lineside|coupler|concourse|points|points-osd)$" },
   blur         = true,
   ignore_alpha = 0.3,
 })
