@@ -1,5 +1,5 @@
-# topgrade — one command to upgrade everything (pacman + AUR, rustup/cargo,
-# pnpm, oh-my-zsh, vim/nvim plugins, etc.). topgrade auto-detects each tool,
+# topgrade: one command to upgrade everything (pacman + AUR, rustup/cargo,
+# pnpm, nvim plugins, etc.). topgrade auto-detects each tool,
 # so this file is intentionally minimal: it only pins the choices this repo
 # already makes elsewhere. Run with `topgrade`; see `topgrade --help`.
 
@@ -39,7 +39,7 @@ ignored_containers = [
 [post_commands]
 # Upgrades can leave dependencies nothing needs any more. pacman lists them
 # and asks before removing; with none it prints nothing. Targets go in on
-# stdin because topgrade runs this in zsh, which won't word-split $o.
+# stdin so it stays safe across shells without relying on word-splitting.
 "Remove orphans" = "o=$(pacman -Qdtq) || exit 0; printf '%s\\n' \"$o\" | sudo pacman -Rns -"
 # Long-running GTK daemons keep old (now-deleted) .so mappings after an
 # in-place glibc/gtk upgrade and eventually segfault; bounce gantry so it

@@ -9,3 +9,10 @@
 	rebase = false
 [push]
 	autoSetupRemote = yes
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	syntax-theme = Nord
+[merge]
+	conflictStyle = zdiff3
