@@ -3,8 +3,7 @@
 # (`paru -S lamproom`). openvpn3 needs --nocheck.
 1password-cli
 android-sdk-cmdline-tools-latest
-didyoumean
-fselect
+blesh-git
 gdbuspp
 godot-mono-export-templates-linux
 google-chrome
@@ -19,14 +18,10 @@ proton-drive-cli-bin
 proton-pass-cli
 scarlett2
 scarlett2-firmware
-scc
 slack-desktop
-sway-audio-idle-inhibit-git
 t3code-bin
 tintin
 topgrade
 ttf-joypixels
-udict-bin
-vfox
 voxtype-bin
 vscode-langservers-extracted

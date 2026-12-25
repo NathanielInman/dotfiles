@@ -30,10 +30,10 @@
 
 # Always installed, even if missing from pkglist/repo.txt.
 : "${CORE_PACKAGES:=base base-devel linux linux-firmware amd-ucode btrfs-progs limine efibootmgr \
-nvidia-open nvidia-utils zram-generator snapper snap-pac sudo git stow zsh openssh cifs-utils}"
+nvidia-open nvidia-utils zram-generator snapper snap-pac sudo git stow bash-completion openssh cifs-utils}"
 
 # Every package in packages/ except these, which this machine does not use.
-: "${STOW_SKIP:=nushell}"
+: "${STOW_SKIP:=}"
 if [[ -z "${STOW_PACKAGES:-}" ]]; then
     STOW_PACKAGES=""
     for _p in "$(dirname "${BASH_SOURCE[0]}")"/../packages/*/; do

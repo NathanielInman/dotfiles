@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Phase 3, run by 20-chroot.sh as the user (runuser -l) inside the chroot:
-# stow dot-files, shell plugins, rustup, paru and every AUR package, cargo
-# tools and the other per-user installs. Everything that doesn't need a
-# running desktop, so first boot lands in a working Hyprland.
+# stow dot-files, rustup, paru and every AUR package, cargo tools and the other
+# per-user installs. Everything that doesn't need a running desktop, so first
+# boot lands in a working Hyprland.
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,42 +17,20 @@ export MAKEFLAGS
 export PNPM_HOME="$HOME/.local/share/pnpm"
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PNPM_HOME/bin:$PATH"
 
-clone_once() { [[ -d "$2/.git" ]] || git clone -q --depth=1 "$1" "$2"; }
-
 do_stow_core() {
-    # zsh's .zshrc is what starts Hyprland on tty1, so without these two the
-    # first boot lands at a bare prompt.
-    "$SRC/install.sh" zsh hyprland
+    # bash's .bash_profile starts Hyprland on tty1 and bin holds the helper
+    # wrappers, so without these three the first boot lands at a bare prompt.
+    "$SRC/install.sh" bash bin hyprland
 }
 
 do_stow_rest() {
     local p bad=()
     [[ -e "$HOME/.gitconfig" ]] || : > "$HOME/.gitconfig"
     for p in $STOW_PACKAGES; do
-        [[ $p == zsh || $p == hyprland ]] && continue
+        [[ $p == bash || $p == bin || $p == hyprland ]] && continue
         "$SRC/install.sh" "$p" || bad+=("$p")
     done
     (( ${#bad[@]} == 0 )) || followup "Stow failed for: ${bad[*]} (usually a file already in the way). Rerun \`./install.sh <pkg>\` and move the conflict aside."
-}
-
-do_ohmyzsh() {
-    # Not the installer: it replaces the stowed .zshrc.
-    clone_once https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
-    clone_once https://github.com/zsh-users/zsh-syntax-highlighting.git "$HOME/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting"
-    clone_once https://github.com/zsh-users/zsh-autosuggestions "$HOME/.oh-my-zsh/custom/plugins/zsh-autosuggestions"
-}
-
-do_vim() {
-    git clone -q https://github.com/VundleVim/Vundle.vim.git "$HOME/.vim/bundle/Vundle.vim" 2>/dev/null || true
-    timeout 600 vim -E -s +PluginInstall +qall < /dev/null || true
-    [[ -d "$HOME/.vim/bundle/Vundle.vim" ]]
-}
-
-do_broot() {
-    # What `broot --install` does, minus editing the stowed shell rc files.
-    mkdir -p "$HOME/.config/broot/launcher/bash"
-    broot --print-shell-function bash > "$HOME/.config/broot/launcher/bash/br"
-    broot --set-install-state installed
 }
 
 do_rustup() {
@@ -114,22 +92,11 @@ do_suite() {
 }
 
 do_cargo() {
-    cargo install --locked rusti-cal melt tidy-viewer pueue cargo-update cargo-cache cargo-xwin wasm-bindgen-cli
+    cargo install --locked cargo-update cargo-cache cargo-xwin wasm-bindgen-cli
 }
 
 do_pnpm() {
     pnpm env use --global lts
-}
-
-do_sdcv() {
-    [[ -d /usr/share/stardict/dic/stardict-dictd_www.dict.org_gcide-2.4.2 ]] && return 0
-    local t
-    t=$(mktemp)
-    curl -fsSL -o "$t" https://web.archive.org/web/20200630200122/http://download.huzheng.org/dict.org/stardict-dictd_www.dict.org_gcide-2.4.2.tar.bz2
-    echo "7ce3072763a896897f2c4d23db88619ddf11f043b1f4ae58e764f1a861690537  $t" | sha256sum -c --quiet
-    sudo mkdir -p /usr/share/stardict/dic
-    sudo tar -xjf "$t" -C /usr/share/stardict/dic/
-    rm -f "$t"
 }
 
 do_claude() {
@@ -140,6 +107,11 @@ do_claude() {
 
 do_pipx() {
     pipx install trcli
+    # Keep our broker-wrapping trcli script instead of pipx's direct symlink.
+    if [[ -L "$HOME/.local/bin/trcli" && "$(readlink -f "$HOME/.local/bin/trcli")" != "$SRC/packages/bin/.local/bin/trcli" ]]; then
+        rm -f "$HOME/.local/bin/trcli"
+        "$SRC/install.sh" -r bin
+    fi
 }
 
 do_mime() {
@@ -175,11 +147,8 @@ do_system_files() {
 # ---------------------------------------------------------------- main
 
 rb_init chroot-user "$RB_LOG_DIR"
-step critical stow_core "Stow zsh and hyprland" do_stow_core
+step critical stow_core "Stow bash, bin and hyprland" do_stow_core
 step minor stow_rest "Stow the other dot-files packages" do_stow_rest
-step minor ohmyzsh "oh-my-zsh and its plugins" do_ohmyzsh
-step minor vim "Vundle and vim plugins" do_vim
-step minor broot "broot's br launcher" do_broot
 step minor rustup "rustup stable toolchain" do_rustup
 step minor paru "Build paru-bin" do_paru
 step minor aur "AUR packages from pkglist/aur.txt" do_aur
@@ -187,7 +156,6 @@ step minor suite "The apps behind the bar (Lamproom/pkgbuilds)" do_suite
 step minor system_files "install.sh -y -s (system-level files)" do_system_files
 step minor cargo "cargo tools" do_cargo
 step minor pnpm "pnpm LTS node" do_pnpm
-step minor sdcv "sdcv dictionary" do_sdcv
 step minor claude "Claude Code native install" do_claude
 step minor pipx "trcli via pipx" do_pipx
 step minor mime "Default apps (xdg-mime)" do_mime

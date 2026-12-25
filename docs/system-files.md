@@ -29,7 +29,7 @@ Four fixes for one TP-Link UB500 dongle:
 
 `scripts/hypr-launch` -> `/usr/local/bin/hypr-launch`
 
-`.zshrc` runs this on a tty1 login. It exports the NVIDIA and Wayland variables and then execs Hyprland's own `start-hyprland` crash watchdog. Don't name your launcher `start-hyprland`: since Hyprland 0.55 the package ships a binary by that name, a script in `/usr/local/bin` shadows it, and Hyprland then warns that it was launched without the watchdog. `install.sh -s` also removes a stale `/usr/local/bin/start-hyprland`.
+`.bash_profile` runs this on a tty1 login. It exports the NVIDIA and Wayland variables and then execs Hyprland's own `start-hyprland` crash watchdog. Don't name your launcher `start-hyprland`: since Hyprland 0.55 the package ships a binary by that name, a script in `/usr/local/bin` shadows it, and Hyprland then warns that it was launched without the watchdog. `install.sh -s` also removes a stale `/usr/local/bin/start-hyprland`.
 
 ## VPN DNS
 

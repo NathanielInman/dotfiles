@@ -8,7 +8,7 @@
   <a href="docs/setting-up-archlinux.md"><img alt="Arch Linux" src="https://img.shields.io/badge/Arch_Linux-1793D1?style=flat-square&logo=arch-linux&logoColor=white"></a>
   <a href="packages/hyprland/.config/hypr"><img alt="Hyprland, Lua config" src="https://img.shields.io/badge/Hyprland-Lua_config-58E1FF?style=flat-square&logo=hyprland&logoColor=white"></a>
   <a href="packages/nvim/.config/nvim/README.md"><img alt="Neovim" src="https://img.shields.io/badge/Neovim-57A143?style=flat-square&logo=neovim&logoColor=white"></a>
-  <a href="packages/zsh/.zshrc"><img alt="Zsh" src="https://img.shields.io/badge/Zsh-F15A24?style=flat-square&logo=zsh&logoColor=white"></a>
+  <a href="packages/bash/.bashrc"><img alt="Bash" src="https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white"></a>
   <a href="docs/fonts.md"><img alt="PragmataPro" src="https://img.shields.io/badge/PragmataPro-1BB91F?style=flat-square"></a>
 </p>
 
@@ -23,7 +23,7 @@
   <a href="https://lamproom.github.io/">Lamproom docs</a>
 </p>
 
-My Arch Linux desktop: Hyprland, Gantry, kitty, zsh and Neovim, and the programs I wrote to run the bar. Each tool is its own [GNU Stow](https://www.gnu.org/software/stow/) package, so you can take the bar or the editor and leave the rest. The configs stay compact and commented; the bar is where the effort went.
+My Arch Linux desktop: Hyprland, Gantry, kitty, bash and Neovim, and the programs I wrote to run the bar. Each tool is its own [GNU Stow](https://www.gnu.org/software/stow/) package, so you can take the bar or the editor and leave the rest. The configs stay compact and commented; the bar is where the effort went.
 
 - **Hyprland in Lua.** There is no `hyprland.conf`. Binds, rules, monitors and autostart are all [Lua files](packages/hyprland/.config/hypr). <!-- suite-summary:start -->
 - **A bar of real programs.** Sixteen of the bar's eighteen widgets are apps with their own repos: a `bar` command that [Gantry](https://github.com/Lamproom/gantry) runs, and a drawer or board that opens from the lamp. Fifteen are Rust and credential-broker (Signal Box) is Go, over 290,000 lines and 2300 tests between them. The rest are power and steam, built into Gantry, and the table says what each one needs.
@@ -50,7 +50,7 @@ cd ~/Sites/dot-files
 ./install.sh -a              # or everything
 ```
 
-`./install.sh -u nvim` removes a package and `./install.sh -r nvim` restows it after a pull. Stow refuses to overwrite a real file, so move an existing config aside before installing over it; `-a` carries on and lists the packages it had to leave. Every directory stays real and each file is its own link, so what an app saves beside its config stays out of the clone, and a new file in a package needs `-r` to be linked. `zsh` expects [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh) cloned to `~/.oh-my-zsh`, `git` reads your name and credentials from `~/.gitconfig`, and `hyprland` sets NVIDIA variables when the NVIDIA driver is loaded. Stowing `gantry` alone leaves the app lamps blank until the apps are installed; see [The suite](#the-suite).
+`./install.sh -u nvim` removes a package and `./install.sh -r nvim` restows it after a pull. Stow refuses to overwrite a real file, so move an existing config aside before installing over it; `-a` carries on and lists the packages it had to leave. Every directory stays real and each file is its own link, so what an app saves beside its config stays out of the clone, and a new file in a package needs `-r` to be linked. `bash` uses `bash-completion` and `blesh-git` (typeahead, syntax highlighting) when installed, `git` reads your name and credentials from `~/.gitconfig`, and `hyprland` sets NVIDIA variables when the NVIDIA driver is loaded. Stowing `gantry` alone leaves the app lamps blank until the apps are installed; see [The suite](#the-suite).
 
 ## The bar
 
@@ -395,11 +395,10 @@ How the apps are wired into this setup, beyond their own install:
 | | `kitty` | Terminal |
 | | `pipewire` | rtkit wait and WirePlumber no-suspend drop-ins |
 | | `chrome` | Chrome Wayland flags |
-| Shell | `zsh` | Zsh and Oh My Zsh |
+| Shell | `bash` | Bash, session env (`environment.d`), `ble.sh`, and `.inputrc` |
+| | `bin` | Shell-agnostic helper scripts and broker wrappers in `~/.local/bin` |
 | | `starship` | Prompt |
-| | `nushell` | Second shell |
 | Editors | `nvim` | Standalone lazy.nvim config ([README](packages/nvim/.config/nvim/README.md)) |
-| | `vim` | Vim config |
 | Dev tools | `git` | Git config with the delta pager |
 | | `biome` | Global Biome formatter and linter config |
 | | `cargo` | Cargo dev profile that keeps `target/` small |

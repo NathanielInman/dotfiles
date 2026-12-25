@@ -142,7 +142,7 @@ do_user() {
     if ! id "$U" &>/dev/null; then
         # ~/Sites is already a mountpoint, so useradd finds the home dir and
         # skips /etc/skel; copy it by hand below.
-        useradd -m -u "$RB_UID" -G "$groups" -s /bin/zsh "$U"
+        useradd -m -u "$RB_UID" -G "$groups" -s /bin/bash "$U"
         local f
         for f in /etc/skel/.[!.]*; do
             [[ -e "$f" ]] || continue
@@ -183,8 +183,8 @@ do_login() {
 ExecStart=
 ExecStart=-/usr/bin/agetty --autologin $U --noclear %I \$TERM
 EOF
-    echo 'export EDITOR=vim' > /etc/profile.d/editor.sh
-    ln -sf /usr/bin/vim /usr/bin/vi
+    echo 'export EDITOR=nvim' > /etc/profile.d/editor.sh
+    ln -sf /usr/bin/nvim /usr/bin/vi
     # No display manager, so PAM unlocks the GNOME keyring at tty login.
     if ! grep -q pam_gnome_keyring /etc/pam.d/login; then
         sed -i '/^auth\s\+include\s\+system-local-login/a auth       optional     pam_gnome_keyring.so' /etc/pam.d/login

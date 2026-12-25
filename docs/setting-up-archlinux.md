@@ -20,7 +20,7 @@ FROSTYARCH (Ryzen 7 9800X3D, TUF X870, 64 GB RAM, RTX 3080) has three 2 TB NVMe 
 > [!TIP]
 > [`rebuild/`](../rebuild/README.md) scripts this whole order: `bootstrap.sh` and `10-live.sh` on the ISO, `40-first-boot.sh` after the reboot. Steps that fail are either critical (the script stops and says how to resume) or minor (written to `/var/log/rebuild/followups.md` for later). The steps below are the reference for what those scripts do.
 
-Do everything that doesn't need a running desktop from the archiso, so the first boot lands in a working Hyprland session. The 2026-11-06 rebuild didn't, and paid for it: it stopped at a bare system and rebooted, then installed only the [First Boot](#first-boot) packages and rebooted again just to start Hyprland. That session had no oh-my-zsh, zoxide, atuin, starship or eza yet, so every shell errored. About 120 more packages went in after that, and adding the `docker` group needed a third log-out.
+Do everything that doesn't need a running desktop from the archiso, so the first boot lands in a working Hyprland session. The 2026-11-06 rebuild didn't, and paid for it: it stopped at a bare system and rebooted, then installed only the [First Boot](#first-boot) packages and rebooted again just to start Hyprland. That session had no prompt/completion tools yet, so every shell errored. About 120 more packages went in after that, and adding the `docker` group needed a third log-out.
 
 1. **Live ISO.** Get online, then uncomment `[multilib]` in the ISO's own `/etc/pacman.conf` (pacstrap resolves against the host config). Partition and mount the [OS drive](#os-drive-from-the-archiso), and format the [scratch and data drives](#scratch-and-data-drives) too, mounted at `/mnt/scratch`, `/mnt/data` and `/mnt/home/nate/Sites`. Then install the whole package manifest in one pass. `-P` copies the ISO's `pacman.conf` (with multilib) into the new system:
 
@@ -34,7 +34,7 @@ Do everything that doesn't need a running desktop from the archiso, so the first
 
    ```
    groupadd -f plugdev
-   useradd -m -G wheel,users,docker,plugdev -s /bin/zsh nate
+   useradd -m -G wheel,users,docker,plugdev -s /bin/bash nate
    chown nate:nate /home/nate/Sites /data /scratch /scratch/{gradle,vms,avd}
    btrfs subvolume create /home/nate/.cache && chown nate:nate /home/nate/.cache
    ```
@@ -43,12 +43,7 @@ Do everything that doesn't need a running desktop from the archiso, so the first
 
    ```
    git clone https://github.com/NathanielInman/dotfiles.git ~/Sites/dot-files && cd ~/Sites/dot-files
-   ./install.sh -a                       # rebuild/config.sh skips the packages this machine doesn't use
-   git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh   # not the installer: it replaces .zshrc
-   git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
-   git clone https://github.com/zsh-users/zsh-autosuggestions ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
-   git clone https://github.com/VundleVim/Vundle.vim.git ~/.vim/bundle/Vundle.vim && vim +PluginInstall +qall
-   broot --install                       # writes the `br` launcher that .zshrc sources
+   ./install.sh -a                       # rebuild/config.sh skips unused packages
    rustup default stable                 # before any AUR build, so nothing pulls in the conflicting `rust`
    git clone https://aur.archlinux.org/paru-bin.git /tmp/paru-bin && (cd /tmp/paru-bin && makepkg -si)
    grep -v '^#' pkglist/aur.txt | paru -S --needed --removemake -   # openvpn3 needs --nocheck
@@ -204,7 +199,7 @@ sudo reboot        # then `findmnt /tmp` must show /scratch/tmp, not tmpfs
 `/scratch` must be owned by `nate`, or scripts and agents can't create their own dirs in it. Heavy writers that go there:
 
 - Docker: `/etc/docker/daemon.json` `{"data-root": "/scratch/docker"}`
-- Gradle and Android AVDs: `.zshrc` exports `GRADLE_USER_HOME=/scratch/gradle` and `ANDROID_AVD_HOME=/scratch/avd` when `/scratch` exists
+- Gradle and Android AVDs: `packages/bash/.config/environment.d/10-session.conf` and `.bash_profile` export `GRADLE_USER_HOME=/scratch/gradle` and `ANDROID_AVD_HOME=/scratch/avd`
 - libvirt: storage pool at `/scratch/vms`
 - Rust: the `cargo` stow package sets `[profile.dev] debug = "line-tables-only"` in `~/.cargo/config.toml`. Don't set a global `CARGO_TARGET_DIR`: parallel agents would block on its lock.
 
@@ -226,7 +221,7 @@ Steam's library goes on data, not scratch: install `steam` (multilib), then add 
 - **Audio** - **Pipewire**
 - **Kernels** - `linux`
 - **Network configuration** - **systemd-networkd** (i.e. *not* NetworkManager; the networkd default works on wired). DNS goes through `systemd-resolved`, which the VPN DNS hook relies on.
-- **Additional packages** - optional (e.g. `git vim`); microcode (`amd-ucode`) is auto-detected
+- **Additional packages** - optional (e.g. `git neovim`); microcode (`amd-ucode`) is auto-detected
 
 > [!IMPORTANT]
 > Use UUIDs or labels for **every** `/etc/fstab` entry, including `/boot` - NVMe enumeration order (`nvme0` vs `nvme1`) is not stable across reboots. Find them with `lsblk -f` or `blkid`.
@@ -241,8 +236,8 @@ After `archinstall` finishes, continue at [First Boot](#first-boot).
 Now after boot, login with the configured password and uncomment `multilib` within:
 
 ```
-sudo ln -s /usr/bin/vim /usr/bin/vi # make sure we always use vim instead of vi
-vim /etc/pacman.conf
+sudo ln -sf /usr/bin/nvim /usr/bin/vi # make sure we always use nvim instead of vi
+nvim /etc/pacman.conf
 ```
 
 Now lets update everything:
@@ -251,7 +246,7 @@ Now lets update everything:
 pacman -Syyu
 ```
 
-Install the `paru` AUR helper now, since several steps below pull from the AUR. Build it as your user (`su - nate` if you're still root; `makepkg` refuses to run as root). The stowed `.zshrc` later aliases `yay` to `paru`, but until then call `paru` directly:
+Install the `paru` AUR helper now, since several steps below pull from the AUR. Build it as your user (`su - nate` if you're still root; `makepkg` refuses to run as root). The stowed `.bashrc` later aliases `yay` to `paru`, but until then call `paru` directly:
 
 ```
 sudo pacman -S --needed base-devel git
@@ -342,7 +337,7 @@ pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-
 
 Enable the polkit agent with `systemctl --user enable --now hyprpolkitagent.service`. Concourse's daemon runs as `concourse.service`, which its package installs; enable it with `systemctl --user enable --now concourse.service`. `autostart.lua` also starts `hyprland-session.target`, which is stowed with the `hyprland` package (`packages/hyprland/.config/systemd/user/`), so it doesn't need to be created by hand.
 
-The Elgato Key Lights are driven by [Coupler](https://github.com/Lamproom/coupler) over their built-in HTTP API - no extra packages or helper CLIs. Coupler replaced the waybar keylights widget and its `keylights.sh` and `keylights-toggle.sh` scripts: its drawer, a right-click on its lamp, `coupler light camera` and the `lightson`/`lightsoff` shell aliases (in `.zshrc` and `env.nu`, now calling Coupler) all go through one daemon, which sends `PUT http://<addr>:9123/elgato/lights` with `{"numberOfLights":1,"lights":[{"on":0|1,"brightness":0-100,"temperature":143-344}]}` and reads the same path with `GET`.
+The Elgato Key Lights are driven by [Coupler](https://github.com/Lamproom/coupler) over their built-in HTTP API - no extra packages or helper CLIs. Coupler replaced the waybar keylights widget and its `keylights.sh` and `keylights-toggle.sh` scripts: its drawer, a right-click on its lamp, `coupler light camera` and the `lightson`/`lightsoff` shell aliases (in `.bashrc`, calling Coupler) all go through one daemon, which sends `PUT http://<addr>:9123/elgato/lights` with `{"numberOfLights":1,"lights":[{"on":0|1,"brightness":0-100,"temperature":143-344}]}` and reads the same path with `GET`.
 
 > A common approach is the `keylightctl` CLI, but it rediscovers the lights over mDNS on every invocation and caches nothing, which is unreliable on a multi-homed host (this machine has two NICs on the same subnet, so its mDNS library frequently queries the wrong interface and finds no lights). It is deliberately not used here.
 
@@ -354,7 +349,7 @@ curl http://192.168.20.90:9123/elgato/accessory-info
 
 If lights ever change, update the two addresses in `packages/coupler/.config/coupler/config.toml`; Coupler rereads it on save.
 
-No display manager is needed. Hyprland auto-launches via `.zshrc` when logging in on tty1, and getty autologin handles the login (configured below).
+No display manager is needed. Hyprland auto-launches via `.bash_profile` when logging in on tty1, and getty autologin handles the login (configured below).
 
 Before we can start Hyprland we need graphics drivers, validate what we're using
 
@@ -401,7 +396,7 @@ Regenerate the initramfs and reboot to activate the modules:
 mkinitcpio -P
 ```
 
-The Wayland env vars (`LIBVA_DRIVER_NAME=nvidia`, `GBM_BACKEND=nvidia-drm`, etc.) are exported by the `hypr-launch` launcher (`scripts/hypr-launch`, install to `/usr/local/bin/hypr-launch`), which `.zshrc` runs on tty1 login. It sets the env and then `exec`s Hyprland's own watchdog launcher at `/usr/bin/start-hyprland` (shipped by the `hyprland` package).
+The Wayland env vars (`LIBVA_DRIVER_NAME=nvidia`, `GBM_BACKEND=nvidia-drm`, etc.) are exported by the `hypr-launch` launcher (`scripts/hypr-launch`, install to `/usr/local/bin/hypr-launch`), which `.bash_profile` runs on tty1 login. It sets the env and then `exec`s Hyprland's own watchdog launcher at `/usr/bin/start-hyprland` (shipped by the `hyprland` package).
 
 > **Do not name this script `start-hyprland`.** Hyprland 0.55+ ships its own launcher binary at `/usr/bin/start-hyprland` (a crash watchdog), and launching `Hyprland` directly bypasses it - Hyprland then warns `WARNING: Hyprland is being launched without start-hyprland. This is highly advised against.` A script named `start-hyprland` in `/usr/local/bin` shadows the real one on PATH, so we name ours `hypr-launch` and call the watchdog by absolute path.
 
@@ -433,10 +428,10 @@ echo '%wheel ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/10-wheel-nopassw
 sudo visudo -c
 ```
 
-finally set the default editor for all users to vim save this to `vim /etc/profile.d/editor.sh`
+finally set the default editor for all users to nvim; save this to `/etc/profile.d/editor.sh`:
 
 ```
-export EDITOR=vim
+export EDITOR=nvim
 ```
 
 helpful non-user-specific applications
@@ -488,7 +483,7 @@ for t in /proc/$(pgrep -x pipewire)/task/*; do echo "$(cat $t/comm) nice=$(awk '
 wpctl inspect @DEFAULT_AUDIO_SINK@ | grep suspend-timeout
 ```
 
-Heavy jobs (Gradle, big test suites, batch sims) should go through `lowprio` (stowed to `~/.local/bin` by the `zsh` package). With Switchyard running it queues the job on the main line (`yard exec`), which caps its memory at what that command was seen to need: half again the most its recent good runs used plus 1 GB, 2 GB at least, twice the old cap after a memory kill, and 16 GB for a command never seen. Without Switchyard it runs the command in a transient user scope with `CPUWeight=idle` (kernel `cpu.idle=1`, so the job only gets CPU nobody else wants; `nice 19` alone still competes), `MemoryMax=16G` and no swap, so the kernel OOM-kills the job instead of freezing the desktop. Set the cap either way with `LOWPRIO_MEM=24G lowprio ...`.
+Heavy jobs (Gradle, big test suites, batch sims) should go through `lowprio` (stowed to `~/.local/bin` by the `bin` package). With Switchyard running it queues the job on the main line (`yard exec`), which caps its memory at what that command was seen to need: half again the most its recent good runs used plus 1 GB, 2 GB at least, twice the old cap after a memory kill, and 16 GB for a command never seen. Without Switchyard it runs the command in a transient user scope with `CPUWeight=idle` (kernel `cpu.idle=1`, so the job only gets CPU nobody else wants; `nice 19` alone still competes), `MemoryMax=16G` and no swap, so the kernel OOM-kills the job instead of freezing the desktop. Set the cap either way with `LOWPRIO_MEM=24G lowprio ...`.
 
 Ensure we're automatically logged in, `systemctl edit getty@tty1.service` and add:
 
@@ -498,7 +493,7 @@ ExecStart=
 ExecStart=-/usr/bin/agetty --autologin nate --noclear %I $TERM
 ```
 
-Hyprland auto-launches from `.zshrc` when on tty1 (no display manager needed). The dbus setup is handled in `~/.config/hypr/autostart.lua` on the `hyprland.start` event:
+Hyprland auto-launches from `.bash_profile` when on tty1 (no display manager needed). The dbus setup is handled in `~/.config/hypr/autostart.lua` on the `hyprland.start` event:
 
 ```lua
 -- Already in autostart.lua:
@@ -561,7 +556,7 @@ cd dot-files
 
 #### Why `~/.local` is a real directory
 
-`~/.local` must be a plain directory on `@home`, never a symlink into this repo. Until 2026-11-06 it was one (`~/.local -> Sites/dot-files/packages/zsh/.local`) so that stow could track the scripts in `~/.local/bin`. The side effect was that everything apps keep in `~/.local/share` and `~/.local/state` landed inside `~/Sites` too: 5.3 GB, including the 3.1 GB Steam client. That's on the data drive, and the `sites` snapper config snapshots it every hour. The same folding under `~/.config` put Waybill's phone token in this public repo on 2026-11-26. Now `install.sh` stows every package with `--no-folding`: directories are real and each tracked file is its own link. A new file in a package needs `./install.sh -r <package>` to be linked. The `.gitignore` ignores everything else under `packages/zsh/.local`. A new script added to that `bin/` gets tracked like any other file; rerun `./install.sh -r zsh` to link it.
+`~/.local` must be a plain directory on `@home`, never a symlink into this repo. Until 2026-11-06 it was one (`~/.local -> Sites/dot-files/packages/zsh/.local`) so that stow could track the scripts in `~/.local/bin`. The side effect was that everything apps keep in `~/.local/share` and `~/.local/state` landed inside `~/Sites` too: 5.3 GB, including the 3.1 GB Steam client. That's on the data drive, and the `sites` snapper config snapshots it every hour. The same folding under `~/.config` put Waybill's phone token in this public repo on 2026-11-26. Now `install.sh` stows every package with `--no-folding`: directories are real and each tracked file is its own link. A new file in a package needs `./install.sh -r <package>` to be linked. The `.gitignore` ignores everything else under `packages/bin/.local`. A new script added to that `bin/` gets tracked like any other file; rerun `./install.sh -r bin` to link it.
 
 To undo a folded `~/.local` (as on 2026-11-06), close Steam and anything else writing there, then copy everything except the tracked scripts out, swap, and restow:
 
@@ -577,7 +572,7 @@ Afterwards, fix anything that recorded the old real path. Find it with `find ~/.
 Install the stow packages for the Wayland setup (the full list is in the [README](../README.md#packages); `./install.sh -a` installs all of them):
 
 ```
-./install.sh hyprland gantry telegraph paru kitty zsh git nvim starship vim topgrade task chrome
+./install.sh hyprland gantry telegraph paru kitty bash bin git nvim starship topgrade task chrome
 ```
 
 Then install the system-level files (Hyprland launcher, NVIDIA profile, Bluetooth fixes, Rime shutdown fix, VPN DNS hook). Each one prompts, and the ones for tools that aren't installed yet are skipped, so rerun it after the later sections:
@@ -622,24 +617,18 @@ We start by using our package manager `pacman` to get all necessary binaries. Th
 
 - `curl` helps make web requests from the command line
 - `wget` command helps acquire data from the web via the command line
-- `diff-so-fancy` helps make cli `git diff` look good (automatic)
-- `eza` is prettier version of `ls` command (we alias it instead in .zshrc)
-- `bat` is prettier version of `cat` command (we alias it instead in .zshrc)
-- `fd` is aliased in .zshrc as `searchFiles` and finds within directories filenames
+- `eza` is prettier version of `ls` command (aliased in `.bashrc`)
+- `bat` is prettier version of `cat` command (aliased in `.bashrc`)
+- `fd` is aliased in `.bashrc` as `searchFiles` and finds within directories filenames
 - `ripgrep` looks within files for strings
 - `git` is basic requirement for version control
 - `github-cli` provides the `gh` command for GitHub from the terminal (auth, PRs, issues)
 - `glab` is the GitLab CLI, the GitLab equivalent of `gh`
 - `git-delta` by dandavison is an amazing pager tool for git diffs. The stowed `packages/git/.config/git/config` sets `core.pager = delta`, so this is not optional: without the package installed, every `git log`/`git diff` fails with `cannot run delta: No such file or directory` / `fatal: unable to execute pager 'delta'`
-- `zsh` will be our default shell
+- `bash-completion` adds programmable tab completion for Bash (our default shell)
+- `blesh-git` (AUR) provides `ble.sh` line editor with fish-like typeahead and syntax highlighting for Bash
 - `python-pip` will give us pip for python package management
-- `pyenv` python version manager and virtual environment
-- `wl-clipboard` provides `wl-copy` and `wl-paste` for clipboard input/output on Wayland. see alias pbcopy & pbpaste aliases in .zshrc
-- `scc` breaks down LOC on a repo, broken by language
-- `duf` a better version of `df` (disk free utility)
-- `bandwhich` a bandwidth utilization monitor
-- `fkill` a beautiful way to kill apps instead of `pkill`, `killall` etc
-- `gping` ping multiple targets at the same time for comparison
+- `wl-clipboard` provides `wl-copy` and `wl-paste` for clipboard input/output on Wayland
 - `jq` is a command-line JSON processor
 - `neovim` is the primary editor; its config is the stowed `nvim` package
 - `tree-sitter-cli` is required by nvim-treesitter's `main` branch to generate and compile parsers (it uses the already-installed `nodejs` for the `generate` step). Without it, treesitter cannot build parsers and opening files fails with parser/query mismatch errors such as `Query error: Invalid field name "operator"`. After install, parsers are built with `:TSUpdate` (or automatically via `require('nvim-treesitter').install(...)` in the nvim config)
@@ -650,17 +639,14 @@ We start by using our package manager `pacman` to get all necessary binaries. Th
 - `maven` provides the `mvn` command for building and testing the Java/Maven microservices (e.g. `apk-fetch-service`); it depends on a JDK and will pull one in if none is present, though `jdk-openjdk` (see the Neovim language toolchains section below) already satisfies that
 - `scrcpy` mirrors and controls an Android device from the desktop over ADB (USB or wireless), with no root and nothing to install on the phone: it pushes a short-lived server, runs it with the shell UID via `app_process`, and streams a hardware-encoded H.264 feed back over the ADB socket while injecting mouse/keyboard events as real touches. It pulls in `android-tools` (which provides `adb`/`fastboot`) as a dependency. Enable USB debugging on the device, accept the RSA prompt, then just run `scrcpy`; `paru -S android-udev` adds the vendor udev rules if a device shows as `unauthorized`/`no permissions` in `adb devices`
 - `trcli` is the TestRail CLI for reporting automated test results to TestRail - it is a Python package (not in the Arch repos), so it is installed with `pipx` rather than on the `paru` line below (see the next step)
-- `zsh-completions` adds extra completion definitions for zsh
-- `atuin` replaces shell history with a searchable SQLite database (`history` alias and init in `.zshrc`; the history lives in `~/.local/share/atuin`)
-- `broot` is a tree-style directory navigator (the `tree` alias and `br` launcher in `.zshrc`)
-- `chafa` renders images in the terminal (the `icat` alias)
+- `atuin` replaces shell history with a searchable SQLite database (`history` alias and init in `.bashrc`; the history lives in `~/.local/share/atuin`)
 - `uv` is the fast Python package/project runner; `uv run --with <pkg>` covers one-off scripts without touching the system Python
 - `bun` and `npm` are JavaScript runtimes/package managers alongside `pnpm`
 - `cloudflared` is the Cloudflare Tunnel client
 - `rsync` for copying and syncing directories (local or over SSH)
 
 ```
-paru -S curl wget diff-so-fancy eza bat fd ripgrep git github-cli glab git-delta zsh zsh-completions python-pip pyenv wl-clipboard scc duf bandwhich fkill gping jq neovim tree-sitter-cli google-cloud-cli aws-cli-v2 kubectl jira-cli maven scrcpy atuin broot chafa uv bun npm cloudflared rsync
+paru -S curl wget eza bat fd ripgrep git github-cli glab git-delta bash-completion blesh-git python-pip wl-clipboard jq neovim tree-sitter-cli google-cloud-cli aws-cli-v2 kubectl jira-cli maven scrcpy atuin uv bun npm cloudflared rsync
 ```
 
 After installing, authenticate Google Cloud with `gcloud init` (or `gcloud auth login`). AWS uses IAM Identity Center (SSO): create the `sso-session` and profile with `aws configure sso`, then `aws sso login` when the session expires and `aws sts get-caller-identity` to confirm it can authenticate. Sign in to the git forges with `gh auth login` and `glab auth login`.
@@ -686,7 +672,7 @@ sudo pacman -S --needed python-pipx
 pipx install trcli
 ```
 
-This drops the `trcli` binary in `~/.local/bin` (already on `PATH` via `.zshrc`); verify with `trcli --help`.
+This drops `trcli` in `~/.local/bin` (verify with `trcli --help`). With `packages/bin` stowed, replace pipx's direct symlink with the broker-wrapping `~/.local/bin/trcli` script (`rm -f ~/.local/bin/trcli && ./install.sh -r bin`).
 
 ### Docker
 
@@ -730,7 +716,7 @@ later in this guide. Everything else (`gopls`, `lua-language-server`, `biome`,
 The DET-33 game port (`~/Sites/det33-godot`) is a Godot 4 / C# project, so it needs
 the **Mono/.NET build** of Godot - the plain `godot` package can't build or run C#
 scripts. The `godot-mono` package ships the editor binary at `/usr/bin/godot-mono`,
-which is the binary the `det33`/`gym`/`compass` aliases in `.zshrc` and the project's
+which is the binary the `det33`/`gym`/`compass` aliases in `.bashrc` and the project's
 build commands call (note: **not** `godot`). The `dotnet-sdk` it needs to compile the
 C# is already installed in the step above.
 
@@ -799,13 +785,11 @@ paru -S gpu-screen-recorder
 
 ### MUD development (PLOS:Origins)
 
-PLOS:Origins (`~/Sites/plos-origins`) is a Rust MUD server played over telnet, TLS and WebSocket, so it needs a MUD client for playtesting. Agents drive TinTin++ inside tmux (`send-keys` to type, `capture-pane` or a `#log` file to read) so they see exactly what a player sees.
+PLOS:Origins (`~/Sites/plos-origins`) is a Rust MUD server played over telnet, TLS and WebSocket, so it needs a MUD client for playtesting.
 
-- `tmux` - terminal multiplexer that hosts the scripted TinTin++ sessions
 - `tintin` (**AUR**) - TinTin++ console MUD client (binary: `tt++`); speaks GMCP through `#event` scripts
 
 ```
-pacman -S tmux
 paru -S tintin
 ```
 
@@ -832,12 +816,13 @@ paru -S android-sdk-cmdline-tools-latest
 
 Because `/opt/android-sdk` is root-owned, keep the actual SDK components in a
 user-writable root under `$HOME` instead (this also lets Gradle self-install anything
-missing). Add these to `~/.zshenv` so every shell and Gradle see them:
+missing). `packages/bash/.config/environment.d/10-session.conf` and `.bash_profile`
+export these for the whole session (including systemd, Hyprland, Switchyard, and Gradle):
 
 ```
 export ANDROID_HOME=$HOME/Android/Sdk
 export ANDROID_SDK_ROOT=$HOME/Android/Sdk
-export PATH=$PATH:/opt/android-sdk/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
+export PATH=$ANDROID_HOME/platform-tools:/opt/android-sdk/cmdline-tools/latest/bin:$PATH
 ```
 
 Then accept the licenses and install the platform + build-tools the project targets
@@ -871,7 +856,7 @@ and create an AVD with `avdmanager`.
 
 ### First-run authentication for the service CLIs
 
-The pattern for both `jira` and `trcli` is the same: **secrets (API tokens, passwords) live in [broker](https://github.com/Lamproom/credential-broker)**, while non-secret config (servers, default projects) lives in each tool's own config directory. Both tools only read credentials from environment variables, so `.zshrc` wraps them in `jira()` and `trcli()` functions that run them through `broker exec --request` (a desktop window asks for the vault unlock when there's no live grant). Nothing is exported from `~/.zshenv`, so no shell or agent carries them around. Placeholders like `<token>` are stand-ins; substitute real values locally.
+The pattern for both `jira` and `trcli` is the same: **secrets (API tokens, passwords) live in [broker](https://github.com/Lamproom/credential-broker)**, while non-secret config (servers, default projects) lives in each tool's own config directory. Both tools only read credentials from environment variables, so `packages/bin/.local/bin/jira` and `packages/bin/.local/bin/trcli` wrap them through `broker exec --request` (a desktop window asks for the vault unlock when there's no live grant). Working as executable scripts in `~/.local/bin` means both interactive shells and Bash-running agents hit the wrapper automatically. Placeholders like `<token>` are stand-ins; substitute real values locally.
 
 **TestRail (`trcli`)** has no login step - it reads everything from `TR_CLI_`-prefixed environment variables (its `auto_envvar_prefix`). Store them in broker (`set` prompts for each value):
 
@@ -897,38 +882,14 @@ broker exec --request TR_CLI_HOST TR_CLI_USERNAME TR_CLI_PASSWORD -- sh -c \
    broker set JIRA_API_TOKEN --desc "Atlassian API token, read by jira-cli"
    ```
 
-3. Run `jira init` (the `jira()` wrapper in `.zshrc` supplies the token, which `init` needs): choose `cloud` or `local`, enter the server URL, login email, auth type (`basic` for Cloud, `bearer` for a Server/DC PAT), and a default project/board.
+3. Run `jira init` (the `~/.local/bin/jira` wrapper supplies the token, which `init` needs): choose `cloud` or `local`, enter the server URL, login email, auth type (`basic` for Cloud, `bearer` for a Server/DC PAT), and a default project/board.
 4. Verify with `jira me` or `jira issue list`.
 
 Validate that under `core` of `~/.config/git/config` the `pager` value is set to `delta` to reflect `git-delta` package.
 
 Screen locking is handled by `hyprlock`, whose config lives in `~/.config/hypr/` (installed via the hyprland stow package) and still uses a hyprlang `.conf` file (only the compositor config moved to lua). Lock screen is triggered manually via SUPER+Escape. Idle is [Layover](https://github.com/Lamproom/layover)'s: install the [suite](../README.md#the-suite), then `systemctl --user enable --now layover.service`. It starts a saver after 15 minutes idle, then locks with hyprlock and turns the screens off after an hour.
 
-Now for installing vim package manager
-
-```
-git clone https://github.com/VundleVim/Vundle.vim.git ~/.vim/bundle/Vundle.vim
-```
-
-Now that Vundler is installed, we can install all the plugins.
-
-```
-vim +PluginInstall +qall
-```
-
-Now for configuring the shell. Don't use the oh-my-zsh installer script: it replaces the stowed `~/.zshrc`.
-
-```
-git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh
-broot --install    # the `br` launcher .zshrc sources
-```
-
-Lets ensure that zsh will have fish-like syntax highlighting & autocompletion
-
-```
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
-git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-```
+Bash uses `bash-completion` and `blesh-git` (fish-like typeahead, syntax highlighting, vi-mode cursors), both configured in the stowed `bash` package (`.bashrc`, `.bash_profile`, `.inputrc`, `.config/blesh/init.sh`, and `.config/environment.d/10-session.conf`).
 
 Install the node package manager pnpm. It also manages extra node versions instead of `nvm` or `n`; the system `nodejs` stays the default `node` on `PATH`.
 
@@ -949,22 +910,19 @@ rustup default stable
 
 Now some rust utils:
 
-- `rusti-cal` is a better calendar
-- `melt` is a way of easily extracting zip, gz, Z, bz2, tar, etc
-- `tidy-viewer` or "tv" is an easy way to preview csv files
-- `pueue` is a tool that helps manage a queue of shell commands (daemon is pueued)
 - `cargo-update` adds `cargo install-update -a` to upgrade every cargo-installed binary (topgrade calls this too)
 - `cargo-cache` adds `cargo cache` to inspect and prune the `~/.cargo` caches (registry sources, git checkouts, build artifacts)
+- `cargo-xwin` and `wasm-bindgen-cli` support Windows cross-builds and web game builds
 
 ```
-cargo install rusti-cal melt tidy-viewer pueue cargo-update cargo-cache
+cargo install --locked cargo-update cargo-cache cargo-xwin wasm-bindgen-cli
 ```
 
 ### topgrade (upgrade everything)
 
 `topgrade` is a single command that walks every package manager and tool on this
 machine and updates each one - `pacman`/AUR (via `paru`), `rustup` + `cargo`
-binaries, `pnpm`, oh-my-zsh and its plugins, `vim`/`nvim` plugins, and more. It
+binaries, `pnpm`, `nvim` plugins, and more. It
 replaces having to remember the individual `pacman -Syyu`, `cargo install-update`,
 `pnpm update`, etc. invocations. It's an AUR package (not in the official repos):
 
@@ -1013,25 +971,14 @@ Now for any other essentials for arch
 - `discord` for games and communication with friends and family
 - `file-roller` is an gui archive manager, although mostly `tar` on cli, nice to have
 - `ttf-joypixels` adds support for emoji's within kitty terminal and elsewhere
-- `ncdu` NCurses Disk Usage shows what files/folders are occupying how much space
 - `lazygit` is tui controls for beautiful git as well as nvim
-- `glow` is for cating out or reading markdown files in terminal
-- `glances` is better version of `top` command (we alias it instead in .zshrc)
-- `procs` is a better version of `ps` command (we alias it instead in .zshrc)
-- `tokei` analyzes a folders programming language, loc, comments, etc
-- `zoxide` allows jumpting to random folders, inspired by z and autojump
-- `fzf` is a fuzzy finder for files usable in vim or cli
-- `didyoumean` is a spell-checking app
-- `translate-shell` is a translation app
+- `glances` is better version of `top` command (aliased in `.bashrc`)
+- `zoxide` allows jumping to frequent folders, inspired by z and autojump
+- `fzf` is a fuzzy finder for files and history
 - `fastfetch` cli system info tool (actively maintained neofetch replacement)
-- `sdcv` cli dictionary
-- `xsv` is a cli for splitting/joining/analyzing csv files
 - `obsidian` is a note-taking application leveraging zettelkasten
 - `cronie` cron service for the system's own hourly jobs (snapper). The `notes` and `tasks` sync and the [nightly `~/Sites` backup](./sites-nightly-backup.md) run from Switchyard instead
-- `dog` is a DNS lookup cli info tool
 - `bind` provides the standard `dig` (plus `host`/`nslookup`) DNS tools that scripts and tooling reach for; the `named` server it ships stays disabled
-- `sd` is a replacement for sed with sane regex instead
-- `onefetch` is a command that gets important stats on a git repo
 - `okular` is a pdf, epub, cbr, cbz etc minimal chrome reader
 - `usbutils` allows `lsusb` and other helpful minor functions
 - `thunar` is a slim file manager
@@ -1045,16 +992,11 @@ Now for any other essentials for arch
 - `fwupd` finds firmware updates for the SSDs, USB devices and the board. `fwupd-refresh.timer` keeps its list current; `fwupdmgr get-updates` shows what is waiting and `fwupdmgr update` installs it
 - `nordic-theme` is a Nord-colored GTK dark theme (matches the Nord palette used across this setup)
 - `gtk-engine-murrine` helps with backwards-compatibility themes for gtk2
-- `kooha` is a Wayland-native screen recorder (replaces peek)
 - `gthumb` is the best tiny app for browsing images
 - `vscode-langservers-extracted` unlocks all lsp servers for neovim
-- `inxi` is a system information tool that shows everything in one place, like HWiNFO for windows
-- `vfox` is a version management tool for multiple programming languages
-- `yazi` a faster version of `nnn` with simple controls (file viewer on cli)
-- `fselect` is a SQL-like querying tool for the filesystem
 
 ```
-paru -S slack-desktop discord file-roller ttf-joypixels ncdu lazygit glow glances procs tokei zoxide fzf didyoumean translate-shell fastfetch sdcv xsv obsidian cronie dog bind sd onefetch okular usbutils kooha thunar thunar-volman thunar-archive-plugin ffmpegthumbnailer gvfs gvfs-smb tumbler libgsf fwupd nordic-theme gtk-engine-murrine gthumb vscode-langservers-extracted inxi vfox yazi fselect
+paru -S slack-desktop discord file-roller ttf-joypixels lazygit glances zoxide fzf fastfetch obsidian cronie bind okular usbutils thunar thunar-volman thunar-archive-plugin ffmpegthumbnailer gvfs gvfs-smb tumbler libgsf fwupd nordic-theme gtk-engine-murrine gthumb vscode-langservers-extracted
 ```
 
 Now set the GTK theme to `Nordic` with the `PragmataPro 11` font and `Adwaita` icons (or use the `nwg-look` GUI from the AUR):
@@ -1073,15 +1015,6 @@ busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/deskto
 ```
 
 `v u 1` means prefer dark, `v u 0` means no preference (light menus).
-
-Now grab the dictionary file for sdcv:
-
-```
-sudo mkdir -p /usr/share/stardict/dic/
-wget https://web.archive.org/web/20200630200122/http://download.huzheng.org/dict.org/stardict-dictd_www.dict.org_gcide-2.4.2.tar.bz2 -O /tmp/dict.tar.bz2
-echo "7ce3072763a896897f2c4d23db88619ddf11f043b1f4ae58e764f1a861690537  /tmp/dict.tar.bz2" | sha256sum -c \
-  && sudo tar -xvjf /tmp/dict.tar.bz2 -C /usr/share/stardict/dic/
-```
 
 Now sync notes for `obsidian` into Sites:
 
@@ -1214,7 +1147,7 @@ for dir in ~/.claude ~/.claude-work; do
 done
 ```
 
-The `claude` shell function (`.zshrc`) routes work repos (gitlab.com/digitalturbine) to the `~/.claude-work` profile and everything else to personal, each with its own subscription login - see the function for details.
+The `claude` shell function (`.bashrc`) routes work repos (gitlab.com/digitalturbine) to the `~/.claude-work` profile and everything else to personal, each with its own subscription login - see the function for details.
 
 ## T3 Code (agent session GUI)
 
@@ -1227,7 +1160,7 @@ paru -S t3code-bin
 It never asks for a Claude login of its own. It spawns the installed `claude`, which uses the subscription login from `claude auth login`, so it stays inside Anthropic's subscription terms (unlike tools that lift the OAuth token and call the API directly). Settings > Providers should show Claude as authenticated with the Max plan.
 
 - **One window only.** The app holds Electron's single-instance lock, so a second launch exits immediately (`T3CODE_HOME` and `--user-data-dir` don't get around it). Run sessions in parallel as threads inside the one window instead.
-- **Work profile.** T3 Code runs `claude` directly, so the `.zshrc` `claude` function and its digitalturbine routing never fire and every thread uses the personal `~/.claude` login. For DT repos, add a second Claude provider instance in Settings > Providers with `CLAUDE_CONFIG_DIR path` set to `~/.claude-work`, and pick that instance for those threads.
+- **Work profile.** T3 Code runs `claude` directly, so the `.bashrc` `claude` function and its digitalturbine routing never fire and every thread uses the personal `~/.claude` login. For DT repos, add a second Claude provider instance in Settings > Providers with `CLAUDE_CONFIG_DIR path` set to `~/.claude-work`, and pick that instance for those threads.
 - **Sharing Claude skills, rules, and memories with Antigravity (Gemini/Neon).** Antigravity reads its global customizations from `~/.t3/userdata/providers/antigravity/<hash>/config/` (`skills/` and `rules/`), not `~/.claude/`. Run `~/Sites/dot-files/scripts/sync-agent-skills.sh` (also called by `rebuild/40-first-boot.sh`) after signing into Antigravity or updating `~/.claude/skills` / `CLAUDE.md`. It materializes local skills with `rsync -aL` (Antigravity's file-read sandbox resolves symlinks and blocks targets outside `config/skills`) and writes always-on rules for `~/.claude/CLAUDE.md` plus Claude's home/per-repo memory index.
 - State lives in `~/.t3` (threads, worktrees) and `~/.config/t3code` (Electron profile).
 

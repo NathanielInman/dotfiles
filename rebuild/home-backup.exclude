@@ -27,9 +27,6 @@ __pycache__
 /home/*/.m2
 /home/*/.nuget
 /home/*/.nv
-/home/*/.pyenv
-/home/*/.oh-my-zsh
-/home/*/.vim/bundle
 /home/*/.cargo/registry
 /home/*/.cargo/git
 /home/*/.cargo/bin
