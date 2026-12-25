@@ -101,7 +101,7 @@ opt.relativenumber = true
 opt.scrolloff = 15
 
 -- ensure when sessions are loaded all settings are loaded
-opt.sessionoptions = 'blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal'
+opt.sessionoptions = 'blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions'
 
 -- the only configuration parameter that matters
 vim.g.mapleader = ' '

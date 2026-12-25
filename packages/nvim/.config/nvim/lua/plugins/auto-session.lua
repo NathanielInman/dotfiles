@@ -15,10 +15,11 @@ return {
     config = function()
       require('auto-session').setup {
         log_level = 'error',
-        auto_restore_enabled = true,
-        auto_save_enabled = true,
-        auto_session_enable_last_session = false,
-        auto_session_use_git_branch = false,
+        auto_restore = true,
+        auto_save = true,
+        auto_restore_last_session = false,
+        git_use_branch_name = false,
+        bypass_save_filetypes = { 'snacks_dashboard' },
       }
     end,
   },
