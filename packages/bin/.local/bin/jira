@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Run jira-cli with JIRA_API_TOKEN from broker when not already in env.
+set -euo pipefail
+if [[ -n "${JIRA_API_TOKEN:-}" ]]; then
+  exec /usr/bin/jira "$@"
+fi
+exec broker exec --request --reason "Run jira-cli." JIRA_API_TOKEN -- /usr/bin/jira "$@"

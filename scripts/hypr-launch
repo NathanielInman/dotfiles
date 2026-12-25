@@ -1,7 +1,7 @@
 #!/bin/bash
 # NVIDIA + Wayland environment, then hand off to Hyprland's own watchdog launcher.
 # Installed to a PATH location (e.g. /usr/local/bin/hypr-launch) and invoked by
-# ~/.zshrc on tty1 login via `hypr-launch && exit`.
+# ~/.bash_profile on tty1 login via `hypr-launch && exit`.
 #
 # NOTE: this MUST NOT be named `start-hyprland`: Hyprland ships its own launcher
 # binary at /usr/bin/start-hyprland (a crash watchdog). A same-named script in

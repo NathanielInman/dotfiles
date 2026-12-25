@@ -1,7 +1,7 @@
-# Only the scripts in packages/zsh/.local/bin are ours; anything else under
+# Only the scripts in packages/bin/.local/bin are ours; anything else under
 # .local got here by mistake.
-packages/zsh/.local/*
-!packages/zsh/.local/bin/
+packages/bin/.local/*
+!packages/bin/.local/bin/
 
 # wrangler writes a local cache (incl. wrangler-account.json) into the repo root
 .wrangler/

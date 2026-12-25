@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# List Jira workflow transitions for an issue key (e.g. jiratransitions DTCD-123).
+set -euo pipefail
+if [[ $# -lt 1 ]]; then
+  echo "usage: jiratransitions <ISSUE-KEY>" >&2
+  exit 2
+fi
+# shellcheck disable=SC2016
+exec broker exec --request --reason "List Jira transitions for $1." JIRA_API_TOKEN -- \
+  bash -euo pipefail -c '
+    me=$(/usr/bin/jira me)
+    printf "user = \"%s:%s\"\n" "$me" "$JIRA_API_TOKEN" \
+      | curl -fsS -K - "https://digital-turbine.atlassian.net/rest/api/3/issue/$1/transitions" \
+      | jq -r ".transitions[] | \"\(.id)\t\(.name)\""
+  ' _ "$1"

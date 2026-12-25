@@ -1,0 +1,15 @@
+$include /etc/inputrc
+
+# Vi mode with beam cursor in insert and block cursor in command mode
+set editing-mode vi
+set show-mode-in-prompt on
+set vi-ins-mode-string \1\e[6 q\2
+set vi-cmd-mode-string \1\e[2 q\2
+set keyseq-timeout 50
+
+# Completion ergonomics
+set completion-ignore-case on
+set show-all-if-ambiguous on
+set mark-symlinked-directories on
+set colored-stats on
+set colored-completion-prefix on

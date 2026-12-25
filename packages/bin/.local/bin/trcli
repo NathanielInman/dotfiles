@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run TestRail CLI (pipx venv) with credentials from broker when not already in env.
+set -euo pipefail
+bin="$HOME/.local/share/pipx/venvs/trcli/bin/trcli"
+if [[ -n "${TR_CLI_HOST:-}" && -n "${TR_CLI_USERNAME:-}" && -n "${TR_CLI_PASSWORD:-}" ]]; then
+  exec "$bin" "$@"
+fi
+exec broker exec --request --reason "Run trcli." TR_CLI_HOST TR_CLI_USERNAME TR_CLI_PASSWORD -- "$bin" "$@"

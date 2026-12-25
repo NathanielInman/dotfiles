@@ -119,11 +119,16 @@ stow_package() {
     case "$action" in
         install)
             echo -e "${GREEN}Installing${NC} $pkg..."
-            # A fresh user gets a stub ~/.zshrc from zsh-newuser-install (or
-            # /etc/skel), which makes stow refuse the whole package. Park it.
-            if [[ "$pkg" == "zsh" && -f "$TARGET_DIR/.zshrc" && ! -L "$TARGET_DIR/.zshrc" && "$dry_run" != "true" ]]; then
-                mv "$TARGET_DIR/.zshrc" "$TARGET_DIR/.zshrc.pre-stow"
-                echo -e "  ${YELLOW}moved${NC} existing ~/.zshrc to ~/.zshrc.pre-stow"
+            # A fresh user gets stub ~/.bashrc and ~/.bash_profile from /etc/skel,
+            # which makes stow refuse the whole package. Park them.
+            if [[ "$pkg" == "bash" && "$dry_run" != "true" ]]; then
+                local rc
+                for rc in .bashrc .bash_profile; do
+                    if [[ -f "$TARGET_DIR/$rc" && ! -L "$TARGET_DIR/$rc" ]]; then
+                        mv "$TARGET_DIR/$rc" "$TARGET_DIR/${rc}.pre-stow"
+                        echo -e "  ${YELLOW}moved${NC} existing ~/$rc to ~/${rc}.pre-stow"
+                    fi
+                done
             fi
             stow "${stow_opts[@]}" "$pkg"
             ;;

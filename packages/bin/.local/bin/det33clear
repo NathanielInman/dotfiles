@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Wipe DET-33 back to fresh-install state: save (+.bak/.tmp), settings.cfg,
+# and the Sentry install id/cache. Keeps engine caches (shader_cache, vulkan)
+# and diagnostics (logs, hitches).
+set -euo pipefail
+dir="$HOME/.local/share/godot/app_userdata/DET-33"
+removed=()
+for f in save_data.json save_data.json.bak save_data.json.tmp settings.cfg sentry.cfg; do
+  if [[ -f "$dir/$f" ]]; then
+    rm -f "$dir/$f"
+    removed+=("$f")
+  fi
+done
+if [[ -d "$dir/sentry-cache" ]]; then
+  rm -rf "$dir/sentry-cache"
+  removed+=("sentry-cache/")
+fi
+if (( ${#removed[@]} )); then
+  joined=$(printf ', %s' "${removed[@]}")
+  echo "det33clear: removed ${joined#, } (fresh-install state)."
+else
+  echo "det33clear: nothing to remove (already clean)."
+fi
