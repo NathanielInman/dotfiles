@@ -3,10 +3,10 @@ local o = vim.o
 local g = vim.g
 
 -- ------------------------------------------------------------------
--- Base editor options (previously inherited from nvchad.options)
+-- Base editor options
 -- ------------------------------------------------------------------
 o.laststatus = 3 -- global statusline
-o.showmode = false -- mode is shown in lualine instead
+o.showmode = false -- mode is shown in lualine (re-enabled in quick mode)
 o.splitkeep = 'screen'
 
 o.clipboard = 'unnamedplus'
@@ -27,6 +27,7 @@ o.mouse = 'a'
 
 -- Numbers
 o.number = true
+o.relativenumber = true
 o.numberwidth = 2
 o.ruler = false
 
@@ -37,12 +38,13 @@ o.splitbelow = true
 o.splitright = true
 o.timeoutlen = 400
 o.undofile = true
-o.updatetime = 250 -- also used by gitsigns
+o.updatetime = 250 -- also used by gitsigns and CursorHold autoreload
+o.winborder = 'rounded' -- global default border for floating windows
 
 -- wrap to previous/next line with h/l and arrows at line edges
 opt.whichwrap:append '<>[]hl'
 
--- disable some default providers
+-- disable unused default providers
 g.loaded_node_provider = 0
 g.loaded_python3_provider = 0
 g.loaded_perl_provider = 0
@@ -58,20 +60,9 @@ vim.env.PATH = vim.fn.stdpath 'data' .. '/mason/bin:' .. vim.env.PATH
 -- Disable neovim's built-in markdown 4-space indentation
 vim.g.markdown_recommended_style = 0
 
--- Start general configurations
--- autoindent is default to on in neovim
--- backspace=indent,eol,start is default on neovim
--- encoding is always utf-8 in neovim
--- hlsearch is default to on in neovim
--- incsearch is default to on in neovim
--- tabstop=2, shiftwidth=2 and expandtab = true defaults
--- belloff=all is default in neovim
--- mouse=a default
 opt.guifont = 'PragmataPro Liga:h16'
 
--- enable list mode and swap some normally hidden chars
--- for those that can help distinguish between them
--- for identifying compiler errors or other anomalies
+-- Show hidden characters in code/config buffers (turned off in markdown ftplugin)
 opt.list = true
 opt.listchars = {
   eol = '¬',
@@ -84,34 +75,16 @@ opt.listchars = {
   conceal = '‡',
 }
 
--- views can only be fully collapsed with the global statusline
-opt.laststatus = 3
-
 -- highlight the matched bracket
 opt.showmatch = true
 
--- smartly ignore case restrictions in the case ignorecase is on
--- and search includes a capitalized character
-opt.smartcase = true
-
--- enable relative line numbers
-opt.relativenumber = true
-
--- make sure the cursor isn't at the end of screen when scrolling
+-- keep context visible while scrolling
 opt.scrolloff = 15
 
--- ensure when sessions are loaded all settings are loaded
+-- persist buffer/window/local options in sessions
 opt.sessionoptions = 'blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions'
 
--- the only configuration parameter that matters
-vim.g.mapleader = ' '
-
--- vim.api.nvim_exec('language en_US.UTF-8', true)
-vim.api.nvim_set_hl(0, 'IlluminatedWordWrite', { underline = true })
-vim.api.nvim_set_hl(0, 'IlluminatedWordRead', { underline = true })
-vim.api.nvim_set_hl(0, 'IlluminatedWordText', { underline = true })
-
--- neovim terminal colors
+-- Nord terminal colors
 vim.g.terminal_color_0 = '#3b4252'
 vim.g.terminal_color_1 = '#bf616a'
 vim.g.terminal_color_2 = '#a3be8c'

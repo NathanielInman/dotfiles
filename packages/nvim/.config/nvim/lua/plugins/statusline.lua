@@ -1,30 +1,47 @@
 return {
-  -- lualine replaces NvChad's ui statusline
+  -- Lualine statusline for tiled mode (quick mode uses lightweight built-in statusline).
   {
     'nvim-lualine/lualine.nvim',
+    cond = not vim.g.nvim_quick,
     dependencies = { 'nvim-tree/nvim-web-devicons' },
     event = 'VeryLazy',
     opts = function()
-      -- mirrors the old chadrc statusline LSP module: show the attached client,
-      -- collapsed to just "LSP" on narrow windows. Uses get_clients (not the
-      -- deprecated client.attached_buffers).
       local function lsp_clients()
         local clients = vim.lsp.get_clients { bufnr = 0 }
         if #clients == 0 then
           return ''
         end
         if vim.o.columns > 100 then
-          return '  LSP ~ ' .. clients[1].name
+          return 'LSP ~ ' .. clients[1].name
         end
-        return '  LSP'
+        return 'LSP'
+      end
+
+      local function mc_count()
+        local ns = vim.api.nvim_get_namespaces()['nvim.multicursor']
+        if not ns then
+          return ''
+        end
+        local ok, marks = pcall(vim.api.nvim_buf_get_extmarks, 0, ns, 0, -1, {})
+        if ok and #marks > 0 then
+          return 'MC x' .. (#marks + 1)
+        end
+        return ''
+      end
+
+      local function md_words()
+        if vim.bo.filetype ~= 'markdown' then
+          return ''
+        end
+        local words = vim.fn.wordcount().words
+        local mins = math.max(1, math.ceil(words / 220))
+        return words .. 'w ~' .. mins .. 'm'
       end
 
       return {
         options = {
-          -- 'auto' derives colors from the active colorscheme, so it follows
-          -- the catppuccin latte/mocha toggle automatically
           theme = 'auto',
-          globalstatus = true, -- matches laststatus=3
+          globalstatus = true,
           section_separators = { left = '', right = '' },
           component_separators = { left = '', right = '' },
         },
@@ -32,7 +49,7 @@ return {
           lualine_a = { 'mode' },
           lualine_b = { 'branch', 'diff', 'diagnostics' },
           lualine_c = { { 'filename', path = 1 } },
-          lualine_x = { lsp_clients, 'filetype' },
+          lualine_x = { mc_count, md_words, lsp_clients, 'filetype' },
           lualine_y = { 'progress' },
           lualine_z = { 'location' },
         },

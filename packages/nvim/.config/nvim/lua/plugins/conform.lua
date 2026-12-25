@@ -1,8 +1,20 @@
 return {
-  -- this formats the code on save, very minimal - mostly line length
+  -- Code formatting in tiled mode. Skips markdown/yaml and protected Lamproom files;
+  -- toggle globally with <leader>uf or invoke manually with <leader>fm.
   {
     'stevearc/conform.nvim',
+    cond = not vim.g.nvim_quick,
     event = 'BufWritePre',
+    cmd = 'ConformInfo',
+    keys = {
+      {
+        '<leader>fm',
+        function()
+          require('conform').format { async = true, lsp_fallback = true }
+        end,
+        desc = 'Format buffer',
+      },
+    },
     opts = {
       formatters_by_ft = {
         cs = { 'csharpier' },
@@ -43,10 +55,16 @@ return {
           end,
         },
       },
-      format_on_save = {
-        timeout_ms = 1000,
-        lsp_fallback = true,
-      },
+      format_on_save = function(bufnr)
+        if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
+          return
+        end
+        local ft = vim.bo[bufnr].filetype
+        if ft == 'markdown' or ft == 'yaml' then
+          return
+        end
+        return { timeout_ms = 1000, lsp_fallback = true }
+      end,
     },
   },
 }

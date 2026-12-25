@@ -1,15 +1,13 @@
 return {
-  -- LSP server configs. Shared on_attach/capabilities/diagnostics live in
-  -- lua/configs/lsp.lua. C#, Rust and Java are configured by their own dedicated
-  -- plugin specs (roslyn.lua, rustaceanvim.lua, jdtls.lua) and are intentionally
-  -- absent here.
+  -- LSP server configs for tiled long-form mode.
+  -- C#, Rust and Java are configured by their own dedicated plugin specs.
   {
     'neovim/nvim-lspconfig',
+    cond = not vim.g.nvim_quick,
     event = { 'BufReadPre', 'BufNewFile' },
-    dependencies = { 'saghen/blink.cmp' },
     config = function()
       local lsp = require 'configs.lsp'
-      lsp.setup() -- diagnostics, LspAttach keymaps, global '*' defaults, lua_ls
+      lsp.setup() -- diagnostics, LspAttach keymaps, global '*' defaults, :LspOn/:LspOff, lua_ls
 
       vim.lsp.config('html', {
         init_options = {
@@ -31,7 +29,8 @@ return {
           scss = { validate = true },
         },
       })
-      local vue_ls_path = vim.fn.stdpath 'data' .. '/mason/packages/vue-language-server/node_modules/@vue/language-server'
+      local vue_ls_path = vim.fn.stdpath 'data'
+        .. '/mason/packages/vue-language-server/node_modules/@vue/language-server'
       local ts_plugins = {}
       if vim.fn.isdirectory(vue_ls_path) == 1 then
         ts_plugins = {

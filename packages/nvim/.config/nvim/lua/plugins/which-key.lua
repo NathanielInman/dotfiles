@@ -1,10 +1,21 @@
 return {
-  -- sometimes we forget what the hotkeys are, this leverages telescope
-  -- plugin to pop-up hotkeys if only part of it was clicked, or after
-  -- mid-motion, on a timeout a dialog will help remind next possible motions
   {
     'folke/which-key.nvim',
+    cond = not vim.g.nvim_quick,
     event = 'VeryLazy',
-    opts = {},
+    opts = {
+      spec = {
+        { '<leader>b', group = 'Buffers' },
+        { '<leader>c', group = 'Code' },
+        { '<leader>f', group = 'Find' },
+        { '<leader>g', group = 'Git' },
+        { '<leader>m', group = 'Markdown/Window' },
+        { '<leader>n', group = 'Notes/Lamproom' },
+        { '<leader>u', group = 'Toggle/UI' },
+        { '<leader>w', group = 'Session' },
+        { '<leader>x', group = 'Diagnostics' },
+        { '<leader>y', group = 'Yank/Agent' },
+      },
+    },
   },
 }

@@ -1,21 +1,16 @@
 return {
-  -- bufferline replaces NvChad's tabufline (buffer tabs).
+  -- Buffer tabs in tiled mode, shown only when more than one buffer is open.
   -- Navigated with <leader>bl / <leader>bh (see mappings.lua).
   {
     'akinsho/bufferline.nvim',
+    cond = not vim.g.nvim_quick,
     dependencies = { 'nvim-tree/nvim-web-devicons' },
     event = 'VeryLazy',
-    opts = function()
-      return {
-        options = {
-          always_show_bufferline = true, -- was tabufline lazyload = false
-          diagnostics = 'nvim_lsp',
-          offsets = {
-            { filetype = 'NvimTree', text = 'File Explorer', highlight = 'Directory', separator = true },
-          },
-        },
-        highlights = require('catppuccin.special.bufferline').get_theme(),
-      }
-    end,
+    opts = {
+      options = {
+        always_show_bufferline = false,
+        diagnostics = 'nvim_lsp',
+      },
+    },
   },
 }

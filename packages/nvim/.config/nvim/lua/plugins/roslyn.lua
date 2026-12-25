@@ -1,13 +1,16 @@
 return {
-  -- C#: roslyn.nvim drives Microsoft's Roslyn language server (replaces the
-  -- slower, older omnisharp). The `roslyn` server is installed via mason (see
-  -- the Crashdummyy registry added in mason.lua). Requires Neovim >= 0.12.
+  -- C#: roslyn.nvim drives Microsoft's Roslyn language server in tiled mode.
   {
     'seblyng/roslyn.nvim',
+    cond = not vim.g.nvim_quick,
     ft = { 'cs' },
     config = function()
+      local lsp = require 'configs.lsp'
+      if lsp.is_ephemeral_path(0) then
+        return
+      end
       vim.lsp.config('roslyn', {
-        capabilities = require('configs.lsp').capabilities,
+        capabilities = lsp.capabilities(),
       })
       require('roslyn').setup {}
     end,
