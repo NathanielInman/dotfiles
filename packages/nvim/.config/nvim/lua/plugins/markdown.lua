@@ -1,5 +1,4 @@
 return {
-  -- make markdown look beautiful
   {
     'MeanderingProgrammer/render-markdown.nvim',
     dependencies = {
@@ -15,7 +14,7 @@ return {
         enabled = false,
       },
     },
-    ft = { 'markdown', 'norg', 'rmd', 'org', 'vimwiki', 'Avante' },
+    ft = { 'markdown' },
     config = function(_, opts)
       require('render-markdown').setup(opts)
     end,
