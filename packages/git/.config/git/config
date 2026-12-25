@@ -3,7 +3,7 @@
 # writes. Linking ~/.gitconfig here would put all of that in a public repo.
 [core]
 	excludesFile = ~/.gitignore
-	editor = vim
+	editor = env NVIM_QUICK=1 nvim
 	pager = delta
 [pull]
 	rebase = false
