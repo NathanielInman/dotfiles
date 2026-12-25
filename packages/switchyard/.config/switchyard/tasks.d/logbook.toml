@@ -10,3 +10,13 @@ heavy = true
 shelf = true
 notify = "failure"
 steps = ["'/usr/bin/logbook' transcribe '{dir}'"]
+
+[task."logbook-brief"]
+label = "logbook brief"
+description = "a transcript into brief.md"
+dir = "~"
+tags = ["logbook"]
+heavy = false
+shelf = true
+notify = "failure"
+steps = ["'/usr/bin/logbook' brief '{dir}'"]
