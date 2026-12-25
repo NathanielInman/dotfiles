@@ -9,6 +9,7 @@ description = "start queued captures on idle places; red when a place idles or a
 tags = ["scheduled"]
 dir = "~/Sites/notes/picture-disc/scripts/keep-busy"
 steps = ["./keep-busy.sh"]
-schedule = "every 15m"
+# paused 2026-12-25: unattended loop stopped for agent hand play
+# schedule = "every 15m"
 timeout = "5m"
 errors = ["generic"]
