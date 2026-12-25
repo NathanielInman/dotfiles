@@ -8,7 +8,8 @@ local mod = "SUPER"
 
 -- Applications
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd("kitty"), { description = "Terminal · kitty shell console" })
-hl.bind(mod .. " + T", hl.dsp.exec_cmd("kitty --class float-term"), { description = "Floating terminal · kitty shell console popup" })
+hl.bind(mod .. " + T", hl.dsp.exec_cmd("env NVIM_QUICK=1 kitty --class float-term"), { description = "Floating terminal · kitty shell console popup" })
+hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd("nvim-quick"), { description = "Quick floating editor · nvim neovide scratch edit" })
 hl.bind(mod .. " + D", hl.dsp.exec_cmd("concourse"), { description = "App launcher · concourse run open start apps tasks repos" })
 -- Switchyard board, centered on the focused monitor (the bar signal opens it above itself)
 hl.bind(mod .. " + Y", hl.dsp.exec_cmd("yard toggle --center"), { description = "Switchyard board · tasks builds deploys" })

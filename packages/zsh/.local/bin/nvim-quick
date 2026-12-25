@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Launch a floating quick-edit Neovim window (NVIM_QUICK=1).
+# Usage: nvim-quick [--term] [nvim-or-neovide-args...]
+set -euo pipefail
+
+if [[ "${1:-}" == "--term" ]]; then
+  shift
+  exec env NVIM_QUICK=1 kitty --class float-nvim -e nvim "$@"
+fi
+
+has_plus=0
+for arg in "$@"; do
+  if [[ "$arg" == "--" ]]; then
+    has_plus=0
+    break
+  fi
+  if [[ "$arg" == +* ]]; then
+    has_plus=1
+    break
+  fi
+done
+
+if [[ "$has_plus" -eq 1 ]]; then
+  exec env NVIM_QUICK=1 neovide --wayland-app-id float-nvim --no-fork -- "$@"
+fi
+
+exec env NVIM_QUICK=1 neovide --wayland-app-id float-nvim --no-fork "$@"

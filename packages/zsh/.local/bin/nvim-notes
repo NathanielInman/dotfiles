@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Open files in WS 5's running Neovide notes instance via its RPC socket,
+# falling back to launching a new Neovide instance rooted at ~/Sites/notes.
+# Usage: nvim-notes [file...]
+set -euo pipefail
+
+sock="${XDG_RUNTIME_DIR:-/tmp}/nvim-notes.sock"
+
+if [[ -S "$sock" ]] && nvim --server "$sock" --remote-tab "$@" >/dev/null 2>&1; then
+  exit 0
+fi
+
+rm -f "$sock"
+exec neovide --chdir "$HOME/Sites/notes" "$@" -- --listen "$sock"

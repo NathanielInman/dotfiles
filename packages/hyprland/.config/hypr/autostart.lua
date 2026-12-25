@@ -45,7 +45,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd(scoped("t3code"), { workspace = "4 silent" })
   -- Start in ~/Sites/notes with no file arg so auto-session restores the notes
   -- session directly (and falls back to Snacks.dashboard if no session exists yet).
-  hl.exec_cmd(scoped("~/.config/hypr/scripts/neovide-autostart.sh --dir ~/Sites/notes"), { workspace = "5 silent" })
+  hl.exec_cmd(scoped("~/.config/hypr/scripts/neovide-autostart.sh --dir ~/Sites/notes --listen nvim-notes.sock"), { workspace = "5 silent" })
   -- Waybill (~/Sites/waybill) is the task board and lives on workspace 6 for
   -- good; the bar lamp and its drawer bring this same window forward
   hl.exec_cmd(scoped("waybill-board"), { workspace = "6 silent" })

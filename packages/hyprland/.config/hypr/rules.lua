@@ -37,6 +37,14 @@ hl.window_rule({
   center = true,
 })
 
+hl.window_rule({
+  name   = "float-nvim",
+  match  = { class = "^float-nvim$" },
+  float  = true,
+  size   = { "(monitor_w*0.6)", "(monitor_h*0.72)" },
+  center = true,
+})
+
 -- Blender's temporary File Browser window (native Wayland) always maps at
 -- its 320x240 minimum under Hyprland: Blender commits before it has sent its
 -- real size, so the compositor's initial configure answers with the min-size

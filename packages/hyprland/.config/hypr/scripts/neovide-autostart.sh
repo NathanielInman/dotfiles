@@ -3,16 +3,45 @@
 # Launch neovide at login, relaunching it if no window maps. At boot neovide
 # sometimes connects to Wayland and nvim but never opens a window (likely a race
 # with the G9 links settling), leaving a headless process behind.
-# Usage: neovide-autostart.sh [--dir <dir>] [neovide-args...]
+# Usage: neovide-autostart.sh [--dir <dir>] [--listen <name-or-path>] [neovide-args...]
 
 dir=""
-if [[ "${1:-}" == "--dir" || "${1:-}" == "--chdir" ]]; then
-  if [[ $# -lt 2 ]]; then
-    echo "neovide-autostart.sh: $1 requires a directory argument" >&2
-    exit 2
+listen=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dir|--chdir)
+      if [[ $# -lt 2 ]]; then
+        echo "neovide-autostart.sh: $1 requires a directory argument" >&2
+        exit 2
+      fi
+      dir="$2"
+      shift 2
+      ;;
+    --listen)
+      if [[ $# -lt 2 ]]; then
+        echo "neovide-autostart.sh: $1 requires a socket name or path" >&2
+        exit 2
+      fi
+      listen="$2"
+      shift 2
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+sock=""
+if [[ -n "$listen" ]]; then
+  if [[ "$listen" == */* ]]; then
+    sock="$listen"
+  else
+    sock="${XDG_RUNTIME_DIR:-/tmp}/$listen"
   fi
-  dir="$2"
-  shift 2
 fi
 
 # Change cwd before spawning neovide so nvim inherits the project directory
@@ -29,8 +58,14 @@ timeout=15
 
 sleep 5
 
+extra_args=("$@")
+if [[ -n "$sock" ]]; then
+  extra_args+=("--" "--listen" "$sock")
+fi
+
 for ((attempt = 1; attempt <= attempts; attempt++)); do
-  neovide --no-fork "$@" &
+  [[ -n "$sock" ]] && rm -f "$sock"
+  neovide --no-fork "${extra_args[@]}" &
   pid=$!
 
   for ((i = 0; i < timeout * 2; i++)); do
