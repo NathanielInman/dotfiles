@@ -966,7 +966,7 @@ Voxtype is bound to F13 (code:191) as push-to-talk in `~/.config/hypr/binds.lua`
 Now for any other essentials for arch
 
 - `slack-desktop` for work, quite a bit better than regular browser version
-- `discord` for games and communication with friends and family
+- `serein-bin` (Serein, a native Discord client) for games and communication with friends and family
 - `file-roller` is an gui archive manager, although mostly `tar` on cli, nice to have
 - `ttf-joypixels` adds support for emoji's within kitty terminal and elsewhere
 - `lazygit` is tui controls for beautiful git as well as nvim
@@ -994,7 +994,7 @@ Now for any other essentials for arch
 - `vscode-langservers-extracted` unlocks all lsp servers for neovim
 
 ```
-paru -S slack-desktop discord file-roller ttf-joypixels lazygit glances zoxide fzf fastfetch obsidian cronie bind okular usbutils thunar thunar-volman thunar-archive-plugin ffmpegthumbnailer gvfs gvfs-smb tumbler libgsf fwupd nordic-theme gtk-engine-murrine gthumb vscode-langservers-extracted
+paru -S slack-desktop serein-bin file-roller ttf-joypixels lazygit glances zoxide fzf fastfetch obsidian cronie bind okular usbutils thunar thunar-volman thunar-archive-plugin ffmpegthumbnailer gvfs gvfs-smb tumbler libgsf fwupd nordic-theme gtk-engine-murrine gthumb vscode-langservers-extracted
 ```
 
 Now set the GTK theme to `Nordic` with the `PragmataPro 11` font and `Adwaita` icons (or use the `nwg-look` GUI from the AUR):
@@ -1006,7 +1006,7 @@ gsettings set org.gnome.desktop.interface font-name 'PragmataPro 11'
 gsettings set org.gnome.desktop.interface icon-theme 'Adwaita'
 ```
 
-`color-scheme` is the one that matters for Electron/Chromium apps (T3 Code, Slack, Discord): they ask xdg-desktop-portal for the color scheme, the portal reads it from dconf, and without `prefer-dark` their native right-click menus render white. The Hyprland autostart re-applies `color-scheme` and `gtk-theme` on every login, so this is covered even if the step above gets skipped. Check what the portal reports with:
+`color-scheme` is the one that matters for Electron/Chromium apps (T3 Code, Slack): they ask xdg-desktop-portal for the color scheme, the portal reads it from dconf, and without `prefer-dark` their native right-click menus render white. The Hyprland autostart re-applies `color-scheme` and `gtk-theme` on every login, so this is covered even if the step above gets skipped. Check what the portal reports with:
 
 ```
 busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.Settings ReadOne ss org.freedesktop.appearance color-scheme

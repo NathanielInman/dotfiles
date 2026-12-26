@@ -27,4 +27,4 @@ steam_friends = true
 
 [tray.focus_map]
 slack = 2
-discord = 3
+serein = 3

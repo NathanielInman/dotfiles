@@ -18,6 +18,7 @@ proton-drive-cli-bin
 proton-pass-cli
 scarlett2
 scarlett2-firmware
+serein-bin
 slack-desktop
 t3code-bin
 tintin

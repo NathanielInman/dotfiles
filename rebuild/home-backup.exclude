@@ -48,7 +48,7 @@ __pycache__
 # bookmarks are copied apart)
 /home/*/.config/google-chrome-headless
 /home/*/.config/google-chrome
-/home/*/.config/discord
+/home/*/.local/share/serein
 /home/*/.config/Slack
 /home/*/.config/**/Cache
 /home/*/.config/**/CachedData

@@ -85,7 +85,7 @@ hl.window_rule({
   suppress_event = "activate",
 })
 hl.window_rule({ name = "slack-workspace", match = { class = "^[Ss]lack$" }, workspace = "2" })
-hl.window_rule({ name = "discord-workspace", match = { class = "discord" }, workspace = "3" })
+hl.window_rule({ name = "serein-workspace", match = { class = "cz.viceverse.serein" }, workspace = "3" })
 hl.window_rule({ name = "t3code-workspace", match = { class = "com.t3tools.T3Code" }, workspace = "4" })
 hl.window_rule({ name = "waybill-workspace", match = { class = "io.github.nathanielinman.Waybill" }, workspace = "6" })
 

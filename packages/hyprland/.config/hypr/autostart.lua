@@ -6,7 +6,7 @@ hl.on("hyprland.start", function()
 
   -- Dark mode lives in dconf, not in ~/.config/gtk-*/settings.ini.
   -- xdg-desktop-portal-gtk reads color-scheme from here, and Electron/Chromium
-  -- apps (T3 Code, Slack, Discord) follow the portal for native context menus.
+  -- apps (T3 Code, Slack) follow the portal for native context menus.
   -- Without it they fall back to white menus. Re-applied each login so a fresh
   -- machine is dark without a manual step.
   hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
@@ -41,7 +41,7 @@ hl.on("hyprland.start", function()
   -- Chrome flags (wayland, restore-last-session) live in ~/.config/chrome-flags.conf
   hl.exec_cmd(scoped("google-chrome-stable"), { workspace = "1 silent" })
   hl.exec_cmd(scoped("slack"), { workspace = "2 silent" })
-  hl.exec_cmd(scoped("discord"), { workspace = "3 silent" })
+  hl.exec_cmd(scoped("serein"), { workspace = "3 silent" })
   hl.exec_cmd(scoped("t3code"), { workspace = "4 silent" })
   -- Start in ~/Sites/notes with no file arg so auto-session restores the notes
   -- session directly (and falls back to Snacks.dashboard if no session exists yet).

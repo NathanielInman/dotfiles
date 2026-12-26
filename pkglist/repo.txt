@@ -33,7 +33,6 @@ cmake
 cronie
 curl
 ddrescue
-discord
 docker
 docker-buildx
 docker-compose
