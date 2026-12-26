@@ -61,6 +61,35 @@ schedule = "04:00"
 catch_up = true
 errors = ["rust", "go", "generic"]
 
+# Plains of Sedia's full test tier: every seed and floor of the statistical sweeps
+# (tests/sweep.gd), where `make test` on every change runs a few. Not heavy: lowprio
+# sends the run to hoarfrost or rime as an exec of its own, which YARD_TASK would keep
+# here, and this task only waits on it. A FAIL line opens the log.
+[task.sedia-tests-full]
+label = "sedia full tests"
+description = "plains-of-sedia's make test-full, every seed and floor"
+dir = "~/Sites/plains-of-sedia"
+steps = ["env -u YARD_TASK make --no-print-directory test-full || { echo 'error: make test-full failed (the FAIL lines above say which checks)'; exit 1; }"]
+schedule = "04:15"
+catch_up = true
+timeout = "2h"
+errors = ["godot", "generic"]
+error_regex = '^(?P<msg>FAIL: .*)'
+
+# Kepler452b's full test tier: every seed, floor and trial count of its sweeps
+# (tests/test_tier.gd), where `make test` on every change runs a pinned few. Sent to
+# hoarfrost or rime the same way as sedia's.
+[task.kepler452b-tests-full]
+label = "kepler452b full tests"
+description = "kepler452b-code's make test-full, every seed and floor"
+dir = "~/Sites/kepler452b-code"
+steps = ["env -u YARD_TASK make --no-print-directory test-full || { echo 'error: make test-full failed (the FAIL lines above say which checks)'; exit 1; }"]
+schedule = "04:45"
+catch_up = true
+timeout = "2h"
+errors = ["godot", "generic"]
+error_regex = '^(?P<msg>FAIL: .*)'
+
 # Everything built from plos-db (releases, arena, personas worlds, the tools'
 # WebAssembly loaders, the game box, d20) against plos-db and plos-origins
 # master. Reads public endpoints, local checkouts and the box over ssh. Every
