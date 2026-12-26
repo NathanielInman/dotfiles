@@ -1,0 +1,11 @@
+# Probes: things that should be quiet. Down lights the bar until it clears.
+
+# Unread GitHub notifications (PRs, issues, advisories) on my repos. New
+# ones pop a desktop toast at once; the lamp stays red until they are read
+# on github.com/notifications.
+[probe.gh-inbox]
+cmd = "~/.config/switchyard/bin/gh-inbox.sh"
+label = "GitHub inbox"
+every = "1m"
+timeout = "30s"
+fails = 1
