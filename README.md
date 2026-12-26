@@ -311,7 +311,7 @@ Sixteen of the widgets are front ends for apps that live in their own repos in t
 | [Concourse](https://github.com/Lamproom/concourse) | The clipboard in the quiet drawer: dim while recording, promoted in amber when paused or screen-sharing | `walker`, `elephant` | Rust | Linux | `lamproom-concourse-bin` |  |
 | [Timetable](https://github.com/Lamproom/timetable) | The clock and day-strip ribbon, with the next meeting beside it | `timezone.sh`, `pomodoro.sh` | Rust | Linux, Windows, macOS | `lamproom-timetable-bin` | `timetable` |
 
-The apps aren't on the AUR yet, because it isn't taking new accounts. Until it does, [Lamproom/pkgbuilds](https://github.com/Lamproom/pkgbuilds) has an Arch package for each one, built from its releases, and `paru` installs from there. The `paru` package here adds that repo to its config, and `lamproom` pulls in every app:
+[Lamproom/pkgbuilds](https://github.com/Lamproom/pkgbuilds) holds the Arch package for each app, built from its releases, and `paru` installs and upgrades from there. The `paru` package here adds that repo to its config, and `lamproom` pulls in every app:
 
 ```bash
 cd ~/Sites/dot-files

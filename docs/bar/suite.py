@@ -218,10 +218,9 @@ def section(apps: list[App]) -> str:
         "",
         *rows,
         "",
-        "The apps aren't on the AUR yet, because it isn't taking new accounts. Until it does, "
-        "[Lamproom/pkgbuilds](https://github.com/Lamproom/pkgbuilds) has an Arch package for each one, built from its "
-        "releases, and `paru` installs from there. The `paru` package here adds that repo to its config, and `lamproom` "
-        "pulls in every app:",
+        "[Lamproom/pkgbuilds](https://github.com/Lamproom/pkgbuilds) holds the Arch package for each app, built from "
+        "its releases, and `paru` installs and upgrades from there. The `paru` package here adds that repo to its "
+        "config, and `lamproom` pulls in every app:",
         "",
         "```bash",
         "cd ~/Sites/dot-files",
