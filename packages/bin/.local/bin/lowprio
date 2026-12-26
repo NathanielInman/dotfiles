@@ -51,7 +51,10 @@ if [[ -z ${YARD_TASK:-} && -z ${LOWPRIO_DIRECT:-} && ! -p /dev/stdin && ! -f /de
   exec yard exec "${args[@]}" -- "$@"
 fi
 
-exec systemd-run --user --scope -q \
+# --expand-environment=no: systemd-run otherwise expands $VAR and ${a[@]} in
+# the command itself, so `lowprio bash -c '... "$NAME" ...'` ran with them
+# empty (switchyard's v0.12.1 release build, 2026-12-25).
+exec systemd-run --user --scope -q --expand-environment=no \
   -p CPUWeight=idle \
   -p MemoryMax="${mem:-16G}" \
   -p MemorySwapMax=0 \
