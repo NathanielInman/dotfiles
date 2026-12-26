@@ -50,11 +50,12 @@ errors = ["generic"]
 on = "failure"      # a mirror or archlinux.org that did not answer
 attempts = 3
 
-# Each app's own pre-push check, for the builds that got past it.
+# Each app's own pre-push check, for the builds that got past it. Not heavy:
+# each repo's checks are an exec of their own, on hoarfrost for the repos
+# with [remote] in .yard.toml, so this task only waits on them.
 [task.platform-sweep]
 label = "platform sweep"
 description = "every app builds for each platform its suite.toml claims"
-heavy = true
 steps = ["scripts/check-platforms.sh"]
 schedule = "04:00"
 catch_up = true
