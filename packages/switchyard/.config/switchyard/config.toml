@@ -176,3 +176,12 @@ host = "yard@192.168.1.51"
 yard = "/mnt/Iceberg/yard-peer/yard"
 attended = ["broker", "exec", "YARD_SSH_KEY", "--", "yard-ssh"]
 hooks = true
+
+# Steam Deck: read-only peer link for host battery (Coupler 7cf0af7e).
+# Offline when asleep; Switchyard keeps its last snapshot and reconnects
+# when it wakes.
+[[peer]]
+name = "deck"
+ssh = ["broker", "exec", "YARD_LINK_KEY", "--", "yard-ssh"]
+host = "deck@192.168.1.132"
+yard = "/home/deck/.local/bin/yard"
