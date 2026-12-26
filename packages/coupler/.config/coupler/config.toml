@@ -2,6 +2,10 @@
 # is optional; packaging/examples/config.toml there lists them all. The
 # daemon rereads this file on save.
 
+[battery]
+# File a Waybill task once per device when drain and charge time both climb a fifth.
+wear_command = ["waybill", "add", "--project", "coupler", "--note", "{note}", "--", "Check {name} battery wear"]
+
 [headset]
 # The Arctis Nova Pro's base station, over hidraw. Points reads `connected`
 # from `coupler watch --json` to switch the audio.
@@ -11,6 +15,7 @@ poll_seconds = 2
 [lights]
 # Right-click on the lamp, Super+Alt+K and `lightson`.
 default = "camera"
+bad_mireds = [344]
 
 # The Elgato Key Lights at their UniFi DHCP reservations on the IoT VLAN
 # (the main LAN may reach it), so no mDNS is involved.
