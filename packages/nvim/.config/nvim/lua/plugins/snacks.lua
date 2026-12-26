@@ -25,6 +25,12 @@ local opts = {
 
 if not quick then
   opts.explorer = { replace_netrw = false }
+  -- Close the explorer after opening a file, as nvim-tree's quit_on_open did
+  opts.picker.sources = {
+    explorer = {
+      jump = { close = true },
+    },
+  }
   opts.indent = { enabled = true }
   opts.scroll = { enabled = true }
   opts.statuscolumn = { enabled = true }
