@@ -27,6 +27,7 @@
 #   lowprio ./gradlew build
 #   LOWPRIO_HERE=1 lowprio cargo test --release
 #   LOWPRIO_MEM=24G lowprio cargo build --release
+#   LOWPRIO_ONCE=1 lowprio make check      # skipped if it passed on these files
 set -euo pipefail
 
 if [[ $# -eq 0 ]]; then
@@ -38,6 +39,13 @@ mem=${LOWPRIO_MEM:-}
 if [[ -z ${YARD_TASK:-} && -z ${LOWPRIO_DIRECT:-} && ! -p /dev/stdin && ! -f /dev/stdin ]] &&
   command -v yard > /dev/null 2>&1 && yard __request '{"cmd":"ping"}' > /dev/null 2>&1; then
   args=()
+  # A check that already passed on these same files (the git working tree,
+  # uncommitted changes included) is not run again: a pre-push hook's checks
+  # always, anything else with LOWPRIO_ONCE=1. A Switchyard without --once
+  # would take the flag for the command, so it is asked first.
+  if [[ -n ${LOWPRIO_ONCE:-} || $1 == *.githooks/pre-push ]] && grep -q -- --once <<< "$(yard exec --help 2> /dev/null)"; then
+    args+=(--once)
+  fi
   [[ -n ${LOWPRIO_HERE:-} ]] && args+=(--here)
   [[ -n $mem ]] && args+=(--mem "$mem")
   exec yard exec "${args[@]}" -- "$@"
