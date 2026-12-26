@@ -1,0 +1,14 @@
+# Monthly update of Deep-Cuts/masters: new games and dumps, and a twelfth of
+# the rest (slice month - 1), committed and pushed as the owner.
+
+[task.masters-update]
+label = "masters monthly update"
+description = "update Deep-Cuts/masters (new games, dumps, 1/12th slice) and push"
+tags = ["scheduled"]
+dir = "~/Sites/liner-notes"
+steps = ["./scripts/masters-update.sh --push"]
+schedule = "0 3 25 * *"
+catch_up = true
+timeout = "3h"
+notify = "failure"
+errors = ["python", "generic"]
