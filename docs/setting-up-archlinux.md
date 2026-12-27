@@ -52,7 +52,7 @@ Do everything that doesn't need a running desktop from the archiso, so the first
    ./install.sh -s                       # in a chroot systemctl enables units and skips --now/daemon-reload
    ```
 
-   `systemctl --user` needs a running user manager, so enable the user units (`gantry`, `points`, `telegraph`, `broker-cert-renew.timer`, `concourse`, `hyprpolkitagent`) from the first Hyprland terminal. PipeWire's sockets are enabled by default.
+   `systemctl --user` needs a running user manager, so enable the user units (`gantry`, `points`, `telegraph`, `broker-cert-renew.timer`, `concourse`, `lamproom-polkit`) from the first Hyprland terminal. PipeWire's sockets are enabled by default.
 
 4. **Leave the chroot**, point `resolv.conf` at resolved (arch-chroot bind-mounts over it, so do it from outside), and reboot. This is the only reboot:
 
@@ -314,7 +314,7 @@ Now for installing window manager stuff (Hyprland)
 - `slurp` - region selection tool for Wayland; Logbook falls back to it when Lineside is not installed
 - `swappy` - screenshot annotation tool; Lineside's Edit opens shots in it
 - `hyprlock` - screen locker for Hyprland
-- `hyprpolkitagent` - polkit authentication agent: the password dialog for `pkexec`, privileged mounts and settings panels. Without one these fail with "No authentication agent found" and no prompt ever appears. Runs as a user service (`systemctl --user enable --now hyprpolkitagent.service`), which `graphical-session.target` starts through `hyprland-session.target`
+- `lamproom-polkit` (from the [suite](../README.md#the-suite), in `lamproom-depot-bin`) - polkit authentication agent: the password dialog for `pkexec`, privileged mounts and settings panels. Without one these fail with "No authentication agent found" and no prompt ever appears. Runs as a user service (`systemctl --user enable --now lamproom-polkit.service`), which `graphical-session.target` starts through `hyprland-session.target`
 - `pamixer` - pulseaudio/pipewire CLI mixer
 - `pavucontrol` - GUI volume mixer for per-app and per-device levels
 - `playerctl` - MPRIS media player controller
@@ -330,10 +330,10 @@ Now for installing window manager stuff (Hyprland)
 - `noto-fonts-emoji` - color emoji font
 
 ```
-pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard blueman grim slurp swappy wf-recorder hyprlock hyprpolkitagent neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-hyprland qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
+pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard blueman grim slurp swappy wf-recorder hyprlock neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-hyprland qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
 ```
 
-Enable the polkit agent with `systemctl --user enable --now hyprpolkitagent.service`. Concourse's daemon runs as `concourse.service`, which its package installs; enable it with `systemctl --user enable --now concourse.service`. `autostart.lua` also starts `hyprland-session.target`, which is stowed with the `hyprland` package (`packages/hyprland/.config/systemd/user/`), so it doesn't need to be created by hand.
+Enable the polkit agent with `systemctl --user enable --now lamproom-polkit.service`. Concourse's daemon runs as `concourse.service`, which its package installs; enable it with `systemctl --user enable --now concourse.service`. `autostart.lua` also starts `hyprland-session.target`, which is stowed with the `hyprland` package (`packages/hyprland/.config/systemd/user/`), so it doesn't need to be created by hand.
 
 The Elgato Key Lights are driven by [Coupler](https://github.com/Lamproom/coupler) over their built-in HTTP API - no extra packages or helper CLIs. Coupler replaced the waybar keylights widget and its `keylights.sh` and `keylights-toggle.sh` scripts: its drawer, a right-click on its lamp, `coupler light camera` and the `lightson`/`lightsoff` shell aliases (in `.bashrc`, calling Coupler) all go through one daemon, which sends `PUT http://<addr>:9123/elgato/lights` with `{"numberOfLights":1,"lights":[{"on":0|1,"brightness":0-100,"temperature":143-344}]}` and reads the same path with `GET`.
 

@@ -74,7 +74,7 @@ do_user_units() {
     # The daemons behind the bar. 30-chroot-user.sh installed them; one that
     # is missing must not stop the rest, and do_suite reports it.
     local u
-    for u in concourse coupler layover lineside points telegraph; do
+    for u in concourse coupler lamproom-polkit layover lineside points telegraph; do
         systemctl --user enable "$u.service" || true
     done
 }
