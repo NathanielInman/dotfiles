@@ -376,7 +376,7 @@ How the apps are wired into this setup, beyond their own install:
 - **Timetable** reads Google Calendar's secret iCal address from broker as `TIMETABLE_ICAL_URL` (public tier, so no touch), never from a file here. Join switches to workspace 2 and opens the Zoom or Meet link; reminders at 5 and 1 minutes go through Telegraph, so do not disturb holds them.
 - **Tablet** checks the tunnel's DNS, which the `openvpn3-tun-dns` hook still applies ([field note](docs/openvpn3-vpn-dns.md)). Agents run `tablet why <host>` before blaming a service and `tablet need dt -- <command>` to ask for the VPN.
 - **Waybill** lives on workspace 6: the autostart line and the window rule are in `packages/hyprland`, and `waybill-board` brings that window forward. My agents work the Taskwarrior list through its `waybill` command.
-- **Layover** locks with `hyprlock` (its config is in the `hyprland` package) and starts with the session through `layover.service`.
+- **Layover** locks with its own `layover-lock` (Super+Escape runs `layover lock`) and starts with the session through `layover.service`.
 - **Coupler** keeps the key lights' addresses and the camera preset in `packages/coupler`, where `lightson` and `lightsoff` read them too. Pairing a new Bluetooth device still goes through `blueman-manager` or `bluetoothctl`; Coupler connects it from the drawer after that.
 - **Lineside** answers the screen-share portal through `custom_picker_binary` in `packages/hyprland`'s `xdph.conf`, and Super+P, Super+Ctrl+P and Super+I in `binds.lua`. Agents read `lineside last --path` (or `~/Downloads/current.png`, which it keeps) and ask for a shot with `lineside request`.
 - **Gantry** auto-discovers installed Lamproom apps on `$PATH` (`suite = "auto"`), so apps without a companion package here (Signal Box, Logbook, Layover, Daypress, Concourse) need nothing stowed.
@@ -385,7 +385,7 @@ How the apps are wired into this setup, beyond their own install:
 
 | | Package | What it holds |
 | --- | --- | --- |
-| Desktop | `hyprland` | Wayland compositor (Lua config) and the lock screen |
+| Desktop | `hyprland` | Wayland compositor (Lua config) |
 | | `gantry` | The bar above (`gantry.toml`) |
 | | `telegraph` | Telegraph's D-Bus activation file, which makes it the notification daemon |
 | | `points` | Where each device's sound goes |

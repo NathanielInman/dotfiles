@@ -313,7 +313,7 @@ Now for installing window manager stuff (Hyprland)
 - `grim` - screenshot utility for Wayland; Lineside runs it for every shot
 - `slurp` - region selection tool for Wayland; Logbook falls back to it when Lineside is not installed
 - `swappy` - screenshot annotation tool; Lineside's Edit opens shots in it
-- `hyprlock` - screen locker for Hyprland
+- `layover-lock` (from the [suite](../README.md#the-suite), in `lamproom-layover-bin`) - the lock screen; `layover lock` runs it
 - `lamproom-polkit` (from the [suite](../README.md#the-suite), in `lamproom-depot-bin`) - polkit authentication agent: the password dialog for `pkexec`, privileged mounts and settings panels. Without one these fail with "No authentication agent found" and no prompt ever appears. Runs as a user service (`systemctl --user enable --now lamproom-polkit.service`), which `graphical-session.target` starts through `hyprland-session.target`
 - `pamixer` - pulseaudio/pipewire CLI mixer
 - `pavucontrol` - GUI volume mixer for per-app and per-device levels
@@ -330,7 +330,7 @@ Now for installing window manager stuff (Hyprland)
 - `noto-fonts-emoji` - color emoji font
 
 ```
-pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard blueman grim slurp swappy wf-recorder hyprlock neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-hyprland qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
+pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard blueman grim slurp swappy wf-recorder neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-hyprland qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
 ```
 
 Enable the polkit agent with `systemctl --user enable --now lamproom-polkit.service`. Concourse's daemon runs as `concourse.service`, which its package installs; enable it with `systemctl --user enable --now concourse.service`. `autostart.lua` also starts `hyprland-session.target`, which is stowed with the `hyprland` package (`packages/hyprland/.config/systemd/user/`), so it doesn't need to be created by hand.
@@ -885,7 +885,7 @@ broker exec --request TR_CLI_HOST TR_CLI_USERNAME TR_CLI_PASSWORD -- sh -c \
 
 Validate that under `core` of `~/.config/git/config` the `pager` value is set to `delta` to reflect `git-delta` package.
 
-Screen locking is handled by `hyprlock`, whose config lives in `~/.config/hypr/` (installed via the hyprland stow package) and still uses a hyprlang `.conf` file (only the compositor config moved to lua). Lock screen is triggered manually via SUPER+Escape. Idle is [Layover](https://github.com/Lamproom/layover)'s: install the [suite](../README.md#the-suite), then `systemctl --user enable --now layover.service`. It starts a saver after 15 minutes idle, then locks with hyprlock and turns the screens off after an hour.
+Screen locking is handled by `layover-lock`, which ships with Layover (0.7.0 or later) and checks the password through PAM (`/etc/pam.d/layover`). SUPER+Escape locks by hand (`layover lock`). Idle is [Layover](https://github.com/Lamproom/layover)'s: install the [suite](../README.md#the-suite), then `systemctl --user enable --now layover.service`. It starts a saver after 15 minutes idle, then locks with `layover-lock` and turns the screens off after an hour.
 
 Bash uses `bash-completion` and `blesh-git` (fish-like typeahead, syntax highlighting, vi-mode cursors), both configured in the stowed `bash` package (`.bashrc`, `.bash_profile`, `.inputrc`, `.config/blesh/init.sh`, and `.config/environment.d/10-session.conf`).
 

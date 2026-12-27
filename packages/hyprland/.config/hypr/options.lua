@@ -39,6 +39,8 @@ hl.config({
     focus_on_activate = false,
     mouse_move_enables_dpms = true,
     key_press_enables_dpms = true,
+    -- If layover-lock crashes the session stays locked; this lets a new one take over
+    allow_session_lock_restore = true,
   },
 
   ecosystem = {
