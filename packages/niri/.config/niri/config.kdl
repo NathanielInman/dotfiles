@@ -224,11 +224,21 @@ spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.sl
 
 // Blur only the bar. Drawers, pop-ups and Concourse cover more than their panel
 // with a see-through layer, and Niri blurs a layer's whole area (it has no
-// ignore_alpha), so a drawer with blur hides every window behind it.
+// ignore_alpha), so with this rule a drawer would hide every window behind it.
 layer-rule {
     match namespace="^gantry$"
     background-effect {
         blur true
+    }
+}
+
+// The drawers ask for blur themselves, behind the panel only (the .panel rule
+// in ~/.config/bar-anchor/style.css). This makes it blur the windows there;
+// by default Niri would show the wallpaper through them.
+layer-rule {
+    exclude namespace="^gantry$"
+    background-effect {
+        xray false
     }
 }
 
