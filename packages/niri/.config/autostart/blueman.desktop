@@ -1,0 +1,6 @@
+# Niri's session starts /etc/xdg/autostart, which Hyprland never did. Coupler
+# replaced the Bluetooth tray, so its applet stays off here.
+[Desktop Entry]
+Type=Application
+Name=Blueman Applet
+Hidden=true
