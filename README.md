@@ -391,6 +391,7 @@ How the apps are wired into this setup, beyond their own install:
 | | `points` | Where each device's sound goes |
 | | `coupler` | Coupler's config (the key lights and their camera preset) |
 | | `lineside` | Lineside's config (screen shares take the left monitor without asking) |
+| | `portal` | Which portal backends niri uses: GTK, with screen shares through Lineside |
 | | `kitty` | Terminal |
 | | `pipewire` | rtkit wait and WirePlumber no-suspend drop-ins |
 | | `chrome` | Chrome Wayland flags |
