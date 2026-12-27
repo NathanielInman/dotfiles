@@ -394,11 +394,11 @@ Regenerate the initramfs and reboot to activate the modules:
 mkinitcpio -P
 ```
 
-The Wayland env vars (`LIBVA_DRIVER_NAME=nvidia`, `GBM_BACKEND=nvidia-drm`, etc.) are exported by the `hypr-launch` launcher (`scripts/hypr-launch`, install to `/usr/local/bin/hypr-launch`), which `.bash_profile` runs on tty1 login. It sets the env and then `exec`s Hyprland's own watchdog launcher at `/usr/bin/start-hyprland` (shipped by the `hyprland` package).
+The Wayland env vars (`LIBVA_DRIVER_NAME=nvidia`, `GBM_BACKEND=nvidia-drm`, etc.) are exported by the `hypr-launch` launcher (`scripts/hypr-launch`, install to `/usr/local/bin/hypr-launch`), and by `niri-launch` for Niri. `.bash_profile` runs `niri-launch` on tty1 login and falls back to `hypr-launch` when Niri fails. `hypr-launch` sets the env and then `exec`s Hyprland's own watchdog launcher at `/usr/bin/start-hyprland` (shipped by the `hyprland` package).
 
 > **Do not name this script `start-hyprland`.** Hyprland 0.55+ ships its own launcher binary at `/usr/bin/start-hyprland` (a crash watchdog), and launching `Hyprland` directly bypasses it - Hyprland then warns `WARNING: Hyprland is being launched without start-hyprland. This is highly advised against.` A script named `start-hyprland` in `/usr/local/bin` shadows the real one on PATH, so we name ours `hypr-launch` and call the watchdog by absolute path.
 
-`install.sh`'s system-config step installs `hypr-launch` to `/usr/local/bin/` and removes any stale `/usr/local/bin/start-hyprland`.
+`install.sh`'s system-config step installs `niri-launch` and `hypr-launch` to `/usr/local/bin/` and removes any stale `/usr/local/bin/start-hyprland`.
 
 If you have multiple monitors and need to set them up, here are some helpful commands
 

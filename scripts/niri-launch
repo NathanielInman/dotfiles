@@ -1,0 +1,28 @@
+#!/bin/bash
+# NVIDIA + Wayland environment, then Niri's own session script.
+# Installed to /usr/local/bin/niri-launch and run by ~/.bash_profile on tty1
+# login. Exits 0 when Niri ends cleanly and 1 when it fails, so .bash_profile
+# can fall back to Hyprland.
+if [[ -e /proc/driver/nvidia/version ]]; then
+    export LIBVA_DRIVER_NAME=nvidia
+    export __GLX_VENDOR_LIBRARY_NAME=nvidia
+    export NVD_BACKEND=direct
+    export GBM_BACKEND=nvidia-drm
+fi
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM=wayland
+export XDG_CURRENT_DESKTOP=niri
+export XDG_SESSION_TYPE=wayland
+export XDG_SESSION_DESKTOP=niri
+
+# Left over from a Hyprland session that ran under the same systemd --user.
+systemctl --user unset-environment HYPRLAND_INSTANCE_SIGNATURE HYPRLAND_CMD
+
+# -l: the login environment is already loaded. Without it niri-session starts
+# a login shell, which reads ~/.bash_profile on tty1 and launches Niri again,
+# without end.
+/usr/bin/niri-session -l || exit 1
+
+# niri-session exits 0 even when niri.service failed.
+! systemctl --user --quiet is-failed niri.service

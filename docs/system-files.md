@@ -25,11 +25,17 @@ Four fixes for one TP-Link UB500 dongle:
 
 `sudo hcitool con` should show `CENTRAL`. The [setup guide](setting-up-archlinux.md#first-boot) has the full story.
 
-## Starting Hyprland on tty1
+## Starting Niri on tty1
+
+`scripts/niri-launch` -> `/usr/local/bin/niri-launch`
+
+`.bash_profile` runs this on a tty1 login. It exports the NVIDIA and Wayland variables and runs `niri-session -l`. The `-l` matters: without it `niri-session` starts a login shell, which reads `.bash_profile` on tty1 and launches Niri again without end. `niri-session` also exits 0 when Niri itself failed, so the launcher checks `niri.service` and returns 1, and `.bash_profile` then starts Hyprland instead.
+
+## Hyprland, the fallback
 
 `scripts/hypr-launch` -> `/usr/local/bin/hypr-launch`
 
-`.bash_profile` runs this on a tty1 login. It exports the NVIDIA and Wayland variables and then execs Hyprland's own `start-hyprland` crash watchdog. Don't name your launcher `start-hyprland`: since Hyprland 0.55 the package ships a binary by that name, a script in `/usr/local/bin` shadows it, and Hyprland then warns that it was launched without the watchdog. `install.sh -s` also removes a stale `/usr/local/bin/start-hyprland`.
+`.bash_profile` runs this when Niri fails, or run it by hand from a tty. It exports the NVIDIA and Wayland variables and then execs Hyprland's own `start-hyprland` crash watchdog. Don't name your launcher `start-hyprland`: since Hyprland 0.55 the package ships a binary by that name, a script in `/usr/local/bin` shadows it, and Hyprland then warns that it was launched without the watchdog. `install.sh -s` also removes a stale `/usr/local/bin/start-hyprland`.
 
 ## VPN DNS
 

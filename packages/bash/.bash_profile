@@ -1,4 +1,4 @@
-# ~/.bash_profile: login environment and tty1 Hyprland auto-start.
+# ~/.bash_profile: login environment and tty1 Niri auto-start.
 # shellcheck shell=bash
 
 export LANG="${LANG:-en_US.UTF-8}"
@@ -35,14 +35,20 @@ _prepend_path \
 unset -f _prepend_path
 export PATH
 
-# Auto-start Hyprland on tty1 login (after session env is exported so Hyprland,
+# Auto-start Niri on tty1 login (after session env is exported so Niri,
 # systemd --user, Switchyard, and T3 Code inherit the full environment).
-if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" && "$(tty 2>/dev/null)" == "/dev/tty1" ]] &&
-  command -v hypr-launch >/dev/null; then
-  # Not exec: if Hyprland can't start, autologin would loop. A clean exit
-  # still logs out, and autologin starts it again.
-  hypr-launch && exit
-  echo "Hyprland ended with an error; type hypr-launch to try again."
+if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" && "$(tty 2>/dev/null)" == "/dev/tty1" ]]; then
+  # Not exec: a clean exit logs out and autologin starts the session again. If
+  # Niri fails, Hyprland is the fallback; if that fails too, stay at a prompt
+  # so autologin doesn't loop.
+  if command -v niri-launch >/dev/null; then
+    niri-launch && exit
+    echo "Niri ended with an error (journalctl --user -u niri); trying Hyprland."
+  fi
+  if command -v hypr-launch >/dev/null; then
+    hypr-launch && exit
+    echo "Hyprland ended with an error; type niri-launch or hypr-launch to try again."
+  fi
 fi
 
 # shellcheck source=/dev/null

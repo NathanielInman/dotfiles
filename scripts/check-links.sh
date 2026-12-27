@@ -49,7 +49,7 @@ while IFS= read -r -d '' f; do
   fi
 done < <(git ls-files -z etc usr)
 
-for s in hypr-launch openvpn3-tun-dns; do
+for s in niri-launch hypr-launch openvpn3-tun-dns; do
   [[ -e "/usr/local/bin/$s" ]] || continue
   cmp -s "scripts/$s" "/usr/local/bin/$s" || err "/usr/local/bin/$s differs from scripts/$s"
 done

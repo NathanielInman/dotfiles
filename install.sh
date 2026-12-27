@@ -235,6 +235,22 @@ setup_system() {
         fi
     fi
 
+    # Niri launcher: sets NVIDIA/Wayland env then runs niri-session. tty1 starts
+    # this one first and falls back to hypr-launch.
+    local niri_src="$DOTFILES_DIR/scripts/niri-launch"
+    local niri_dst="/usr/local/bin/niri-launch"
+    if [[ -x "$niri_dst" ]] && cmp -s "$niri_src" "$niri_dst"; then
+        echo -e "  ${GREEN}[configured]${NC} niri-launch launcher"
+    else
+        echo -n -e "  ${YELLOW}[available]${NC} Install Niri launcher to $niri_dst? [y/N] "
+        if confirm; then
+            sudo install -Dm755 "$niri_src" "$niri_dst"
+            echo -e "  ${GREEN}[configured]${NC} niri-launch launcher"
+        else
+            echo -e "  ${YELLOW}[skipped]${NC} niri-launch launcher"
+        fi
+    fi
+
     # NVIDIA app profile — the driver hoards VRAM freed by Wayland compositors
     # in a per-process reuse pool and never trims it (1-2GB/day of window
     # churn). GLVidHeapReuseRatio=0 for Hyprland makes it return freed buffers
