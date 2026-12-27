@@ -75,6 +75,27 @@ confirm = "hold"
 heavy = true
 errors = ["godot", "typescript", "generic"]
 
+[task.bulwark-web]
+label = "bulwark → web"
+description = "bulwark.twinspear.com"
+dir = "~/Sites/bulwark"
+steps = ["make deploy"]
+target = "web"
+confirm = "hold"
+heavy = true
+errors = ["godot", "typescript", "generic"]
+
+# Pachinko Descent: tests, a web export and the Worker upload.
+[task.pachinko-web]
+label = "pachinko → web"
+description = "pachinko.twinspear.com"
+dir = "~/Sites/pachinko-descent"
+steps = ["make deploy"]
+target = "web"
+confirm = "hold"
+heavy = true
+errors = ["godot", "typescript", "generic"]
+
 # Coterie: tests, a web export and the Worker upload.
 [task.coterie-web]
 label = "coterie → web"
