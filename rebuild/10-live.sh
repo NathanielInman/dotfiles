@@ -261,7 +261,7 @@ if [[ ! -s "$SECRET_DIR/pass.hash" ]]; then
         printf '%s' "$REBUILD_PASS_HASH" > "$SECRET_DIR/pass.hash"
     else
         pw=""
-        rb_ask_secret "Password for $RB_USER (tty login and hyprlock)" pw
+        rb_ask_secret "Password for $RB_USER (tty login and screen lock)" pw
         openssl passwd -6 -stdin <<< "$pw" > "$SECRET_DIR/pass.hash"
         unset pw
     fi
