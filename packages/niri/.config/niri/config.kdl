@@ -1,0 +1,414 @@
+// Niri configuration (ported from packages/hyprland/.config/hypr/*.lua).
+// Colors use the Nord palette:
+//   nord0  #2e3440   nord3  #4c566a   nord4  #d8dee9
+//   nord9  #81a1c1   nord11 #bf616a
+
+// Ask clients to omit client-side decorations so borders wrap cleanly.
+prefer-no-csd
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// Native xwayland-satellite integration (available in niri 25.08+).
+// Do not set DISPLAY manually; niri manages it.
+xwayland-satellite {}
+
+// Session environment variables (niri-session sets XDG_CURRENT_DESKTOP=niri
+// and XDG_SESSION_TYPE=wayland).
+environment {
+    CLUTTER_BACKEND "wayland"
+    GDK_BACKEND "wayland,x11"
+    QT_AUTO_SCREEN_SCALE_FACTOR "1"
+    QT_QPA_PLATFORM "wayland;xcb"
+    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
+    MOZ_ENABLE_WAYLAND "1"
+
+    // NVIDIA RTX 3080 only: remove on AMD/Intel GPUs or GBM/GLX will break.
+    LIBVA_DRIVER_NAME "nvidia"
+    GBM_BACKEND "nvidia-drm"
+    __GLX_VENDOR_LIBRARY_NAME "nvidia"
+    NVD_BACKEND "direct"
+}
+
+// Outputs: Samsung Odyssey G9 in PBP mode, left half on DP-3, right half on DP-2.
+// Any output not listed here automatically lights up at its preferred mode.
+// Note: Hyprland's relink.lua works around G9 PBP standby link drops where
+// re-added halves come back lit. Niri has no Lua monitor.added hook; monitor
+// standby behavior under Niri should be checked if switching full-time.
+output "DP-3" {
+    mode "2560x1440@59.951"
+    scale 1
+    position x=0 y=0
+}
+
+output "DP-2" {
+    mode "2560x1440@59.951"
+    scale 1
+    position x=2560 y=0
+}
+
+// Persistent named workspaces pinned to each half of the G9 (declared in
+// numerical order so single-output fallback indices match workspace names).
+// Named workspaces are used in binds and rules instead of numeric indices
+// because numeric indices in Niri are per-monitor.
+workspace "1" {
+    open-on-output "DP-3"
+}
+workspace "2" {
+    open-on-output "DP-2"
+}
+workspace "3" {
+    open-on-output "DP-2"
+}
+workspace "4" {
+    open-on-output "DP-3"
+}
+workspace "5" {
+    open-on-output "DP-3"
+}
+workspace "6" {
+    open-on-output "DP-3"
+}
+workspace "7" {
+    open-on-output "DP-2"
+}
+workspace "8" {
+    open-on-output "DP-2"
+}
+workspace "9" {
+    open-on-output "DP-2"
+}
+workspace "10" {
+    open-on-output "DP-2"
+}
+
+input {
+    keyboard {
+        numlock
+        repeat-delay 300
+        repeat-rate 50
+    }
+
+    // Matches follow_mouse = 1 + follow_focus = false in Hyprland.
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+layout {
+    // Hyprland uses gaps_in = 4 per side (8px between adjacent windows).
+    gaps 8
+    center-focused-column "never"
+
+    default-column-width { proportion 0.5; }
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+    }
+
+    focus-ring {
+        off
+    }
+
+    border {
+        width 3
+        active-color "#81a1c1"   // nord9
+        inactive-color "#4c566a" // nord3
+        urgent-color "#bf616a"   // nord11
+    }
+
+    tab-indicator {
+        active-color "#81a1c1"   // nord9
+        inactive-color "#4c566a" // nord3
+        urgent-color "#bf616a"   // nord11
+    }
+
+    background-color "#2e3440" // nord0
+}
+
+// Keep Niri's smooth default animations, tuned slightly snappier.
+animations {
+    slowdown 0.85
+}
+
+// Global blur parameters (niri 26.04+). Applied only to Lamproom layer
+// surfaces via layer-rule below; regular windows stay unblurred so Slack's
+// GTK menus never get a halo.
+blur {
+    passes 2
+    offset 3.0
+    noise 0.02
+    saturation 1.5
+}
+
+// Disable Niri's built-in Alt+Tab switcher so Concourse handles Alt+Tab.
+recent-windows {
+    off
+}
+
+// Autostart: niri-session already imports the login environment, updates D-Bus,
+// and starts graphical-session.target, which brings up all enabled Lamproom
+// user services (gantry, concourse, coupler, layover, lineside,
+// lamproom-polkit, points, telegraph, voxtype). Do not start
+// hyprland-session.target here.
+
+spawn-at-startup "gsettings" "set" "org.gnome.desktop.interface" "color-scheme" "prefer-dark"
+spawn-at-startup "gsettings" "set" "org.gnome.desktop.interface" "gtk-theme" "Nordic"
+spawn-at-startup "awww-daemon"
+spawn-sh-at-startup "sleep 1 && daypress apply"
+
+// Login GUI apps run in app.slice scopes matching autostart.lua.
+spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- google-chrome-stable"
+spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- slack"
+spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- serein"
+spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- t3code"
+spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- ~/.config/niri/scripts/neovide-autostart.sh --dir ~/Sites/notes --listen nvim-notes.sock"
+spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- waybill-board"
+
+// Layer rules: blur only Lamproom bars, drawers, popups, and OSDs.
+layer-rule {
+    match namespace=r#"^(gantry|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|lineside|coupler|concourse|points|points-osd)$"#
+    background-effect {
+        blur true
+    }
+}
+
+// Note: lineside-picker uses no_anim in Hyprland so the frozen screenshot
+// appears immediately. Niri does not expose a per-layer-rule no-anim option;
+// layer surfaces already map without fade animation in Niri.
+
+// Window rules: global corner rounding matching Hyprland decoration.rounding = 6.
+window-rule {
+    geometry-corner-radius 6
+    clip-to-geometry true
+}
+
+// Simple floating dialogs.
+window-rule {
+    match app-id=r#"^pavucontrol$"#
+    match app-id=r#"^blueman-manager$"#
+    match app-id=r#"^hyprland-share-picker$"#
+    open-floating true
+}
+
+// Chrome's "<site> is sharing your screen." bar has no app-id. Park it
+// silently on workspace 10 without focus and keep it out of screencasts.
+window-rule {
+    match app-id=r#"^$"# title=r#"^.+ is sharing (your screen|a window|this tab|a tab)\.$"#
+    open-on-workspace "10"
+    open-focused false
+    open-floating true
+    block-out-from "screencast"
+}
+
+// Sized floating windows (Niri centers floating windows by default).
+window-rule {
+    match app-id=r#"^xdg-desktop-portal-gtk$"#
+    open-floating true
+    default-column-width { proportion 0.5; }
+    default-window-height { proportion 0.6; }
+}
+
+window-rule {
+    match app-id=r#"^float-term$"#
+    open-floating true
+    default-column-width { proportion 0.6; }
+    default-window-height { proportion 0.6; }
+}
+
+window-rule {
+    match app-id=r#"^float-nvim$"#
+    open-floating true
+    default-column-width { proportion 0.6; }
+    default-window-height { proportion 0.72; }
+}
+
+// Blender File Browser Wayland minimum-size workaround (upstream #162315).
+window-rule {
+    match app-id=r#"^blender$"# title=r#"^(File Browser|Blender File View)$"#
+    open-floating true
+    default-column-width { proportion 0.6; }
+    default-window-height { proportion 0.7; }
+}
+
+// Android Emulator: keep native phone aspect ratio and toolbar un-tiled.
+window-rule {
+    match app-id=r#"^Emulator$"#
+    open-floating true
+}
+
+// Steam Friends List: narrow floating panel near bottom-right corner.
+window-rule {
+    match app-id=r#"^steam$"# title=r#"^Friends List$"#
+    open-floating true
+    default-column-width { fixed 360; }
+    default-window-height { fixed 760; }
+    default-floating-position x=10 y=48 relative-to="bottom-right"
+}
+
+// Persistent workspace placement.
+window-rule {
+    match app-id=r#"^zoom$"#
+    open-on-workspace "2"
+}
+window-rule {
+    match app-id=r#"^zoom$"# title=r#"^zoom$"#
+    open-focused false
+}
+window-rule {
+    match app-id=r#"^[Ss]lack$"#
+    open-on-workspace "2"
+}
+window-rule {
+    match app-id=r#"^cz\.viceverse\.serein$"#
+    open-on-workspace "3"
+}
+window-rule {
+    match app-id=r#"^com\.t3tools\.T3Code$"#
+    open-on-workspace "4"
+}
+window-rule {
+    match app-id=r#"^io\.github\.nathanielinman\.Waybill$"#
+    open-on-workspace "6"
+}
+
+// Startup-only silent placement for Chrome and Neovide.
+window-rule {
+    match at-startup=true app-id=r#"^google-chrome$"#
+    open-on-workspace "1"
+    open-focused false
+}
+window-rule {
+    match at-startup=true app-id=r#"^neovide$"#
+    open-on-workspace "5"
+    open-focused false
+}
+
+// Godot game capture rules: open silently without stealing focus.
+window-rule {
+    match app-id=r#"^Detour 33$"#
+    open-on-workspace "9"
+    open-focused false
+}
+window-rule {
+    match app-id=r#"^Detect Extract Terminate$"#
+    open-on-workspace "10"
+    open-focused false
+}
+// Note: Hyprland's rules.lua inspects /proc/<pid>/cmdline on window.open to
+// bring interactive runs of The Merciful Thing to the active workspace. Static
+// KDL rules cannot inspect argv, so every launch opens silently on workspace 10.
+window-rule {
+    match app-id=r#"^The Merciful Thing$"#
+    open-on-workspace "10"
+    open-focused false
+}
+
+binds {
+    // Applications
+    Mod+Return hotkey-overlay-title="Terminal: kitty" { spawn "kitty"; }
+    Mod+T hotkey-overlay-title="Floating terminal: kitty" { spawn-sh "NVIM_QUICK=1 kitty --class float-term"; }
+    Mod+Shift+Return hotkey-overlay-title="Quick floating editor: nvim-quick" { spawn "nvim-quick"; }
+    Mod+D hotkey-overlay-title="App launcher: concourse" { spawn "concourse"; }
+    Mod+Y hotkey-overlay-title="Switchyard board" { spawn "yard" "toggle" "--center"; }
+    Mod+P hotkey-overlay-title="Screenshot region: lineside" { spawn "lineside" "region"; }
+    Mod+Ctrl+P hotkey-overlay-title="Screenshot monitor: lineside" { spawn "lineside" "monitor" "--focused"; }
+    Mod+Shift+P hotkey-overlay-title="Screenshot retake: lineside" { spawn "lineside" "retake"; }
+    Mod+Alt+T hotkey-overlay-title="OCR region text: lineside" { spawn "lineside" "text" "--notify"; }
+    Mod+E hotkey-overlay-title="File manager: thunar" { spawn "thunar"; }
+    Mod+V hotkey-overlay-title="Find files: concourse" { spawn "concourse" "files"; }
+    Mod+C hotkey-overlay-title="Calculator: concourse" { spawn "concourse" "calc"; }
+    Mod+Alt+V hotkey-overlay-title="Clipboard history: concourse" { spawn "concourse" "clip"; }
+    Mod+N hotkey-overlay-title="Notifications drawer: telegraph" { spawn "telegraph" "toggle"; }
+    Mod+Alt+B hotkey-overlay-title="Devices drawer: coupler" { spawn "coupler" "toggle"; }
+    Mod+Alt+K hotkey-overlay-title="Toggle key lights: coupler" { spawn "coupler" "light" "toggle"; }
+    Mod+Escape allow-inhibiting=false hotkey-overlay-title="Lock screen: layover" { spawn "layover" "lock"; }
+    Mod+Slash hotkey-overlay-title="Switchyard board / binds" { spawn "yard" "toggle" "--center"; }
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Alt+Tab hotkey-overlay-title="Switch windows: concourse" { spawn "concourse" "toggle" "windows" "--alt-tab"; }
+
+    // Dictation (code:191 = FK13 / XF86Tools) and meeting recording (code:192 = FK14 / XF86Launch5).
+    // Niri lacks key-release binds, so XF86Tools toggles recording here.
+    // For hold-to-talk under Niri, enable voxtype's evdev hotkey in ~/.config/voxtype/config.toml.
+    XF86Tools hotkey-overlay-title="Dictation toggle: voxtype" { spawn "voxtype" "record" "toggle"; }
+    XF86Launch5 hotkey-overlay-title="Toggle meeting recording: logbook" { spawn "logbook" "toggle" "meeting"; }
+    Shift+XF86Launch5 hotkey-overlay-title="Mark meeting moment: logbook" { spawn "logbook" "mark"; }
+
+    // Window management
+    Mod+Q repeat=false { close-window; }
+    Mod+Shift+Q hotkey-overlay-title="Force kill focused window" { spawn-sh "pid=$(niri msg -j focused-window | jq -r '.pid // empty') && [ -n \"$pid\" ] && kill -9 \"$pid\""; }
+    Mod+F { fullscreen-window; }
+    Mod+Shift+Space { toggle-window-floating; }
+
+    // Focus movement
+    Mod+H { focus-column-or-monitor-left; }
+    Mod+J { focus-window-down; }
+    Mod+K { focus-window-up; }
+    Mod+L { focus-column-or-monitor-right; }
+
+    // Window and column movement
+    Mod+Shift+H { consume-or-expel-window-left; }
+    Mod+Shift+J { move-window-down; }
+    Mod+Shift+K { move-window-up; }
+    Mod+Shift+L { consume-or-expel-window-right; }
+    Mod+Ctrl+H { move-column-left-or-to-monitor-left; }
+    Mod+Ctrl+L { move-column-right-or-to-monitor-right; }
+
+    // Persistent named workspaces 1 through 10
+    Mod+1 { focus-workspace "1"; }
+    Mod+2 { focus-workspace "2"; }
+    Mod+3 { focus-workspace "3"; }
+    Mod+4 { focus-workspace "4"; }
+    Mod+5 { focus-workspace "5"; }
+    Mod+6 { focus-workspace "6"; }
+    Mod+7 { focus-workspace "7"; }
+    Mod+8 { focus-workspace "8"; }
+    Mod+9 { focus-workspace "9"; }
+    Mod+0 { focus-workspace "10"; }
+
+    Mod+Shift+1 { move-window-to-workspace "1"; }
+    Mod+Shift+2 { move-window-to-workspace "2"; }
+    Mod+Shift+3 { move-window-to-workspace "3"; }
+    Mod+Shift+4 { move-window-to-workspace "4"; }
+    Mod+Shift+5 { move-window-to-workspace "5"; }
+    Mod+Shift+6 { move-window-to-workspace "6"; }
+    Mod+Shift+7 { move-window-to-workspace "7"; }
+    Mod+Shift+8 { move-window-to-workspace "8"; }
+    Mod+Shift+9 { move-window-to-workspace "9"; }
+    Mod+Shift+0 { move-window-to-workspace "10"; }
+
+    // Move workspace to monitor
+    Mod+Alt+BracketRight { move-workspace-to-monitor-next; }
+    Mod+Alt+BracketLeft { move-workspace-to-monitor-previous; }
+
+    // Column sizing and overview
+    Mod+Alt+L { switch-preset-column-width; }
+    Mod+Alt+H { switch-preset-column-width-back; }
+    Mod+Equal { switch-preset-column-width; }
+    Mod+Ctrl+F { maximize-column; }
+    Mod+Alt+F { toggle-overview; }
+
+    // Bar toggle
+    Mod+B hotkey-overlay-title="Show or hide bar: gantry" { spawn "gantry" "toggle"; }
+
+    // Media keys (Points OSD and Tannoy)
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "points" "vol" "+5"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "points" "vol" "-5"; }
+    XF86AudioMute allow-when-locked=true { spawn "points" "mute"; }
+    Mod+M hotkey-overlay-title="Mute workspace apps: points" { spawn "points" "mute-workspace"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "points" "mute" "--input"; }
+    XF86AudioPlay allow-when-locked=true { spawn "tannoy" "play-pause"; }
+    XF86AudioNext allow-when-locked=true { spawn "tannoy" "next"; }
+    XF86AudioPrev allow-when-locked=true { spawn "tannoy" "previous"; }
+
+    // Utilities
+    Mod+R hotkey-overlay-title="Record screen: logbook" { spawn "logbook" "toggle" "screen"; }
+    Mod+I hotkey-overlay-title="Pick color: lineside" { spawn "lineside" "colour" "--notify"; }
+    Mod+O hotkey-overlay-title="Symbols and emoji: concourse" { spawn "concourse" "symbols"; }
+
+    // Session
+    Mod+Shift+E { quit; }
+}
