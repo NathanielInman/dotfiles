@@ -42,14 +42,14 @@ done
 
 while IFS= read -r -d '' f; do
   [[ -e "/$f" ]] || continue # optional; install.sh -s offers it
-  if [[ "$f" == etc/pacman.d/hooks/hyprpm.hook ]]; then
+  if [[ "$f" == etc/systemd/system/dictation-release@.service ]]; then
     sed "s/__USER__/${USER:-$(id -un)}/g" "$f" | cmp -s - "/$f" || err "/$f differs from the repo's copy (./install.sh -s)"
   else
     cmp -s "$f" "/$f" || err "/$f differs from the repo's copy (./install.sh -s)"
   fi
 done < <(git ls-files -z etc usr)
 
-for s in niri-launch hypr-launch openvpn3-tun-dns; do
+for s in niri-launch openvpn3-tun-dns; do
   [[ -e "/usr/local/bin/$s" ]] || continue
   cmp -s "scripts/$s" "/usr/local/bin/$s" || err "/usr/local/bin/$s differs from scripts/$s"
 done

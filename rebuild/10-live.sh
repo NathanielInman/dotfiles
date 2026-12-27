@@ -8,7 +8,7 @@
 # Asks for the user's password and a wipe confirmation first, then runs
 # unattended: partitions and mounts the disks, pacstraps the whole package
 # list, and runs 20-chroot.sh (system config, user, dot-files, AUR) inside the
-# new system. Ends ready to reboot into Hyprland. Rerun after a critical stop
+# new system. Ends ready to reboot into Niri. Rerun after a critical stop
 # and it carries on where it left off.
 set -uo pipefail
 
@@ -306,6 +306,6 @@ Ready for the only reboot. Before it, if you kept talking to Claude after this
 finished, run: bash $SRC/rebuild/10-live.sh --save-logs
 Then:  umount -R /mnt && reboot
 
-After the reboot tty1 logs in and starts Hyprland. In a kitty terminal run:
+After the reboot tty1 logs in and starts Niri. In a kitty terminal run:
   bash ~/Sites/dot-files/rebuild/40-first-boot.sh
 EOF

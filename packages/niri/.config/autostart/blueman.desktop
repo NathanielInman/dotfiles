@@ -1,4 +1,4 @@
-# Niri's session starts /etc/xdg/autostart, which Hyprland never did. Coupler
+# Niri's session starts everything in /etc/xdg/autostart. Coupler
 # replaced the Bluetooth tray, so its applet stays off here.
 [Desktop Entry]
 Type=Application

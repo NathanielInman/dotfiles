@@ -2,7 +2,7 @@
 # Phase 3, run by 20-chroot.sh as the user (runuser -l) inside the chroot:
 # stow dot-files, rustup, paru and every AUR package, cargo tools and the other
 # per-user installs. Everything that doesn't need a running desktop, so first
-# boot lands in a working Hyprland.
+# boot lands in a working Niri.
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,16 +18,16 @@ export PNPM_HOME="$HOME/.local/share/pnpm"
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PNPM_HOME/bin:$PATH"
 
 do_stow_core() {
-    # bash's .bash_profile starts Hyprland on tty1 and bin holds the helper
+    # bash's .bash_profile starts Niri on tty1 and bin holds the helper
     # wrappers, so without these three the first boot lands at a bare prompt.
-    "$SRC/install.sh" bash bin hyprland
+    "$SRC/install.sh" bash bin niri
 }
 
 do_stow_rest() {
     local p bad=()
     [[ -e "$HOME/.gitconfig" ]] || : > "$HOME/.gitconfig"
     for p in $STOW_PACKAGES; do
-        [[ $p == bash || $p == bin || $p == hyprland ]] && continue
+        [[ $p == bash || $p == bin || $p == niri ]] && continue
         "$SRC/install.sh" "$p" || bad+=("$p")
     done
     (( ${#bad[@]} == 0 )) || followup "Stow failed for: ${bad[*]} (usually a file already in the way). Rerun \`./install.sh <pkg>\` and move the conflict aside."
@@ -139,7 +139,7 @@ do_orphans() {
 }
 
 do_system_files() {
-    # hypr-launch, NVIDIA profile, Bluetooth fixes, headroom, rime-umount, VPN
+    # niri-launch, NVIDIA profile, Bluetooth fixes, headroom, rime-umount, VPN
     # DNS hook. Chroot-safe; anything needing D-Bus is deferred to first boot.
     "$SRC/install.sh" -y -s
 }
@@ -147,7 +147,7 @@ do_system_files() {
 # ---------------------------------------------------------------- main
 
 rb_init chroot-user "$RB_LOG_DIR"
-step critical stow_core "Stow bash, bin and hyprland" do_stow_core
+step critical stow_core "Stow bash, bin and niri" do_stow_core
 step minor stow_rest "Stow the other dot-files packages" do_stow_rest
 step minor rustup "rustup stable toolchain" do_rustup
 step minor paru "Build paru-bin" do_paru

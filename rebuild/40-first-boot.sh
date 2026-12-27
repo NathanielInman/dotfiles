@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Phase 4: after the only reboot, as the user in a kitty terminal inside
-# Hyprland (not inside T3 Code: the restore replaces T3's state).
+# Niri (not inside T3 Code: the restore replaces T3's state).
 #
 #   bash ~/Sites/dot-files/rebuild/40-first-boot.sh
 #
@@ -64,7 +64,7 @@ restore() {
 do_session() {
     [[ $EUID -ne 0 ]] || { echo "run as $RB_USER, not root"; return 1; }
     systemctl --user is-system-running &>/dev/null || systemctl --user status >/dev/null \
-        || { echo "no user systemd manager; run this from a terminal inside Hyprland"; return 1; }
+        || { echo "no user systemd manager; run this from a terminal inside Niri"; return 1; }
 }
 
 do_user_units() {
@@ -371,6 +371,6 @@ cat <<EOF
 
 Next: open T3 Code (or restart claude) so it loads the restored history, then ask:
   "Work through $RB_FOLLOWUPS"
-Sign in to Claude with \`claude auth login\` if it asks; in Hyprland that is a
+Sign in to Claude with \`claude auth login\` if it asks; in Niri that is a
 browser click, no code to type.
 EOF

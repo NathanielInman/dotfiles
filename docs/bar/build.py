@@ -312,7 +312,7 @@ def check_order():
 
 
 ALT = (
-    "A zoomed-in tour of a floating 38 px Gantry status bar of frosted pills on a Hyprland desktop. "
+    "A zoomed-in tour of a floating 38 px Gantry status bar of frosted pills on a Niri desktop. "
     "Starting from the full bar, the camera zooms in and glides left to right with a frost spotlight caret "
     "above each module: scrolling-tape workspaces with app glyphs and the window title, Tannoy, Roundhouse, "
     "Switchyard, Waybill, Signal Box, Tablet, Logbook, Tender, Points, Coupler, Telegraph, Lineside, "

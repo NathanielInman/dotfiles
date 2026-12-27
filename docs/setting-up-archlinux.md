@@ -20,7 +20,7 @@ FROSTYARCH (Ryzen 7 9800X3D, TUF X870, 64 GB RAM, RTX 3080) has three 2 TB NVMe 
 > [!TIP]
 > [`rebuild/`](../rebuild/README.md) scripts this whole order: `bootstrap.sh` and `10-live.sh` on the ISO, `40-first-boot.sh` after the reboot. Steps that fail are either critical (the script stops and says how to resume) or minor (written to `/var/log/rebuild/followups.md` for later). The steps below are the reference for what those scripts do.
 
-Do everything that doesn't need a running desktop from the archiso, so the first boot lands in a working Hyprland session. The 2026-11-06 rebuild didn't, and paid for it: it stopped at a bare system and rebooted, then installed only the [First Boot](#first-boot) packages and rebooted again just to start Hyprland. That session had no prompt/completion tools yet, so every shell errored. About 120 more packages went in after that, and adding the `docker` group needed a third log-out.
+Do everything that doesn't need a running desktop from the archiso, so the first boot lands in a working Niri session. The 2026-11-06 rebuild didn't, and paid for it: it stopped at a bare system and rebooted, then installed only the [First Boot](#first-boot) packages and rebooted again just to start the desktop. That session had no prompt/completion tools yet, so every shell errored. About 120 more packages went in after that, and adding the `docker` group needed a third log-out.
 
 1. **Live ISO.** Get online, then uncomment `[multilib]` in the ISO's own `/etc/pacman.conf` (pacstrap resolves against the host config). Partition and mount the [OS drive](#os-drive-from-the-archiso), and format the [scratch and data drives](#scratch-and-data-drives) too, mounted at `/mnt/scratch`, `/mnt/data` and `/mnt/home/nate/Sites`. Then install the whole package manifest in one pass. `-P` copies the ISO's `pacman.conf` (with multilib) into the new system:
 
@@ -52,7 +52,7 @@ Do everything that doesn't need a running desktop from the archiso, so the first
    ./install.sh -s                       # in a chroot systemctl enables units and skips --now/daemon-reload
    ```
 
-   `systemctl --user` needs a running user manager, so enable the user units (`gantry`, `points`, `telegraph`, `broker-cert-renew.timer`, `concourse`, `lamproom-polkit`) from the first Hyprland terminal. PipeWire's sockets are enabled by default.
+   `systemctl --user` needs a running user manager, so enable the user units (`gantry`, `points`, `telegraph`, `broker-cert-renew.timer`, `concourse`, `lamproom-polkit`) from the first Niri terminal. PipeWire's sockets are enabled by default.
 
 4. **Leave the chroot**, point `resolv.conf` at resolved (arch-chroot bind-mounts over it, so do it from outside), and reboot. This is the only reboot:
 
@@ -61,7 +61,7 @@ Do everything that doesn't need a running desktop from the archiso, so the first
    umount -R /mnt && reboot
    ```
 
-5. **After the first boot**, getty autologin starts Hyprland. Do the YubiKey, secrets and `~/Sites` restore from a kitty terminal as `nate`, never as root. Under `sudo`, `~` expands to `/root`, and files land root-owned. Run Claude Code as `nate` too. After restoring `~/.claude`, restart Claude itself. The session doesn't need a restart.
+5. **After the first boot**, getty autologin starts Niri. Do the YubiKey, secrets and `~/Sites` restore from a kitty terminal as `nate`, never as root. Under `sudo`, `~` expands to `/root`, and files land root-owned. Run Claude Code as `nate` too. After restoring `~/.claude`, restart Claude itself. The session doesn't need a restart.
 
 > [!TIP]
 > A restored GNOME keyring is still locked with the old machine's login password, so `glab` can't read its token and every GitLab clone fails. On the old machine, blank the keyring password (see the [autologin keyring step](#first-boot)) before archiving it. Otherwise, unlock it in Seahorse before restoring repos.
@@ -217,7 +217,7 @@ Steam's library goes on data, not scratch: install `steam` (multilib), then add 
 - **Hostname** - `FROSTYARCH`
 - **Root password** - set one (or leave unset; tty1 autologin + NOPASSWD sudo are configured in First Boot)
 - **User account** - create `nate` and mark it a **superuser** (adds it to `wheel`)
-- **Profile** - **Minimal** (no desktop environment; Hyprland is installed manually below)
+- **Profile** - **Minimal** (no desktop environment; Niri is installed manually below)
 - **Audio** - **Pipewire**
 - **Kernels** - `linux`
 - **Network configuration** - **systemd-networkd** (i.e. *not* NetworkManager; the networkd default works on wired). DNS goes through `systemd-resolved`, which the VPN DNS hook relies on.
@@ -294,10 +294,10 @@ Pairings live in `/var/lib/bluetooth/<adapter MAC>/` and the peripheral bonds to
 
 The Arctis Nova Pro Wireless is normally used through its 2.4 GHz base station, which is a plain USB Audio Class device (no vendor software; the OLED menu covers EQ/sidetone/ChatMix). Its sink exists whether or not the headset is powered, so [Points](https://github.com/Lamproom/points) (`points.service`) hears from Coupler whether the headset is on, or asks `headsetcontrol -o json` every 10s while Coupler is away, and moves the default output to the base station when the headset comes on, back to the desk speakers when it goes off. `pacman -S headsetcontrol`, then `systemctl --user enable --now points.service`. The headset's Bluetooth pairing was removed to keep it from grabbing the PC; turn Bluetooth off in the base station menu unless it is wanted for a phone.
 
-Now for installing window manager stuff (Hyprland)
+Now for installing window manager stuff (Niri)
 
-- `hyprland` - tiling Wayland compositor with dynamic tiling, animations, and scripting
-- `lamproom-gantry-bin` (from the [suite](../README.md#the-suite)) - native GTK4 layer-shell bar for Hyprland and the Lamproom lamps, replacing waybar (installed by `paru -S lamproom`).
+- `niri` - scrollable-tiling Wayland compositor; `xwayland-satellite` runs X11 apps (Steam) under it
+- `lamproom-gantry-bin` (from the [suite](../README.md#the-suite)) - native GTK4 layer-shell bar for Niri and the Lamproom lamps, replacing waybar (installed by `paru -S lamproom`).
 - `wtype` and `fd` - what [Concourse](https://github.com/Lamproom/concourse), the launcher, pastes and indexes files with. Concourse itself comes with the [suite](../README.md#the-suite) and replaced walker and elephant
 - `kitty` - GPU-accelerated terminal emulator with ligature support
 - `noto-fonts` - emoji extras & base fonts
@@ -314,26 +314,26 @@ Now for installing window manager stuff (Hyprland)
 - `slurp` - region selection tool for Wayland; Logbook falls back to it when Lineside is not installed
 - `swappy` - screenshot annotation tool; Lineside's Edit opens shots in it
 - `layover-lock` (from the [suite](../README.md#the-suite), in `lamproom-layover-bin`) - the lock screen; `layover lock` runs it
-- `lamproom-polkit` (from the [suite](../README.md#the-suite), in `lamproom-depot-bin`) - polkit authentication agent: the password dialog for `pkexec`, privileged mounts and settings panels. Without one these fail with "No authentication agent found" and no prompt ever appears. Runs as a user service (`systemctl --user enable --now lamproom-polkit.service`), which `graphical-session.target` starts through `hyprland-session.target`
+- `lamproom-polkit` (from the [suite](../README.md#the-suite), in `lamproom-depot-bin`) - polkit authentication agent: the password dialog for `pkexec`, privileged mounts and settings panels. Without one these fail with "No authentication agent found" and no prompt ever appears. Runs as a user service (`systemctl --user enable --now lamproom-polkit.service`), which `graphical-session.target` starts (`niri-session` brings that up)
 - `pamixer` - pulseaudio/pipewire CLI mixer
 - `pavucontrol` - GUI volume mixer for per-app and per-device levels
 - `playerctl` - MPRIS media player controller
 - `brightnessctl` - brightness control utility
-- `xdg-desktop-portal-hyprland` - desktop portal backend for Hyprland
+- `xdg-desktop-portal-gtk` - desktop portal backend for file dialogs and settings; screen shares go through Lineside's own (`packages/portal`)
 - `qt5-wayland` - Qt5 Wayland platform plugin
 - `qt6-wayland` - Qt6 Wayland platform plugin
 - `bc` - tiny precision calculator used for netstats averaging
 - `xdg-user-dirs` - help ensure well-known user directories are created automatically
 - `xdg-utils` - for helpful things such as mime detection
 - `wf-recorder` - screen recording backend for Logbook (Super+R, `logbook toggle screen`)
-- `neovide` - GPU NeoVim GUI that `autostart.lua` opens on login (`scripts/neovide-autostart.sh`)
+- `neovide` - GPU NeoVim GUI that `config.kdl` opens on login (`scripts/neovide-autostart.sh`)
 - `noto-fonts-emoji` - color emoji font
 
 ```
-pacman -S hyprland kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard blueman grim slurp swappy wf-recorder neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-hyprland qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
+pacman -S niri xwayland-satellite kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard blueman grim slurp swappy wf-recorder neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-gtk qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
 ```
 
-Enable the polkit agent with `systemctl --user enable --now lamproom-polkit.service`. Concourse's daemon runs as `concourse.service`, which its package installs; enable it with `systemctl --user enable --now concourse.service`. `autostart.lua` also starts `hyprland-session.target`, which is stowed with the `hyprland` package (`packages/hyprland/.config/systemd/user/`), so it doesn't need to be created by hand.
+Enable the polkit agent with `systemctl --user enable --now lamproom-polkit.service`. Concourse's daemon runs as `concourse.service`, which its package installs; enable it with `systemctl --user enable --now concourse.service`.
 
 The Elgato Key Lights are driven by [Coupler](https://github.com/Lamproom/coupler) over their built-in HTTP API - no extra packages or helper CLIs. Coupler replaced the waybar keylights widget and its `keylights.sh` and `keylights-toggle.sh` scripts: its drawer, a right-click on its lamp, `coupler light camera` and the `lightson`/`lightsoff` shell aliases (in `.bashrc`, calling Coupler) all go through one daemon, which sends `PUT http://<addr>:9123/elgato/lights` with `{"numberOfLights":1,"lights":[{"on":0|1,"brightness":0-100,"temperature":143-344}]}` and reads the same path with `GET`.
 
@@ -347,9 +347,9 @@ curl http://192.168.20.90:9123/elgato/accessory-info
 
 If lights ever change, update the two addresses in `packages/coupler/.config/coupler/config.toml`; Coupler rereads it on save.
 
-No display manager is needed. Hyprland auto-launches via `.bash_profile` when logging in on tty1, and getty autologin handles the login (configured below).
+No display manager is needed. Niri auto-launches via `.bash_profile` when logging in on tty1, and getty autologin handles the login (configured below).
 
-Before we can start Hyprland we need graphics drivers, validate what we're using
+Before we can start Niri we need graphics drivers, validate what we're using
 
 ```
 lspci -v | grep -A1 -e VGA -e 3D
@@ -394,29 +394,26 @@ Regenerate the initramfs and reboot to activate the modules:
 mkinitcpio -P
 ```
 
-The Wayland env vars (`LIBVA_DRIVER_NAME=nvidia`, `GBM_BACKEND=nvidia-drm`, etc.) are exported by the `hypr-launch` launcher (`scripts/hypr-launch`, install to `/usr/local/bin/hypr-launch`), and by `niri-launch` for Niri. `.bash_profile` runs `niri-launch` on tty1 login and falls back to `hypr-launch` when Niri fails. `hypr-launch` sets the env and then `exec`s Hyprland's own watchdog launcher at `/usr/bin/start-hyprland` (shipped by the `hyprland` package).
+The Wayland env vars (`LIBVA_DRIVER_NAME=nvidia`, `GBM_BACKEND=nvidia-drm`, etc.) are exported by the `niri-launch` launcher (`scripts/niri-launch`, install to `/usr/local/bin/niri-launch`), which then runs `niri-session`. `.bash_profile` runs it on tty1 login and stays at a prompt when Niri fails.
 
-> **Do not name this script `start-hyprland`.** Hyprland 0.55+ ships its own launcher binary at `/usr/bin/start-hyprland` (a crash watchdog), and launching `Hyprland` directly bypasses it - Hyprland then warns `WARNING: Hyprland is being launched without start-hyprland. This is highly advised against.` A script named `start-hyprland` in `/usr/local/bin` shadows the real one on PATH, so we name ours `hypr-launch` and call the watchdog by absolute path.
-
-`install.sh`'s system-config step installs `niri-launch` and `hypr-launch` to `/usr/local/bin/` and removes any stale `/usr/local/bin/start-hyprland`.
+`install.sh`'s system-config step installs `niri-launch` to `/usr/local/bin/`.
 
 If you have multiple monitors and need to set them up, here are some helpful commands
 
 ```
-hyprctl monitors # list all connected monitors with names, resolutions, positions
+niri msg outputs # list all connected monitors with names, resolutions, positions
 ```
 
-Monitor configuration is handled in `~/.config/hypr/monitors.lua` (required
-from `hyprland.lua`; Hyprland 0.55+ uses lua configs). Connector names depend on the GPU: on the
-current desktop the G9's PBP halves are `DP-3` (left) and `DP-2` (right), and a name that matches
-nothing falls through to the `auto` fallback, which puts that screen on the wrong side.
+Monitor configuration is in `~/.config/niri/config.kdl`. Connector names depend on the GPU: on the
+current desktop the G9's PBP halves are `DP-3` (left) and `DP-2` (right). A screen whose name matches
+nothing still lights up, at its preferred mode and to the right of the others.
 
-```lua
-hl.monitor({ output = "DP-1", mode = "preferred", position = "auto", scale = 1 })
-hl.monitor({ output = "DP-2", mode = "preferred", position = "auto", scale = 1 })
--- or with explicit resolution/position:
--- hl.monitor({ output = "DP-1", mode = "2560x1440@144", position = "0x0", scale = 1 })
--- hl.monitor({ output = "DP-2", mode = "2560x1440@144", position = "2560x0", scale = 1 })
+```kdl
+output "DP-3" {
+    mode "2560x1440@59.951"
+    scale 1
+    position x=0 y=0
+}
 ```
 
 Your user (`nate`) was created during archinstall and added to `wheel`. For passwordless sudo, add a drop-in rule (safer than editing `/etc/sudoers` directly; `visudo -c` validates it):
@@ -439,7 +436,7 @@ helpful non-user-specific applications
 - `libsecret` - library necessary for gnome-keyring
 - `seahorse` - GUI to manage the keyring; **required** to blank the login keyring password for autologin auto-unlock (see the autologin keyring step below)
 
-Note: `numlockx` is not needed - Hyprland handles numlock via `input = { numlock_by_default = true }` in `~/.config/hypr/options.lua`
+Note: `numlockx` is not needed - Niri handles numlock via `numlock` under `input { keyboard { ... } }` in `~/.config/niri/config.kdl`
 
 ```
 pacman -S unzip gnome-keyring libsecret seahorse
@@ -491,14 +488,7 @@ ExecStart=
 ExecStart=-/usr/bin/agetty --autologin nate --noclear %I $TERM
 ```
 
-Hyprland auto-launches from `.bash_profile` when on tty1 (no display manager needed). The dbus setup is handled in `~/.config/hypr/autostart.lua` on the `hyprland.start` event:
-
-```lua
--- Already in autostart.lua:
-hl.on("hyprland.start", function()
-  hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE")
-end)
-```
+Niri auto-launches from `.bash_profile` when on tty1 (no display manager needed). `niri-session` passes the environment to D-Bus and `systemd --user` itself, so nothing has to be set up for that.
 
 Since we're not using a display manager, PAM won't automatically unlock the GNOME keyring on login. Add the following lines to `/etc/pam.d/login` to fix this:
 
@@ -570,10 +560,10 @@ Afterwards, fix anything that recorded the old real path. Find it with `find ~/.
 Install the stow packages for the Wayland setup (the full list is in the [README](../README.md#packages); `./install.sh -a` installs all of them):
 
 ```
-./install.sh hyprland gantry telegraph paru kitty bash bin git nvim starship topgrade task chrome
+./install.sh niri portal gantry telegraph paru kitty bash bin git nvim starship topgrade task chrome swappy voxtype
 ```
 
-Then install the system-level files (Hyprland launcher, NVIDIA profile, Bluetooth fixes, Rime shutdown fix, VPN DNS hook). Each one prompts, and the ones for tools that aren't installed yet are skipped, so rerun it after the later sections:
+Then install the system-level files (Niri launcher, hold-to-talk service, NVIDIA profile, Bluetooth fixes, Rime shutdown fix, VPN DNS hook). Each one prompts, and the ones for tools that aren't installed yet are skipped, so rerun it after the later sections:
 
 ```
 ./install.sh -s
@@ -752,7 +742,7 @@ The project lives in `~/Sites/det33-godot` (it moved off the `~/Rime` SMB share 
 
 For 3D asset work, Blender is in the official repos:
 
-- `blender` - 3D modeling/animation suite; runs natively on Wayland/Hyprland, and Cycles GPU rendering (OptiX) works out of the box with the `nvidia-open`/`nvidia-utils` driver installed above (install `cuda` additionally only if CUDA-specific rendering is needed)
+- `blender` - 3D modeling/animation suite; runs natively on Wayland, and Cycles GPU rendering (OptiX) works out of the box with the `nvidia-open`/`nvidia-utils` driver installed above (install `cuda` additionally only if CUDA-specific rendering is needed)
 
 ```
 pacman -S blender
@@ -772,7 +762,7 @@ pacman -S potrace librsvg imagemagick python-numpy
 
 For capturing marketing assets of the game (Steam screenshots, trailer footage):
 
-- `gpu-screen-recorder` (**AUR**) - low-overhead screen recorder that feeds NVENC directly, so recording gameplay costs almost nothing; its replay-buffer mode keeps a rolling last-N-seconds in memory and a hotkey flushes it to disk (shadowplay-style), so a good moment is never missed. `wf-recorder` (installed with the Hyprland line above) is screencopy-based and drops frames under game load, so prefer this for gameplay capture
+- `gpu-screen-recorder` (**AUR**) - low-overhead screen recorder that feeds NVENC directly, so recording gameplay costs almost nothing; its replay-buffer mode keeps a rolling last-N-seconds in memory and a hotkey flushes it to disk (shadowplay-style), so a good moment is never missed. `wf-recorder` (installed with the Niri line above) is screencopy-based and drops frames under game load, so prefer this for gameplay capture
 - `mpv` - media player used to scrub the captured footage; its `s` key exports the current frame as a PNG, which is how still screenshots are harvested out of 1440p60 recordings instead of chasing live screenshots of a moving game
 - `kdenlive` - non-linear video editor for cutting the trailer
 
@@ -815,7 +805,7 @@ paru -S android-sdk-cmdline-tools-latest
 Because `/opt/android-sdk` is root-owned, keep the actual SDK components in a
 user-writable root under `$HOME` instead (this also lets Gradle self-install anything
 missing). `packages/bash/.config/environment.d/10-session.conf` and `.bash_profile`
-export these for the whole session (including systemd, Hyprland, Switchyard, and Gradle):
+export these for the whole session (including systemd, Niri, Switchyard, and Gradle):
 
 ```
 export ANDROID_HOME=$HOME/Android/Sdk
@@ -955,13 +945,13 @@ voxtype setup
 voxtype setup gpu --enable  # optional, requires vulkan-icd-loader
 ```
 
-Enable the daemon as a user service so it starts with the session and comes back if PipeWire restarts under it (the `hyprland` package stows a `voxtype.service.d/10-restart.conf` drop-in that sets `Restart=always`):
+Enable the daemon as a user service so it starts with the session and comes back if PipeWire restarts under it (the `voxtype` package stows a `voxtype.service.d/10-restart.conf` drop-in that sets `Restart=always`):
 
 ```
 systemctl --user enable --now voxtype
 ```
 
-Voxtype is bound to F13 (code:191) as push-to-talk in `~/.config/hypr/binds.lua`. [Logbook](https://github.com/Lamproom/logbook)'s lamp in Gantry shows when it listens. Logbook also records meetings to 15-minute WAV chunks and transcribes them with `voxtype transcribe` when they stop, toggled with F14 (code:192); Shift+F14 marks a moment.
+Voxtype is bound to F13 (`XF86Tools`) as push-to-talk: `~/.config/niri/config.kdl` starts it, and [`dictation-release`](system-files.md#hold-to-talk-dictation) stops it when the key is let go. [Logbook](https://github.com/Lamproom/logbook)'s lamp in Gantry shows when it listens. Logbook also records meetings to 15-minute WAV chunks and transcribes them with `voxtype transcribe` when they stop, toggled with F14 (`XF86Launch5`); Shift+F14 marks a moment.
 
 Now for any other essentials for arch
 
@@ -1006,7 +996,7 @@ gsettings set org.gnome.desktop.interface font-name 'PragmataPro 11'
 gsettings set org.gnome.desktop.interface icon-theme 'Adwaita'
 ```
 
-`color-scheme` is the one that matters for Electron/Chromium apps (T3 Code, Slack): they ask xdg-desktop-portal for the color scheme, the portal reads it from dconf, and without `prefer-dark` their native right-click menus render white. The Hyprland autostart re-applies `color-scheme` and `gtk-theme` on every login, so this is covered even if the step above gets skipped. Check what the portal reports with:
+`color-scheme` is the one that matters for Electron/Chromium apps (T3 Code, Slack): they ask xdg-desktop-portal for the color scheme, the portal reads it from dconf, and without `prefer-dark` their native right-click menus render white. Niri's autostart re-applies `color-scheme` and `gtk-theme` on every login, so this is covered even if the step above gets skipped. Check what the portal reports with:
 
 ```
 busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.Settings ReadOne ss org.freedesktop.appearance color-scheme
@@ -1034,8 +1024,8 @@ git clone https://github.com/nathanielinman/tasks.git
 The `task` stow package (above) points Taskwarrior at it through
 `~/.config/task/taskrc` (`data.location=~/Sites/tasks`). Install Waybill as
 the README's suite section says, then stow the `waybill` package for its
-lint. Hyprland opens `waybill-board` on workspace 6 at login (`autostart.lua`,
-pinned by a window rule on its app id in `rules.lua`). Agents work the list
+lint. Niri opens `waybill-board` on workspace 6 at login (`config.kdl`,
+pinned by a window rule on its app id). Agents work the list
 through the `waybill` command (`waybill next`, `waybill done`, `waybill ask`);
 check it with `waybill lanes`.
 
@@ -1161,17 +1151,6 @@ It never asks for a Claude login of its own. It spawns the installed `claude`, w
 - **Work profile.** T3 Code runs `claude` directly, so the `.bashrc` `claude` function and its digitalturbine routing never fire and every thread uses the personal `~/.claude` login. For DT repos, add a second Claude provider instance in Settings > Providers with `CLAUDE_CONFIG_DIR path` set to `~/.claude-work`, and pick that instance for those threads.
 - **Sharing Claude skills, rules, and memories with Antigravity (Gemini/Neon).** Antigravity reads its global customizations from `~/.t3/userdata/providers/antigravity/<hash>/config/` (`skills/` and `rules/`), not `~/.claude/`. Run `~/Sites/dot-files/scripts/sync-agent-skills.sh` (also called by `rebuild/40-first-boot.sh`) after signing into Antigravity or updating `~/.claude/skills` / `CLAUDE.md`. It materializes local skills with `rsync -aL` (Antigravity's file-read sandbox resolves symlinks and blocks targets outside `config/skills`) and writes always-on rules for `~/.claude/CLAUDE.md` plus Claude's home/per-repo memory index.
 - State lives in `~/.t3` (threads, worktrees) and `~/.config/t3code` (Electron profile).
-
-## Hyprland Plugin Setup
-
-No plugins are needed anymore: the scrolling/column-based layout (like
-PaperWM) that used to come from the `hyprscrolling` plugin is built into
-Hyprland core since 0.55, configured via the `scrolling` table in
-`~/.config/hypr/options.lua`. `hyprpm` is no longer part of the `hyprland`
-package (it is `extra/hyprpm` since 0.57), so it isn't installed. If a plugin is
-ever wanted again, `pacman -S hyprpm` and rerun `./install.sh -s`, which offers a
-pacman hook (`hyprpm.hook`) that reruns `hyprpm update` after Hyprland upgrades;
-lua configs load plugins via `hl.plugin`.
 
 ## Stow Packages
 

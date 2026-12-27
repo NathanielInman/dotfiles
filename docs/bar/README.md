@@ -293,7 +293,7 @@ out of the anchor (a clip from 45% of its size, never a scaled panel),
 rises 26 px and fades in over the same spring (stiffness 340, damping 24),
 its shadow coming in as it lands; it closes with the 170 ms ease. Looks
 swap in place with a cut, and nothing of a panel paints on the bar's strip
-(Hyprland reserves it). The tour's panels move the same way. A panel is drawn
+(Niri reserves it). The tour's panels move the same way. A panel is drawn
 opaque: the desk blurs what is behind one, which a picture can't.
 For a change that snaps, put two points `svgkit.CUT` apart: they step, with no
 blend between them. The returned `Placed` gives a spot's point at a time

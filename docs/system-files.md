@@ -4,13 +4,13 @@ Stow only links files into `$HOME`. Everything here lives outside it, so the rep
 
 Most of these exist because something broke on real hardware. The sections below say what broke.
 
-## NVIDIA hoards VRAM under Hyprland
+## NVIDIA hoards VRAM under Niri
 
 `etc/nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json`
 
-Hyprland's VRAM grew by 10-20 MiB every time a window opened or the config reloaded, and never came back. On the old 4 GB GTX 1650 that added up within a few days. It isn't Hyprland: the NVIDIA driver keeps freed buffers in a reuse pool, and a compositor allocates and frees enough of them to grow that pool for days. Downgrading Hyprland or the driver doesn't help.
+Under Hyprland, which ran here before Niri, the compositor's VRAM grew by 10-20 MiB every time a window opened or the config reloaded, and never came back. On the old 4 GB GTX 1650 that added up within a few days. It isn't the compositor: the NVIDIA driver keeps freed buffers in a reuse pool, and a compositor allocates and frees enough of them to grow that pool for days. Downgrading the compositor or the driver doesn't help.
 
-The fix comes from an NVIDIA engineer in [Hyprland discussion #10517](https://github.com/hyprwm/Hyprland/discussions/10517): an application profile that matches the `Hyprland` process and sets `GLVidHeapReuseRatio` to `0`. Restart the Hyprland session after installing it. It survives driver updates, and it's harmless once NVIDIA ships a real fix. `install.sh -s` only offers it on machines with the NVIDIA driver.
+The fix comes from an NVIDIA engineer in [Hyprland discussion #10517](https://github.com/hyprwm/Hyprland/discussions/10517): an application profile that matches the compositor's process (`niri`) and sets `GLVidHeapReuseRatio` to `0`. [Niri's wiki](https://github.com/YaLTeR/niri/wiki/Nvidia) recommends the same one. Log out and back in after installing it. It survives driver updates, and it's harmless once NVIDIA ships a real fix. `install.sh -s` only offers it on machines with the NVIDIA driver.
 
 ## Bluetooth headset stutters at full signal
 
@@ -29,13 +29,13 @@ Four fixes for one TP-Link UB500 dongle:
 
 `scripts/niri-launch` -> `/usr/local/bin/niri-launch`
 
-`.bash_profile` runs this on a tty1 login. It exports the NVIDIA and Wayland variables and runs `niri-session -l`. The `-l` matters: without it `niri-session` starts a login shell, which reads `.bash_profile` on tty1 and launches Niri again without end. `niri-session` also exits 0 when Niri itself failed, so the launcher checks `niri.service` and returns 1, and `.bash_profile` then starts Hyprland instead.
+`.bash_profile` runs this on a tty1 login. It exports the NVIDIA and Wayland variables and runs `niri-session -l`. The `-l` matters: without it `niri-session` starts a login shell, which reads `.bash_profile` on tty1 and launches Niri again without end. `niri-session` also exits 0 when Niri itself failed, so the launcher checks `niri.service` and returns 1, and `.bash_profile` then stays at a prompt instead of letting autologin loop.
 
-## Hyprland, the fallback
+## Hold-to-talk dictation
 
-`scripts/hypr-launch` -> `/usr/local/bin/hypr-launch`
+`usr/local/bin/dictation-release`, `etc/systemd/system/dictation-release@.service`, `etc/udev/rules.d/81-dictation-release.rules`
 
-`.bash_profile` runs this when Niri fails, or run it by hand from a tty. It exports the NVIDIA and Wayland variables and then execs Hyprland's own `start-hyprland` crash watchdog. Don't name your launcher `start-hyprland`: since Hyprland 0.55 the package ships a binary by that name, a script in `/usr/local/bin` shadows it, and Hyprland then warns that it was launched without the watchdog. `install.sh -s` also removes a stale `/usr/local/bin/start-hyprland`.
+Niri 26.04 can't bind a key's release, so F13 starts Voxtype through a normal bind and this service stops it when the key is let go. The udev rule starts one instance per Voyager keyboard interface. systemd opens the device and hands it over, so the user stays out of the `input` group, and a kernel event mask means the script is only ever sent F13. The next Niri release adds `press {}` and `release {}` binds, which can replace all three files.
 
 ## VPN DNS
 
@@ -49,21 +49,15 @@ Four fixes for one TP-Link UB500 dongle:
 
 Unmounts the Rime CIFS share early on shutdown, while the network is still up, so shutdown doesn't hang waiting on it.
 
-## hyprpm plugins after an upgrade
-
-`etc/pacman.d/hooks/hyprpm.hook`
-
-Rebuilds hyprpm plugins after every Hyprland upgrade so boot doesn't complain about outdated plugin headers. Only offered when `hyprpm` is installed (a separate package since Hyprland 0.57). No plugins are in use today.
-
 ## Hidden desktop entries
 
 `usr/share/applications/` holds `.desktop` overrides, mostly `NoDisplay=true`, to keep unwanted apps out of the launcher (Concourse). Copy them to `/usr/share/applications/` by hand.
 
 ## Desktop headroom and SysRq
 
-`etc/systemd/system/user@.service.d/50-desktop-headroom.conf`, `etc/systemd/system/-.slice.d/50-oomd.conf`, `etc/systemd/user/app.slice.d/50-oomd.conf`, `etc/systemd/user/background.slice.d/50-oomd.conf`, `etc/sysctl.d/90-sysrq.conf`
+`etc/systemd/system/user@.service.d/50-desktop-headroom.conf`, `etc/systemd/user/app.slice.d/50-desktop-headroom.conf`, `etc/systemd/user/background.slice.d/50-desktop-headroom.conf`, `etc/systemd/system/-.slice.d/50-oomd.conf`, `etc/systemd/user/app.slice.d/50-oomd.conf`, `etc/systemd/user/background.slice.d/50-oomd.conf`, `etc/sysctl.d/90-sysrq.conf`
 
-`install.sh -s` pins `user@.service` (interactive apps, agents and builds) off CPU core 0 (logical CPUs 0 and 8 on the 9800X3D) so Hyprland and the active terminal keep a clean core, sets `kernel.sysrq = 244` for emergency rescue keys (unraw, sync, remount, signal, reboot), and enables `systemd-oomd.service`. Because upstream `user@.service` sets `MemoryPressureWatch=skip` and `Delegate=pids memory cpu`, oomd monitoring lives on `-.slice` (system swap at 90%) and on the user manager's `app.slice` and `background.slice` (memory pressure at 50% for 30s).
+`install.sh -s` pins the user manager's `app.slice` and `background.slice` (apps, agents, terminals and builds) off CPU core 0 (logical CPUs 0 and 8 on the 9800X3D) so Niri and PipeWire, which run in `session.slice`, keep a clean core. `user@.service` gets the `cpuset` controller delegated so it can do that. It also sets `kernel.sysrq = 244` for emergency rescue keys (unraw, sync, remount, signal, reboot), and enables `systemd-oomd.service`. Because upstream `user@.service` sets `MemoryPressureWatch=skip` and `Delegate=pids memory cpu`, oomd monitoring lives on `-.slice` (system swap at 90%) and on the user manager's `app.slice` and `background.slice` (memory pressure at 50% for 30s).
 
 ## Swap settings for zram
 

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Watch Niri's EventStream to mirror Hyprland's rules.lua window.open hook for
-The Merciful Thing.
+"""Watch Niri's EventStream and place The Merciful Thing by how it was started.
 
 Every launch opens silently on workspace 10 via config.kdl window-rule.
 When a new window with app_id "The Merciful Thing" appears:
@@ -23,7 +22,6 @@ APP_ID = "The Merciful Thing"
 
 def classify_cmdline(cmdline: bytes) -> tuple[bool, bool]:
     """Return (move_to_focused, set_fullscreen) for raw NUL-separated cmdline."""
-    # Match Hyprland's cmd:find("\0" .. arg, 1, true) check on argv[1:].
     args = [part.decode("utf-8", errors="ignore") for part in cmdline.split(b"\0")][1:]
     has_prefix = lambda needle: any(arg.startswith(needle) for arg in args)
     is_capture = has_prefix("shot:") or has_prefix("profile:") or has_prefix("--write-movie")

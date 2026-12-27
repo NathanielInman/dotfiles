@@ -1,12 +1,12 @@
-# Arch + Hyprland dotfiles
+# Arch + Niri dotfiles
 
 <p align="center">
-  <img src="Pictures/bar/hero.svg" width="100%" alt="A zoomed-in tour of a floating 38 px Gantry status bar of frosted pills on a Hyprland desktop. Starting from the full bar, the camera zooms in and glides left to right with a frost spotlight caret above each module: scrolling-tape workspaces with app glyphs and the window title, Tannoy, Roundhouse, Switchyard, Waybill, Signal Box, Tablet, Logbook, Tender, Points, Coupler, Telegraph, Lineside, Layover, Daypress and Concourse in the quiet drawer, and the Timetable clock with its day-strip ribbon. It zooms back out to a closing card noting that individual app walkthroughs are expandable below. A ring at the top left fills once over the loop.">
+  <img src="Pictures/bar/hero.svg" width="100%" alt="A zoomed-in tour of a floating 38 px Gantry status bar of frosted pills on a Niri desktop. Starting from the full bar, the camera zooms in and glides left to right with a frost spotlight caret above each module: scrolling-tape workspaces with app glyphs and the window title, Tannoy, Roundhouse, Switchyard, Waybill, Signal Box, Tablet, Logbook, Tender, Points, Coupler, Telegraph, Lineside, Layover, Daypress and Concourse in the quiet drawer, and the Timetable clock with its day-strip ribbon. It zooms back out to a closing card noting that individual app walkthroughs are expandable below. A ring at the top left fills once over the loop.">
 </p>
 
 <p align="center">
   <a href="docs/setting-up-archlinux.md"><img alt="Arch Linux" src="https://img.shields.io/badge/Arch_Linux-1793D1?style=flat-square&logo=arch-linux&logoColor=white"></a>
-  <a href="packages/hyprland/.config/hypr"><img alt="Hyprland, Lua config" src="https://img.shields.io/badge/Hyprland-Lua_config-58E1FF?style=flat-square&logo=hyprland&logoColor=white"></a>
+  <a href="packages/niri/.config/niri"><img alt="Niri, KDL config" src="https://img.shields.io/badge/Niri-KDL_config-58E1FF?style=flat-square&logo=wayland&logoColor=white"></a>
   <a href="packages/nvim/.config/nvim/README.md"><img alt="Neovim" src="https://img.shields.io/badge/Neovim-57A143?style=flat-square&logo=neovim&logoColor=white"></a>
   <a href="packages/bash/.bashrc"><img alt="Bash" src="https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white"></a>
   <a href="docs/fonts.md"><img alt="PragmataPro" src="https://img.shields.io/badge/PragmataPro-1BB91F?style=flat-square"></a>
@@ -23,14 +23,14 @@
   <a href="https://lamproom.github.io/">Lamproom docs</a>
 </p>
 
-My Arch Linux desktop: Hyprland, Gantry, kitty, bash and Neovim, and the programs I wrote to run the bar. Each tool is its own [GNU Stow](https://www.gnu.org/software/stow/) package, so you can take the bar or the editor and leave the rest. The configs stay compact and commented; the bar is where the effort went.
+My Arch Linux desktop: Niri, Gantry, kitty, bash and Neovim, and the programs I wrote to run the bar. Each tool is its own [GNU Stow](https://www.gnu.org/software/stow/) package, so you can take the bar or the editor and leave the rest. The configs stay compact and commented; the bar is where the effort went.
 
-- **Hyprland in Lua.** There is no `hyprland.conf`. Binds, rules, monitors and autostart are all [Lua files](packages/hyprland/.config/hypr). <!-- suite-summary:start -->
+- **Niri in one file.** Binds, rules, monitors, animations and autostart are all in [`config.kdl`](packages/niri/.config/niri/config.kdl). <!-- suite-summary:start -->
 - **A bar of real programs.** Sixteen of the bar's eighteen widgets are apps with their own repos: a `bar` command that [Gantry](https://github.com/Lamproom/gantry) runs, and a drawer or board that opens from the lamp. Fifteen are Rust and credential-broker (Signal Box) is Go, over 350,000 lines and 2700 tests between them. The rest are power and steam, built into Gantry, and the table says what each one needs.
 - **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Points](https://github.com/Lamproom/points) for where sound goes, [Coupler](https://github.com/Lamproom/coupler) for batteries, Bluetooth and key lights, [Telegraph](https://github.com/Lamproom/telegraph) for notifications, [Lineside](https://github.com/Lamproom/lineside) for screenshots, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Concourse](https://github.com/Lamproom/concourse) for launching, switching and the clipboard and [Timetable](https://github.com/Lamproom/timetable) for the day. The header above tours each lamp in the bar; full drawer walkthroughs are [below](#walkthroughs). <!-- suite-summary:end -->
 - **The apps talk to each other.** Opening any app's drawer closes whichever one was open, by a lamp, a key or the command line ([bar-anchor](https://github.com/Lamproom/bar-anchor)'s one-drawer rule). A stopped meeting in Logbook queues its transcript in Switchyard, behind any build. Layover won't start the saver while Logbook is on air or a meeting is minutes away, and draws at half rate while Switchyard builds. Timetable reads its calendar address from broker, and agents ask Tablet for the VPN and Waybill for my decisions instead of guessing.
 - **Pictures that can't go stale.** The animation above and the widget strips are drawn from the real Gantry config and theme by [`docs/bar/build.py`](docs/bar/README.md), not screenshotted, so they change when the bar does. Each app's [walkthrough](#walkthroughs) below comes straight from that app's own README hero, built on the same bar through [herokit](https://github.com/Lamproom/herokit).
-- **A one-reboot rebuild.** [`rebuild/`](rebuild/README.md) takes a blank machine from the Arch ISO to a working Hyprland session with every package installed.
+- **A one-reboot rebuild.** [`rebuild/`](rebuild/README.md) takes a blank machine from the Arch ISO to a working Niri session with every package installed.
 - **[Field notes](#field-notes)** for the problems real hardware threw at it, so you don't lose the evening I did.
 
 <p align="center">
@@ -348,7 +348,7 @@ systemctl --user reload dbus-broker.service
 systemctl --user enable --now telegraph.service
 # Lineside
 systemctl --user enable --now lineside.service
-systemctl --user restart xdg-desktop-portal-hyprland
+systemctl --user restart xdg-desktop-portal
 # Layover
 systemctl --user enable --now layover.service
 # Daypress
@@ -371,22 +371,21 @@ lamproom status
 
 How the apps are wired into this setup, beyond their own install:
 
-- **Tannoy** takes the media keys in `binds.lua`.
-- **Logbook** records a meeting on F14 (`code:192`), drops a mark that becomes a heading in the transcript on Shift+F14, and records a region of the screen on Super+R. Its transcribe task is `tasks.d/logbook.toml` in the `switchyard` package.
+- **Tannoy** takes the media keys in `config.kdl`.
+- **Logbook** records a meeting on F14, drops a mark that becomes a heading in the transcript on Shift+F14, and records a region of the screen on Super+R. Its transcribe task is `tasks.d/logbook.toml` in the `switchyard` package.
 - **Timetable** reads Google Calendar's secret iCal address from broker as `TIMETABLE_ICAL_URL` (public tier, so no touch), never from a file here. Join switches to workspace 2 and opens the Zoom or Meet link; reminders at 5 and 1 minutes go through Telegraph, so do not disturb holds them.
 - **Tablet** checks the tunnel's DNS, which the `openvpn3-tun-dns` hook still applies ([field note](docs/openvpn3-vpn-dns.md)). Agents run `tablet why <host>` before blaming a service and `tablet need dt -- <command>` to ask for the VPN.
-- **Waybill** lives on workspace 6: the autostart line and the window rule are in `packages/hyprland`, and `waybill-board` brings that window forward. My agents work the Taskwarrior list through its `waybill` command.
+- **Waybill** lives on workspace 6: the autostart line and the window rule are in `packages/niri`, and `waybill-board` brings that window forward. My agents work the Taskwarrior list through its `waybill` command.
 - **Layover** locks with its own `layover-lock` (Super+Escape runs `layover lock`) and starts with the session through `layover.service`.
 - **Coupler** keeps the key lights' addresses and the camera preset in `packages/coupler`, where `lightson` and `lightsoff` read them too. Pairing a new Bluetooth device still goes through `blueman-manager` or `bluetoothctl`; Coupler connects it from the drawer after that.
-- **Lineside** answers the screen-share portal through `custom_picker_binary` in `packages/hyprland`'s `xdph.conf`, and Super+P, Super+Ctrl+P and Super+I in `binds.lua`. Agents read `lineside last --path` (or `~/Downloads/current.png`, which it keeps) and ask for a shot with `lineside request`.
+- **Lineside** answers the screen-share portal through its own portal backend (`packages/portal` points Niri at it), and takes Super+P, Super+Ctrl+P and Super+I in `config.kdl`. Agents read `lineside last --path` (or `~/Downloads/current.png`, which it keeps) and ask for a shot with `lineside request`.
 - **Gantry** auto-discovers installed Lamproom apps on `$PATH` (`suite = "auto"`), so apps without a companion package here (Signal Box, Logbook, Layover, Daypress, Concourse) need nothing stowed.
 
 ## Packages
 
 | | Package | What it holds |
 | --- | --- | --- |
-| Desktop | `hyprland` | Wayland compositor (Lua config) |
-| | `niri` | Scrollable-tiling Wayland compositor (KDL config, ported from Hyprland) |
+| Desktop | `niri` | Scrollable-tiling Wayland compositor (KDL config) |
 | | `gantry` | The bar above (`gantry.toml`) |
 | | `telegraph` | Telegraph's D-Bus activation file, which makes it the notification daemon |
 | | `points` | Where each device's sound goes |
@@ -396,6 +395,8 @@ How the apps are wired into this setup, beyond their own install:
 | | `kitty` | Terminal |
 | | `pipewire` | rtkit wait and WirePlumber no-suspend drop-ins |
 | | `chrome` | Chrome Wayland flags |
+| | `swappy` | Where the screenshot editor saves |
+| | `voxtype` | Restarts dictation whenever it exits |
 | Shell | `bash` | Bash, session env (`environment.d`), `ble.sh`, and `.inputrc` |
 | | `bin` | Shell-agnostic helper scripts and broker wrappers in `~/.local/bin` |
 | | `starship` | Prompt |
@@ -422,10 +423,10 @@ The companion packages configure apps from [The suite](#the-suite).
 
 Fixes for things that broke on this machine, each written up where it lives:
 
-- [NVIDIA hoards VRAM under Hyprland](docs/system-files.md#nvidia-hoards-vram-under-hyprland): one driver profile setting stops the leak. Downgrading doesn't.
+- [NVIDIA hoards VRAM under Niri](docs/system-files.md#nvidia-hoards-vram-under-niri): one driver profile setting stops the leak. Downgrading doesn't.
 - [Bluetooth headset stutters at full signal](docs/system-files.md#bluetooth-headset-stutters-at-full-signal): the PC had ended up as the peripheral. A udev rule switches it back on every link.
 - [openvpn3 ignores the DNS the server pushes](docs/openvpn3-vpn-dns.md), so internal hosts don't resolve.
-- [Don't name your launcher `start-hyprland`](docs/system-files.md#starting-hyprland-on-tty1): it shadows Hyprland's own crash watchdog.
+- [Hold-to-talk without key-release binds](docs/system-files.md#hold-to-talk-dictation), and without giving your user every keystroke.
 - [Never losing uncommitted work](docs/sites-nightly-backup.md): a 3am job puts every dirty checkout in `~/Sites` on its remote, and an [encrypted home backup](rebuild/README.md#the-backup-it-restores) takes everything else.
 - [A Claude Code statusline](docs/setting-up-archlinux.md#claude-code-statusline) with context, usage window and cost.
 - [Drawing the README's bar from the real config](docs/bar/README.md), and adding a widget to it.
@@ -441,7 +442,7 @@ grep -v '^#' pkglist/repo.txt | sudo pacman -S --needed -
 grep -v '^#' pkglist/aur.txt  | paru -S --needed -
 ```
 
-Files outside `$HOME` (udev rules, systemd units, the NVIDIA profile, the Hyprland launcher) install with `./install.sh -s`. [`docs/system-files.md`](docs/system-files.md) says what each one does.
+Files outside `$HOME` (udev rules, systemd units, the NVIDIA profile, the Niri launcher) install with `./install.sh -s`. [`docs/system-files.md`](docs/system-files.md) says what each one does.
 
 ## License
 

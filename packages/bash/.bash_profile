@@ -39,15 +39,10 @@ export PATH
 # systemd --user, Switchyard, and T3 Code inherit the full environment).
 if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" && "$(tty 2>/dev/null)" == "/dev/tty1" ]]; then
   # Not exec: a clean exit logs out and autologin starts the session again. If
-  # Niri fails, Hyprland is the fallback; if that fails too, stay at a prompt
-  # so autologin doesn't loop.
+  # Niri fails, stay at a prompt so autologin doesn't loop.
   if command -v niri-launch >/dev/null; then
     niri-launch && exit
-    echo "Niri ended with an error (journalctl --user -u niri); trying Hyprland."
-  fi
-  if command -v hypr-launch >/dev/null; then
-    hypr-launch && exit
-    echo "Hyprland ended with an error; type niri-launch or hypr-launch to try again."
+    echo "Niri ended with an error (journalctl --user -u niri); type niri-launch to try again."
   fi
 fi
 

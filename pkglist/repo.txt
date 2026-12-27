@@ -67,7 +67,6 @@ gtk4-layer-shell
 gvfs
 gvfs-smb
 headsetcontrol
-hyprland
 icoutils
 imagemagick
 iw
@@ -175,7 +174,7 @@ wireplumber
 wireshark-cli
 wl-clipboard
 wtype
-xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
 xdg-user-dirs
 xdg-utils
 xorg-server-xvfb

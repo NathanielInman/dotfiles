@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launch a command silently on a target workspace without stealing focus.
-# Works across Hyprland, Sway, and Niri.
+# Works on Niri and Sway.
 set -euo pipefail
 shopt -u patsub_replacement 2>/dev/null || true
 
@@ -17,9 +17,6 @@ Options:
   -h, --help   Show this help message and exit.
 
 Compositor backends (auto-detected):
-  Hyprland (HYPRLAND_INSTANCE_SIGNATURE)
-    Uses `hyprctl eval 'hl.exec_cmd(..., { workspace = "<ws> silent" })'`
-    (Lua config), falling back to legacy `hyprctl dispatch exec`.
   Sway (SWAYSOCK)
     Uses `swaymsg` with PID-scoped `assign` and `no_focus` rules plus a
     window event watcher for descendant windows and focus restoration.
@@ -42,7 +39,7 @@ Niri caveats:
     not match the spawned PID tree.
 
 When multiple compositor variables are set (for example, nested sessions),
-XDG_CURRENT_DESKTOP breaks the tie; otherwise priority is hyprland, niri, sway.
+XDG_CURRENT_DESKTOP breaks the tie; otherwise niri wins over sway.
 EOF
 }
 
@@ -105,23 +102,18 @@ if [[ ${#CMD[@]} -eq 0 ]]; then
 fi
 
 detect_compositor() {
-  local has_hypr=0 has_niri=0 has_sway=0 count=0
-  [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && { has_hypr=1; count=$((count + 1)); }
+  local has_niri=0 has_sway=0 count=0
   [[ -n "${NIRI_SOCKET:-}" ]] && { has_niri=1; count=$((count + 1)); }
   [[ -n "${SWAYSOCK:-}" ]] && { has_sway=1; count=$((count + 1)); }
 
   if [[ $count -eq 0 ]]; then
-    echo "wsrun: no supported Wayland compositor detected (HYPRLAND_INSTANCE_SIGNATURE, NIRI_SOCKET, SWAYSOCK unset)" >&2
+    echo "wsrun: no supported Wayland compositor detected (NIRI_SOCKET, SWAYSOCK unset)" >&2
     return 1
   fi
 
   if [[ $count -gt 1 ]]; then
     local desk="${XDG_CURRENT_DESKTOP:-}"
     desk="${desk,,}"
-    if [[ $has_hypr -eq 1 && "$desk" == *hyprland* ]]; then
-      echo "hyprland"
-      return 0
-    fi
     if [[ $has_niri -eq 1 && "$desk" == *niri* ]]; then
       echo "niri"
       return 0
@@ -132,9 +124,7 @@ detect_compositor() {
     fi
   fi
 
-  if [[ $has_hypr -eq 1 ]]; then
-    echo "hyprland"
-  elif [[ $has_niri -eq 1 ]]; then
+  if [[ $has_niri -eq 1 ]]; then
     echo "niri"
   else
     echo "sway"
@@ -144,16 +134,6 @@ detect_compositor() {
 sh_quote() {
   local s="$1" rep="'\\''"
   REPLY="'${s//\'/$rep}'"
-}
-
-lua_escape() {
-  local s="$1" bs='\\' dq='\"' nl='\n' cr='\r' tb='\t'
-  s="${s//\\/$bs}"
-  s="${s//\"/$dq}"
-  s="${s//$'\n'/$nl}"
-  s="${s//$'\r'/$cr}"
-  s="${s//$'\t'/$tb}"
-  REPLY="$s"
 }
 
 sway_escape() {
@@ -277,134 +257,6 @@ ensure_local_bin_path() {
     *:"$HOME/.local/bin":*) ;;
     *) export PATH="$HOME/.local/bin:$PATH" ;;
   esac
-}
-
-hypr_exec() {
-  local shell_cmd="$1" lua_cmd lua_ws lua_code out rc fallback_out fallback_rc
-  lua_escape "$shell_cmd"
-  lua_cmd="$REPLY"
-  lua_escape "$WS"
-  lua_ws="$REPLY"
-  lua_code="hl.exec_cmd(\"${lua_cmd}\", { workspace = \"${lua_ws} silent\" })"
-
-  set +e
-  out="$(hyprctl eval "$lua_code" 2>&1)"
-  rc=$?
-  set -e
-  if [[ $rc -eq 0 && "$out" == "ok" ]]; then
-    return 0
-  fi
-
-  set +e
-  fallback_out="$(hyprctl dispatch exec "[workspace ${WS} silent] ${shell_cmd}" 2>&1)"
-  fallback_rc=$?
-  set -e
-  if [[ $fallback_rc -eq 0 && "$fallback_out" == "ok" ]]; then
-    return 0
-  fi
-
-  echo "wsrun: hyprctl eval failed (rc=$rc): ${out}" >&2
-  echo "wsrun: hyprctl dispatch exec fallback failed (rc=$fallback_rc): ${fallback_out}" >&2
-  return 1
-}
-
-run_hyprland() {
-  if ! command -v hyprctl >/dev/null 2>&1; then
-    echo "wsrun: hyprctl not found" >&2
-    return 1
-  fi
-
-  local arg quoted_args="" quoted_cwd shell_cmd
-  for arg in "$@"; do
-    sh_quote "$arg"
-    quoted_args="${quoted_args:+$quoted_args }$REPLY"
-  done
-  sh_quote "$PWD"
-  quoted_cwd="$REPLY"
-
-  if [[ $WAIT -eq 0 ]]; then
-    # Keep no semicolons in shell_cmd so both Lua exec_cmd and legacy dispatch exec stay safe.
-    shell_cmd="cd ${quoted_cwd} && PATH=\"\${HOME}/.local/bin\${PATH:+:\$PATH}\" exec ${quoted_args}"
-    hypr_exec "$shell_cmd"
-    return $?
-  fi
-
-  local quoted_run_sh quoted_tmpdir rpid rc
-  HYPR_TMPDIR="$(mktemp -d "${TMPDIR:-/tmp}/wsrun.XXXXXX")"
-  cleanup_hypr() {
-    [[ -n "${HYPR_TMPDIR:-}" ]] && rm -rf "$HYPR_TMPDIR"
-    HYPR_TMPDIR=""
-  }
-  on_sig_hypr() {
-    local sig_rc="$1" pid=""
-    if [[ -n "${HYPR_TMPDIR:-}" && -f "$HYPR_TMPDIR/pid" ]]; then
-      pid="$(<"$HYPR_TMPDIR/pid")"
-      if [[ "$pid" =~ ^[0-9]+$ ]]; then
-        kill "$pid" 2>/dev/null || true
-      fi
-    fi
-    cleanup_hypr
-    exit "$sig_rc"
-  }
-  trap cleanup_hypr EXIT
-  trap 'on_sig_hypr 130' INT
-  trap 'on_sig_hypr 143' TERM
-
-  sh_quote "$HYPR_TMPDIR"
-  quoted_tmpdir="$REPLY"
-  {
-    printf '%s\n' '#!/usr/bin/env bash'
-    printf 'tmpdir=%s\n' "$quoted_tmpdir"
-    printf '%s\n' 'printf "%s\n" "$$" >"$tmpdir/pid"'
-    printf 'if ! cd %s; then\n' "$quoted_cwd"
-    printf '%s\n' '  echo "wsrun: failed to change directory" >"$tmpdir/stderr"'
-    printf '%s\n' '  printf "1\n" >"$tmpdir/exit.tmp" && mv -f "$tmpdir/exit.tmp" "$tmpdir/exit"'
-    printf '%s\n' '  exit 1'
-    printf '%s\n' 'fi'
-    printf '%s\n' 'case ":$PATH:" in *:"$HOME/.local/bin":*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac'
-    printf '%s\n' 'child_pid=""'
-    printf '%s\n' 'trap '\''[[ -n "$child_pid" ]] && kill "$child_pid" 2>/dev/null || true'\'' INT TERM'
-    printf '%s >"$tmpdir/stdout" 2>"$tmpdir/stderr" &\n' "$quoted_args"
-    printf '%s\n' 'child_pid=$!'
-    printf '%s\n' 'set +e'
-    printf '%s\n' 'wait "$child_pid"'
-    printf '%s\n' 'rc=$?'
-    printf '%s\n' 'set -e'
-    printf '%s\n' 'printf "%s\n" "$rc" >"$tmpdir/exit.tmp" && mv -f "$tmpdir/exit.tmp" "$tmpdir/exit"'
-    printf '%s\n' 'exit "$rc"'
-  } >"$HYPR_TMPDIR/run.sh"
-  chmod 0700 "$HYPR_TMPDIR/run.sh"
-
-  sh_quote "$HYPR_TMPDIR/run.sh"
-  quoted_run_sh="$REPLY"
-  if ! hypr_exec "bash ${quoted_run_sh}"; then
-    cleanup_hypr
-    trap - EXIT INT TERM
-    return 1
-  fi
-
-  while [[ ! -f "$HYPR_TMPDIR/exit" ]]; do
-    if [[ -f "$HYPR_TMPDIR/pid" ]]; then
-      rpid="$(<"$HYPR_TMPDIR/pid")"
-      if [[ "$rpid" =~ ^[0-9]+$ ]] && ! kill -0 "$rpid" 2>/dev/null; then
-        [[ -f "$HYPR_TMPDIR/exit" ]] && break
-        [[ -s "$HYPR_TMPDIR/stdout" ]] && cat "$HYPR_TMPDIR/stdout"
-        [[ -s "$HYPR_TMPDIR/stderr" ]] && cat "$HYPR_TMPDIR/stderr" >&2
-        echo "wsrun: launched process exited unexpectedly without status" >&2
-        cleanup_hypr
-        trap - EXIT INT TERM
-        return 137
-      fi
-    fi
-    sleep 0.1
-  done
-
-  rc="$(<"$HYPR_TMPDIR/exit")"
-  [[ -s "$HYPR_TMPDIR/stdout" ]] && cat "$HYPR_TMPDIR/stdout"
-  [[ -s "$HYPR_TMPDIR/stderr" ]] && cat "$HYPR_TMPDIR/stderr" >&2
-  cleanup_hypr
-  trap - EXIT INT TERM
-  return "$rc"
 }
 
 run_sway() {
@@ -619,7 +471,6 @@ run_niri() {
 
 compositor="$(detect_compositor)"
 case "$compositor" in
-  hyprland) run_hyprland "${CMD[@]}" ;;
   sway)     run_sway "${CMD[@]}" ;;
   niri)     run_niri "${CMD[@]}" ;;
   *)

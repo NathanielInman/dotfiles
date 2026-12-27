@@ -199,44 +199,8 @@ setup_system() {
         fi
     fi
 
-    # hyprpm pacman hook — rebuild plugins after Hyprland upgrades
-    if command -v hyprpm &> /dev/null; then
-        local hook_src="$DOTFILES_DIR/etc/pacman.d/hooks/hyprpm.hook"
-        local hook_dst="/etc/pacman.d/hooks/hyprpm.hook"
-        if [[ -f "$hook_dst" ]] && sudo grep -q "su $USER -c" "$hook_dst" 2>/dev/null; then
-            echo -e "  ${GREEN}[configured]${NC} hyprpm pacman hook"
-        else
-            echo -n -e "  ${YELLOW}[available]${NC} Install pacman hook to rebuild hyprpm plugins after Hyprland upgrades? [y/N] "
-            if confirm; then
-                sed "s/__USER__/$USER/g" "$hook_src" | sudo install -Dm644 /dev/stdin "$hook_dst"
-                echo -e "  ${GREEN}[configured]${NC} hyprpm pacman hook"
-            else
-                echo -e "  ${YELLOW}[skipped]${NC} hyprpm pacman hook"
-            fi
-        fi
-    fi
-
-    # Hyprland launcher — sets NVIDIA/Wayland env then execs Hyprland's own
-    # watchdog (/usr/bin/start-hyprland). Must be named hypr-launch, NOT
-    # start-hyprland, or it shadows Hyprland's launcher on PATH.
-    local launch_src="$DOTFILES_DIR/scripts/hypr-launch"
-    local launch_dst="/usr/local/bin/hypr-launch"
-    if [[ -x "$launch_dst" ]] && cmp -s "$launch_src" "$launch_dst"; then
-        echo -e "  ${GREEN}[configured]${NC} hypr-launch launcher"
-    else
-        echo -n -e "  ${YELLOW}[available]${NC} Install Hyprland launcher to $launch_dst? [y/N] "
-        if confirm; then
-            sudo install -Dm755 "$launch_src" "$launch_dst"
-            # Remove the old same-named wrapper that shadowed /usr/bin/start-hyprland.
-            [[ -e /usr/local/bin/start-hyprland ]] && sudo rm -f /usr/local/bin/start-hyprland
-            echo -e "  ${GREEN}[configured]${NC} hypr-launch launcher"
-        else
-            echo -e "  ${YELLOW}[skipped]${NC} hypr-launch launcher"
-        fi
-    fi
-
     # Niri launcher: sets NVIDIA/Wayland env then runs niri-session. tty1 starts
-    # this one first and falls back to hypr-launch.
+    # it from .bash_profile.
     local niri_src="$DOTFILES_DIR/scripts/niri-launch"
     local niri_dst="/usr/local/bin/niri-launch"
     if [[ -x "$niri_dst" ]] && cmp -s "$niri_src" "$niri_dst"; then
@@ -251,9 +215,37 @@ setup_system() {
         fi
     fi
 
+    # Hold-to-talk dictation: Niri's bind starts Voxtype on F13, this service
+    # stops it when the key is let go.
+    if command -v voxtype &> /dev/null; then
+        local ptt_bin_src="$DOTFILES_DIR/usr/local/bin/dictation-release"
+        local ptt_bin_dst="/usr/local/bin/dictation-release"
+        local ptt_svc_src="$DOTFILES_DIR/etc/systemd/system/dictation-release@.service"
+        local ptt_svc_dst="/etc/systemd/system/dictation-release@.service"
+        local ptt_udev_src="$DOTFILES_DIR/etc/udev/rules.d/81-dictation-release.rules"
+        local ptt_udev_dst="/etc/udev/rules.d/81-dictation-release.rules"
+        if cmp -s "$ptt_bin_src" "$ptt_bin_dst" && cmp -s "$ptt_udev_src" "$ptt_udev_dst" \
+            && sed "s/__USER__/$USER/g" "$ptt_svc_src" | cmp -s - "$ptt_svc_dst"; then
+            echo -e "  ${GREEN}[configured]${NC} hold-to-talk dictation"
+        else
+            echo -n -e "  ${YELLOW}[available]${NC} Install the hold-to-talk key-release service for dictation? [y/N] "
+            if confirm; then
+                sudo install -Dm755 "$ptt_bin_src" "$ptt_bin_dst"
+                sed "s/__USER__/$USER/g" "$ptt_svc_src" | sudo install -Dm644 /dev/stdin "$ptt_svc_dst"
+                sudo install -Dm644 "$ptt_udev_src" "$ptt_udev_dst"
+                in_chroot || sudo systemctl daemon-reload
+                udev_reload
+                in_chroot || sudo udevadm trigger --action=change --subsystem-match=input
+                echo -e "  ${GREEN}[configured]${NC} hold-to-talk dictation"
+            else
+                echo -e "  ${YELLOW}[skipped]${NC} hold-to-talk dictation"
+            fi
+        fi
+    fi
+
     # NVIDIA app profile — the driver hoards VRAM freed by Wayland compositors
     # in a per-process reuse pool and never trims it (1-2GB/day of window
-    # churn). GLVidHeapReuseRatio=0 for Hyprland makes it return freed buffers
+    # churn). GLVidHeapReuseRatio=0 for Niri makes it return freed buffers
     # immediately. Read at compositor startup, so needs a session restart.
     if [[ -d /proc/driver/nvidia ]] || pacman -Q nvidia-utils &>/dev/null; then
         local nvprofile_src="$DOTFILES_DIR/etc/nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json"
@@ -261,7 +253,7 @@ setup_system() {
         if [[ -f "$nvprofile_dst" ]] && cmp -s "$nvprofile_src" "$nvprofile_dst"; then
             echo -e "  ${GREEN}[configured]${NC} NVIDIA VRAM buffer-pool profile"
         else
-            echo -n -e "  ${YELLOW}[available]${NC} Install NVIDIA profile to stop Hyprland VRAM hoarding? [y/N] "
+            echo -n -e "  ${YELLOW}[available]${NC} Install NVIDIA profile to stop Niri VRAM hoarding? [y/N] "
             if confirm; then
                 sudo install -Dm644 "$nvprofile_src" "$nvprofile_dst"
                 echo -e "  ${GREEN}[configured]${NC} NVIDIA VRAM buffer-pool profile"
@@ -385,11 +377,15 @@ setup_system() {
         fi
     fi
 
-    # Desktop headroom: pin user@.service (apps, agents, builds) off CPU core 0
-    # so Hyprland and the terminal always have a free core, let systemd-oomd
+    # Desktop headroom: pin the user's app and background slices (apps, agents,
+    # builds) off CPU core 0 so Niri and audio always have a free core, let systemd-oomd
     # monitor -.slice swap and user app/background slices, and enable SysRq keys.
     local headroom_src="$DOTFILES_DIR/etc/systemd/system/user@.service.d/50-desktop-headroom.conf"
     local headroom_dst="/etc/systemd/system/user@.service.d/50-desktop-headroom.conf"
+    local cores_app_src="$DOTFILES_DIR/etc/systemd/user/app.slice.d/50-desktop-headroom.conf"
+    local cores_app_dst="/etc/systemd/user/app.slice.d/50-desktop-headroom.conf"
+    local cores_bg_src="$DOTFILES_DIR/etc/systemd/user/background.slice.d/50-desktop-headroom.conf"
+    local cores_bg_dst="/etc/systemd/user/background.slice.d/50-desktop-headroom.conf"
     local oomd_root_src="$DOTFILES_DIR/etc/systemd/system/-.slice.d/50-oomd.conf"
     local oomd_root_dst="/etc/systemd/system/-.slice.d/50-oomd.conf"
     local oomd_app_src="$DOTFILES_DIR/etc/systemd/user/app.slice.d/50-oomd.conf"
@@ -399,6 +395,8 @@ setup_system() {
     local sysrq_src="$DOTFILES_DIR/etc/sysctl.d/90-sysrq.conf"
     local sysrq_dst="/etc/sysctl.d/90-sysrq.conf"
     if cmp -s "$headroom_src" "$headroom_dst" \
+        && cmp -s "$cores_app_src" "$cores_app_dst" \
+        && cmp -s "$cores_bg_src" "$cores_bg_dst" \
         && cmp -s "$oomd_root_src" "$oomd_root_dst" \
         && cmp -s "$oomd_app_src" "$oomd_app_dst" \
         && cmp -s "$oomd_bg_src" "$oomd_bg_dst" \
@@ -409,6 +407,8 @@ setup_system() {
         echo -n -e "  ${YELLOW}[available]${NC} Reserve CPU core 0 for the desktop, enable systemd-oomd and SysRq keys? [y/N] "
         if confirm; then
             sudo install -Dm644 "$headroom_src" "$headroom_dst"
+            sudo install -Dm644 "$cores_app_src" "$cores_app_dst"
+            sudo install -Dm644 "$cores_bg_src" "$cores_bg_dst"
             sudo install -Dm644 "$oomd_root_src" "$oomd_root_dst"
             sudo install -Dm644 "$oomd_app_src" "$oomd_app_dst"
             sudo install -Dm644 "$oomd_bg_src" "$oomd_bg_dst"
@@ -614,7 +614,7 @@ echo -e "${GREEN}Done!${NC}"
 
 # The bar and the key binds run the suite's apps by name, so without them the
 # desktop comes up with dead keys and empty pills. Say so here.
-if [[ "$ACTION" != "unstow" && " ${PACKAGES[*]} " =~ \ (gantry|hyprland)\  ]]; then
+if [[ "$ACTION" != "unstow" && " ${PACKAGES[*]} " =~ \ (gantry|niri)\  ]]; then
     missing=()
     for app in gantry tannoy rh yard waybill broker tablet logbook tender points coupler telegraph lineside layover daypress concourse timetable; do
         command -v "$app" &> /dev/null || missing+=("$app")
