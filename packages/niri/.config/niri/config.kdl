@@ -276,6 +276,15 @@ window-rule {
     open-on-workspace "6"
 }
 
+// The login apps open silently, so both halves stay on workspaces 1 and 2.
+window-rule {
+    match at-startup=true app-id=r#"^[Ss]lack$"#
+    match at-startup=true app-id=r#"^cz\.viceverse\.serein$"#
+    match at-startup=true app-id=r#"^com\.t3tools\.T3Code$"#
+    match at-startup=true app-id=r#"^io\.github\.nathanielinman\.Waybill$"#
+    open-focused false
+}
+
 // Startup-only silent placement for Chrome and Neovide.
 window-rule {
     match at-startup=true app-id=r#"^google-chrome$"#
