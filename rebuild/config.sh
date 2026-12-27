@@ -33,7 +33,9 @@
 nvidia-open nvidia-utils zram-generator snapper snap-pac sudo git stow bash-completion openssh cifs-utils}"
 
 # Every package in packages/ except these, which this machine does not use.
-: "${STOW_SKIP:=}"
+# lamproom-telegraph-bin installs /usr/share/dbus-1/services/io.github.nathanielinman.Telegraph.service,
+# so stowing packages/telegraph duplicates org.freedesktop.Notifications.
+: "${STOW_SKIP:=telegraph}"
 if [[ -z "${STOW_PACKAGES:-}" ]]; then
     STOW_PACKAGES=""
     for _p in "$(dirname "${BASH_SOURCE[0]}")"/../packages/*/; do
@@ -44,7 +46,7 @@ if [[ -z "${STOW_PACKAGES:-}" ]]; then
 fi
 
 : "${SYSTEM_UNITS:=systemd-networkd systemd-resolved systemd-timesyncd pcscd.socket bluetooth \
-cronie docker.socket fstrim.timer paccache.timer systemd-oomd \
+logrotate.timer docker.socket fstrim.timer paccache.timer systemd-oomd \
 snapper-timeline.timer snapper-cleanup.timer btrfs-scrub@-.timer btrfs-scrub@data.timer \
 fwupd-refresh.timer}"
 

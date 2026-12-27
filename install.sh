@@ -423,6 +423,23 @@ setup_system() {
         fi
     fi
 
+    # Allow user services bound to the LAN IP (waybill-serve, picture-disc-review)
+    # to start before systemd-networkd finishes DHCP on boot.
+    local nonlocal_src="$DOTFILES_DIR/etc/sysctl.d/99-nonlocal-bind.conf"
+    local nonlocal_dst="/etc/sysctl.d/99-nonlocal-bind.conf"
+    if cmp -s "$nonlocal_src" "$nonlocal_dst"; then
+        echo -e "  ${GREEN}[configured]${NC} nonlocal IP bind sysctl"
+    else
+        echo -n -e "  ${YELLOW}[available]${NC} Allow binding LAN IP before DHCP finishes (ip_nonlocal_bind)? [y/N] "
+        if confirm; then
+            sudo install -Dm644 "$nonlocal_src" "$nonlocal_dst"
+            in_chroot || sudo sysctl -q -p "$nonlocal_dst"
+            echo -e "  ${GREEN}[configured]${NC} nonlocal IP bind sysctl"
+        else
+            echo -e "  ${YELLOW}[skipped]${NC} nonlocal IP bind sysctl"
+        fi
+    fi
+
     # rime-umount.service — force-unmount the Rime CIFS share early on shutdown
     # so the kernel doesn't block ~180s on the unreachable server (shutdown hang).
     local rime_src="$DOTFILES_DIR/etc/systemd/system/rime-umount.service"

@@ -108,7 +108,14 @@ do_initramfs() {
 do_memory() {
     printf '[zram0]\nzram-size = ram / 4\n' > /etc/systemd/zram-generator.conf
     # /tmp is the scratch disk (see fstab); clean anything untouched for 7 days.
-    echo 'Q /tmp 1777 root root 7d' > /etc/tmpfiles.d/tmp.conf
+    # Also remove stale debug pipes/sockets and Chrome temp dirs at boot only.
+    cat > /etc/tmpfiles.d/tmp.conf <<'EOF'
+Q /tmp 1777 root root 7d
+R! /tmp/clr-debug-pipe-*
+R! /tmp/dotnet-diagnostic-*-socket
+R! /tmp/com.google.Chrome.*
+EOF
+    install -Dm644 "$SRC/etc/systemd/coredump.conf.d/50-size.conf" /etc/systemd/coredump.conf.d/50-size.conf
 }
 
 do_network() {
@@ -185,11 +192,8 @@ ExecStart=-/usr/bin/agetty --autologin $U --noclear %I \$TERM
 EOF
     echo 'export EDITOR=nvim' > /etc/profile.d/editor.sh
     ln -sf /usr/bin/nvim /usr/bin/vi
-    # No display manager, so PAM unlocks the GNOME keyring at tty login.
-    if ! grep -q pam_gnome_keyring /etc/pam.d/login; then
-        sed -i '/^auth\s\+include\s\+system-local-login/a auth       optional     pam_gnome_keyring.so' /etc/pam.d/login
-        sed -i '/^session\s\+include\s\+system-local-login/a session    optional     pam_gnome_keyring.so auto_start' /etc/pam.d/login
-    fi
+    # getty@tty1 autologins without a password, so PAM cannot unlock login.keyring;
+    # gnome-keyring-daemon.socket activates the passwordless default keyring instead.
     # /etc/hosts wins over DNS, so its block list works.
     sed -i 's/^hosts:.*/hosts: files mymachines resolve [!UNAVAIL=return] myhostname dns/' /etc/nsswitch.conf
     passwd -l root
@@ -247,6 +251,7 @@ do_units() {
         systemctl enable "$u" 2>&1 | grep -v '^Created symlink' || true
         systemctl is-enabled -q "$u" 2>/dev/null || bad+=("$u")
     done
+    install -Dm644 "$SRC/etc/systemd/system/bluetooth.service.d/10-dir-mode.conf" /etc/systemd/system/bluetooth.service.d/10-dir-mode.conf
     if (( ${#bad[@]} )); then
         followup "These units did not enable: ${bad[*]}. Check that their packages are installed, then \`sudo systemctl enable --now\` them."
     fi
@@ -288,7 +293,7 @@ step minor memory "zram and /tmp cleanup" do_memory
 step critical network "Wired network (systemd-networkd)" do_network
 step critical user "Create $U with all groups, password, sudo" do_user
 step critical home "Own ~/Sites, /data, /scratch; ~/.cache subvolume" do_home
-step minor login "tty1 autologin, editor, PAM keyring, nsswitch, lock root" do_login
+step minor login "tty1 autologin, editor, nsswitch, lock root" do_login
 step minor rime "Rime automount in fstab" do_rime
 step minor docker "Docker data root on scratch" do_docker
 step minor snapper "Snapper configs for /, /home and ~/Sites" do_snapper
