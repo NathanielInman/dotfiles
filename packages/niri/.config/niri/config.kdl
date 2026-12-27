@@ -159,6 +159,7 @@ spawn-at-startup "gsettings" "set" "org.gnome.desktop.interface" "color-scheme" 
 spawn-at-startup "gsettings" "set" "org.gnome.desktop.interface" "gtk-theme" "Nordic"
 spawn-at-startup "awww-daemon"
 spawn-sh-at-startup "sleep 1 && daypress apply"
+spawn-sh-at-startup "python3 ~/.config/niri/scripts/merciful-watcher.py"
 
 // Login GUI apps run in app.slice scopes matching autostart.lua.
 spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- google-chrome-stable"
@@ -170,7 +171,7 @@ spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.sl
 
 // Layer rules: blur only Lamproom bars, drawers, popups, and OSDs.
 layer-rule {
-    match namespace=r#"^(gantry|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|lineside|coupler|concourse|points|points-osd)$"#
+    match namespace=r#"^(gantry|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|lineside|coupler|concourse|points|points-osd|lamproom-polkit)$"#
     background-effect {
         blur true
     }
@@ -298,9 +299,9 @@ window-rule {
     open-on-workspace "10"
     open-focused false
 }
-// Note: Hyprland's rules.lua inspects /proc/<pid>/cmdline on window.open to
-// bring interactive runs of The Merciful Thing to the active workspace. Static
-// KDL rules cannot inspect argv, so every launch opens silently on workspace 10.
+// The Merciful Thing opens silently on workspace 10 first; merciful-watcher.py
+// inspects /proc/<pid>/cmdline (matching Hyprland's rules.lua window.open hook)
+// to move interactive runs to the focused workspace and fullscreen non-shot runs.
 window-rule {
     match app-id=r#"^The Merciful Thing$"#
     open-on-workspace "10"
