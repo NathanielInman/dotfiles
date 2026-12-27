@@ -276,10 +276,11 @@ window-rule {
     open-on-workspace "6"
 }
 
-// The login apps open silently, so both halves stay on workspaces 1 and 2.
+// The login apps on DP-3 open silently, so that half stays on workspace 1.
+// Not Serein: with open-focused false, niri 26.04 ignores its
+// open-on-workspace and it lands on workspace 2. Slack opens after it with
+// focus, which brings that half back to workspace 2.
 window-rule {
-    match at-startup=true app-id=r#"^[Ss]lack$"#
-    match at-startup=true app-id=r#"^cz\.viceverse\.serein$"#
     match at-startup=true app-id=r#"^com\.t3tools\.T3Code$"#
     match at-startup=true app-id=r#"^io\.github\.nathanielinman\.Waybill$"#
     open-focused false
