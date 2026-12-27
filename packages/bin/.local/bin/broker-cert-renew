@@ -18,5 +18,6 @@ broker exec CLOUDFLARE_FROSTY_DNS_TOKEN -- \
 		--dns cloudflare --dns.resolvers 1.1.1.1:53 -d broker.frosty.house \
 		--renew-days 30 --no-random-sleep --log.format text' _ "$dir"
 
-# waybill serve shares the certificate and reads it only when it starts.
+# waybill serve and switchyard serve share the certificate and read it only at start.
 systemctl --user try-restart waybill-serve.service
+systemctl --user try-restart switchyard-serve.service

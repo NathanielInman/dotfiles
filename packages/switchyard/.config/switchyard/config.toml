@@ -185,3 +185,10 @@ name = "deck"
 ssh = ["broker", "exec", "YARD_LINK_KEY", "--", "yard-ssh"]
 host = "deck@192.168.1.132"
 yard = "/home/deck/.local/bin/yard"
+
+[phone]
+# Read-only viewer server for the Android app, sharing broker's TLS cert.
+listen = "192.168.1.55:8447"
+url = "https://broker.frosty.house:8447"
+cert = "~/.local/share/lego/certificates/broker.frosty.house.crt"
+key = "~/.local/share/lego/certificates/broker.frosty.house.key"
