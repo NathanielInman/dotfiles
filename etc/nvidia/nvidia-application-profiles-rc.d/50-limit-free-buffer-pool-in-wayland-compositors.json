@@ -3,7 +3,7 @@
         {
             "pattern": {
                 "feature": "procname",
-                "matches": "Hyprland"
+                "matches": "niri"
             },
             "profile": "Limit Free Buffer Pool On Wayland Compositors"
         }
