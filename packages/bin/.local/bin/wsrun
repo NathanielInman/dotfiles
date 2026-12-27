@@ -26,16 +26,18 @@ Compositor backends (auto-detected):
     Requires `swaymsg` and `jq`.
   Niri (NIRI_SOCKET)
     Subscribes to `niri msg --json event-stream`, moves windows matching the
-    spawned PID (or its descendants) with `move-window-to-workspace --focus
-    false`, and restores prior focus if it shifted. Requires `niri` and `jq`.
+    spawned PID (or its descendants) without focus, and restores prior focus
+    if it shifted. Requires `niri`, `jq` and `python3`.
 
 Niri caveats:
+  - X11 windows all belong to xwayland-satellite, so they are matched through
+    the X server (_NET_WM_PID by WM_CLASS). Requires `python3` and libX11.
   - Niri has no per-spawn rule to place a window before its first frame, so a
     window may briefly appear on the active workspace before moving. For
     permanent zero-flash routing, add a static `window-rule` with
     `open-on-workspace` and `open-focused false` to ~/.config/niri/config.kdl.
-  - Numeric workspaces target the Nth workspace on the focused output (clamped
-    by Niri to the last workspace); named workspaces match by name.
+  - A workspace named <workspace> wins; otherwise a number is the Nth workspace
+    on the focused output (clamped by Niri to the last one).
   - Single-instance apps that hand off to an already-running daemon PID will
     not match the spawned PID tree.
 
@@ -185,6 +187,88 @@ is_pid_in_tree() {
     cur="$ppid"
     hops=$((hops + 1))
   done
+  return 1
+}
+
+# Prints the PIDs (_NET_WM_PID) of the X11 windows whose WM_CLASS holds $1.
+x11_pids_of_class() {
+  python3 - "$1" 2>/dev/null <<'PY'
+import ctypes as C, sys
+x = C.CDLL("libX11.so.6")
+x.XOpenDisplay.restype = C.c_void_p
+x.XDefaultRootWindow.restype = x.XInternAtom.restype = C.c_ulong
+ignore = C.CFUNCTYPE(C.c_int, C.c_void_p, C.c_void_p)(lambda d, e: 0)
+x.XSetErrorHandler(ignore)  # windows may close while we look
+raw = x.XOpenDisplay(None)
+if not raw:
+    sys.exit(1)
+d = C.c_void_p(raw)
+pid_atom = x.XInternAtom(d, b"_NET_WM_PID", 0)
+class_atom = x.XInternAtom(d, b"WM_CLASS", 0)
+
+def prop(win, atom):
+    kind, fmt = C.c_ulong(), C.c_int()
+    count, left, data = C.c_ulong(), C.c_ulong(), C.c_void_p()
+    x.XGetWindowProperty(d, C.c_ulong(win), C.c_ulong(atom), C.c_long(0), C.c_long(256), 0,
+                         C.c_ulong(0), C.byref(kind), C.byref(fmt), C.byref(count),
+                         C.byref(left), C.byref(data))
+    if not data.value or not count.value:
+        return None
+    if fmt.value == 32:
+        return C.cast(data, C.POINTER(C.c_ulong))[0]
+    return C.string_at(data.value, count.value)
+
+root, parent = C.c_ulong(), C.c_ulong()
+kids, n = C.POINTER(C.c_ulong)(), C.c_uint()
+x.XQueryTree(d, C.c_ulong(x.XDefaultRootWindow(d)), C.byref(root), C.byref(parent),
+             C.byref(kids), C.byref(n))
+want = sys.argv[1].encode()
+for i in range(n.value):
+    names = prop(kids[i], class_atom)
+    if names and want in names.split(b"\0"):
+        pid = prop(kids[i], pid_atom)
+        if pid:
+            print(pid)
+PY
+}
+
+# Moves niri window $1 to workspace $2 without focus. A name wins over an index:
+# `niri msg action` reads "10" as the tenth workspace on the output, never as
+# the one named "10", so this speaks to the socket.
+niri_move_window() {
+  python3 - "$1" "$2" <<'PY'
+import json, os, socket, sys
+
+def ask(request):
+    with socket.socket(socket.AF_UNIX) as s:
+        s.settimeout(3)
+        s.connect(os.environ["NIRI_SOCKET"])
+        s.sendall(json.dumps(request).encode() + b"\n")
+        return json.loads(s.makefile().readline())
+
+window, target = int(sys.argv[1]), sys.argv[2]
+spaces = ask("Workspaces")["Ok"]["Workspaces"]
+named = next((w["id"] for w in spaces if w["name"] == target), None)
+if named is not None:
+    to = {"Id": named}
+elif target.isdigit():
+    to = {"Index": int(target)}
+else:
+    to = {"Name": target}
+ask({"Action": {"MoveWindowToWorkspace": {"window_id": window, "reference": to, "focus": False}}})
+PY
+}
+
+# Whether a niri window (its PID and app-id) comes from the tree under $3.
+niri_window_in_tree() {
+  local win_pid="$1" app_id="$2" target="$3" comm="" pid
+  is_pid_in_tree "$win_pid" "$target" && return 0
+  [[ -n "$app_id" && -r "/proc/$win_pid/comm" ]] || return 1
+  read -r comm <"/proc/$win_pid/comm" || return 1
+  [[ "$comm" == xwayland-satel* ]] || return 1
+  while read -r pid; do
+    is_pid_in_tree "$pid" "$target" && return 0
+  done < <(x11_pids_of_class "$app_id")
   return 1
 }
 
@@ -447,7 +531,7 @@ run_niri() {
 
   # Niri has no per-spawn rule to map a window silently on another workspace
   # before first map. Watch event-stream for windows belonging to the spawned
-  # PID tree, move them with --focus false, and restore prior focus if needed.
+  # PID tree, move them without focus, and restore prior focus if needed.
   local prev_win_id prev_ws tmpdir child_pid p1 p2 reader_pid rc
   prev_win_id="$(niri msg --json focused-window 2>/dev/null | jq -r '.id // empty' || true)"
   prev_ws="$(niri msg --json workspaces 2>/dev/null | jq -r '.[] | select(.is_focused == true) | (.name // .idx) // empty' | head -1 || true)"
@@ -475,18 +559,18 @@ run_niri() {
   p1=$!
 
   (
-    exec jq --unbuffered -r '(if .WindowOpenedOrChanged then [.WindowOpenedOrChanged.window] elif .WindowsChanged then .WindowsChanged.windows else [] end)[] | "\(.id // "")\t\(.pid // "")\t\(.is_focused // false)"' <"$tmpdir/raw" >"$tmpdir/parsed" 2>/dev/null
+    exec jq --unbuffered -r '(if .WindowOpenedOrChanged then [.WindowOpenedOrChanged.window] elif .WindowsChanged then .WindowsChanged.windows else [] end)[] | "\(.id // "")\t\(.pid // "")\t\(.is_focused // false)\t\(.app_id // "")"' <"$tmpdir/raw" >"$tmpdir/parsed" 2>/dev/null
   ) </dev/null >/dev/null 2>&1 &
   p2=$!
 
   (
     declare -A moved=()
-    while IFS=$'\t' read -r wid win_pid was_focused; do
+    while IFS=$'\t' read -r wid win_pid was_focused app_id; do
       [[ -n "$wid" && -n "$win_pid" ]] || continue
       [[ -n "${moved[$wid]+x}" ]] && continue
-      if is_pid_in_tree "$win_pid" "$child_pid"; then
+      if niri_window_in_tree "$win_pid" "$app_id" "$child_pid"; then
         moved["$wid"]=1
-        niri msg action move-window-to-workspace --window-id "$wid" --focus false "$WS" >/dev/null 2>&1 || true
+        niri_move_window "$wid" "$WS" >/dev/null 2>&1 || true
         if [[ "$was_focused" == "true" ]]; then
           if [[ -n "$prev_win_id" && "$prev_win_id" != "$wid" ]]; then
             niri msg action focus-window --id "$prev_win_id" >/dev/null 2>&1 || true
