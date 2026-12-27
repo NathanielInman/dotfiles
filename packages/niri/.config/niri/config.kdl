@@ -1,4 +1,4 @@
-// Niri configuration (ported from packages/hyprland/.config/hypr/*.lua).
+// Niri configuration.
 // Colors use the Nord palette:
 //   nord0  #2e3440   nord3  #4c566a   nord4  #d8dee9
 //   nord9  #81a1c1   nord11 #bf616a
@@ -35,9 +35,8 @@ environment {
 
 // Outputs: Samsung Odyssey G9 in PBP mode, left half on DP-3, right half on DP-2.
 // Any output not listed here automatically lights up at its preferred mode.
-// Note: Hyprland's relink.lua works around G9 PBP standby link drops where
-// re-added halves come back lit. Niri has no Lua monitor.added hook; monitor
-// standby behavior under Niri should be checked if switching full-time.
+// The G9 drops both links in standby and comes back about two seconds later.
+// Layover blacks the screen out instead of using standby, so it stays linked.
 output "DP-3" {
     mode "2560x1440@59.951"
     scale 1
@@ -92,13 +91,19 @@ input {
         repeat-rate 50
     }
 
-    // Matches follow_mouse = 1 + follow_focus = false in Hyprland.
+    // Focus follows the mouse but never scrolls the view.
     focus-follows-mouse max-scroll-amount="0%"
 }
 
 layout {
-    // Hyprland uses gaps_in = 4 per side (8px between adjacent windows).
+    // 8 px between windows, 4 px at the screen edges.
     gaps 8
+    struts {
+        left -4
+        right -4
+        top -4
+        bottom -4
+    }
     center-focused-column "never"
 
     default-column-width { proportion 0.5; }
@@ -126,16 +131,65 @@ layout {
         urgent-color "#bf616a"   // nord11
     }
 
+    // A thin dark edge that lifts windows off the wallpaper.
+    shadow {
+        on
+        softness 4
+        spread 0
+        offset x=0 y=0
+        color "#1a1a1aee"
+    }
+
     background-color "#2e3440" // nord0
 }
 
-// Keep Niri's smooth default animations, tuned slightly snappier.
+// Everything moves for 400 ms on the CSS "ease" curve. Windows grow out of
+// their center and shrink back into it; Niri's own open starts at half size.
 animations {
-    slowdown 0.85
+    workspace-switch {
+        duration-ms 400
+        curve "cubic-bezier" 0.25 0.1 0.25 1.0
+    }
+    horizontal-view-movement {
+        duration-ms 400
+        curve "cubic-bezier" 0.25 0.1 0.25 1.0
+    }
+    window-movement {
+        duration-ms 400
+        curve "cubic-bezier" 0.25 0.1 0.25 1.0
+    }
+    window-resize {
+        duration-ms 400
+        curve "cubic-bezier" 0.25 0.1 0.25 1.0
+    }
+    window-open {
+        duration-ms 400
+        curve "cubic-bezier" 0.25 0.1 0.25 1.0
+        custom-shader r"
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                float scale = max(0.001, niri_clamped_progress);
+                vec3 c = vec3((coords_geo.xy - vec2(0.5)) / scale + vec2(0.5), 1.0);
+                vec3 t = niri_geo_to_tex * c;
+                return texture2D(niri_tex, t.st) * niri_clamped_progress;
+            }
+        "
+    }
+    window-close {
+        duration-ms 400
+        curve "cubic-bezier" 0.25 0.1 0.25 1.0
+        custom-shader r"
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                float left = 1.0 - niri_clamped_progress;
+                float scale = max(0.001, left);
+                vec3 c = vec3((coords_geo.xy - vec2(0.5)) / scale + vec2(0.5), 1.0);
+                vec3 t = niri_geo_to_tex * c;
+                return texture2D(niri_tex, t.st) * left;
+            }
+        "
+    }
 }
 
-// Global blur parameters (niri 26.04+). Applied only to Lamproom layer
-// surfaces via layer-rule below; regular windows stay unblurred so Slack's
+// Blur strength, for the layer-rule below. Windows stay unblurred so Slack's
 // GTK menus never get a halo.
 blur {
     passes 2
@@ -152,8 +206,7 @@ recent-windows {
 // Autostart: niri-session already imports the login environment, updates D-Bus,
 // and starts graphical-session.target, which brings up all enabled Lamproom
 // user services (gantry, concourse, coupler, layover, lineside,
-// lamproom-polkit, points, telegraph, voxtype). Do not start
-// hyprland-session.target here.
+// lamproom-polkit, points, telegraph, voxtype).
 
 spawn-at-startup "gsettings" "set" "org.gnome.desktop.interface" "color-scheme" "prefer-dark"
 spawn-at-startup "gsettings" "set" "org.gnome.desktop.interface" "gtk-theme" "Nordic"
@@ -161,7 +214,7 @@ spawn-at-startup "awww-daemon"
 spawn-sh-at-startup "sleep 1 && daypress apply"
 spawn-sh-at-startup "python3 ~/.config/niri/scripts/merciful-watcher.py"
 
-// Login GUI apps run in app.slice scopes matching autostart.lua.
+// Login GUI apps run in app.slice scopes.
 spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- google-chrome-stable"
 spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- slack"
 spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- serein"
@@ -169,19 +222,17 @@ spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.sl
 spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- ~/.config/niri/scripts/neovide-autostart.sh --dir ~/Sites/notes --listen nvim-notes.sock"
 spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- waybill-board"
 
-// Layer rules: blur only Lamproom bars, drawers, popups, and OSDs.
+// Blur only the bar. Drawers, pop-ups and Concourse cover more than their panel
+// with a see-through layer, and Niri blurs a layer's whole area (it has no
+// ignore_alpha), so a drawer with blur hides every window behind it.
 layer-rule {
-    match namespace=r#"^(gantry|roundhouse|switchyard|broker-board|tannoy|timetable|layover|waybill|tablet|logbook|daypress|tender|telegraph|telegraph-popups|lineside|coupler|concourse|points|points-osd|lamproom-polkit)$"#
+    match namespace="^gantry$"
     background-effect {
         blur true
     }
 }
 
-// Note: lineside-picker uses no_anim in Hyprland so the frozen screenshot
-// appears immediately. Niri does not expose a per-layer-rule no-anim option;
-// layer surfaces already map without fade animation in Niri.
-
-// Window rules: global corner rounding matching Hyprland decoration.rounding = 6.
+// Window rules: global corner rounding.
 window-rule {
     geometry-corner-radius 6
     clip-to-geometry true
@@ -191,7 +242,6 @@ window-rule {
 window-rule {
     match app-id=r#"^pavucontrol$"#
     match app-id=r#"^blueman-manager$"#
-    match app-id=r#"^hyprland-share-picker$"#
     open-floating true
 }
 
@@ -310,7 +360,7 @@ window-rule {
     open-focused false
 }
 // The Merciful Thing opens silently on workspace 10 first; merciful-watcher.py
-// inspects /proc/<pid>/cmdline (matching Hyprland's rules.lua window.open hook)
+// inspects /proc/<pid>/cmdline
 // to move interactive runs to the focused workspace and fullscreen non-shot runs.
 window-rule {
     match app-id=r#"^The Merciful Thing$"#
@@ -341,10 +391,11 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
     Alt+Tab hotkey-overlay-title="Switch windows: concourse" { spawn "concourse" "toggle" "windows" "--alt-tab"; }
 
-    // Dictation (code:191 = FK13 / XF86Tools) and meeting recording (code:192 = FK14 / XF86Launch5).
-    // Niri lacks key-release binds, so XF86Tools toggles recording here.
-    // For hold-to-talk under Niri, enable voxtype's evdev hotkey in ~/.config/voxtype/config.toml.
-    XF86Tools hotkey-overlay-title="Dictation toggle: voxtype" { spawn "voxtype" "record" "toggle"; }
+    // Dictation (code:191 = F13 / XF86Tools) and meeting recording (code:192 = F14 / XF86Launch5).
+    // Hold to talk: Niri 26.04 has no key-release binds, so letting go is caught by
+    // dictation-release@.service (docs/system-files.md). The next Niri release has
+    // press {} and release {} blocks that can replace it.
+    XF86Tools repeat=false hotkey-overlay-title="Dictation, hold to talk: voxtype" { spawn "voxtype" "record" "start"; }
     XF86Launch5 hotkey-overlay-title="Toggle meeting recording: logbook" { spawn "logbook" "toggle" "meeting"; }
     Shift+XF86Launch5 hotkey-overlay-title="Mark meeting moment: logbook" { spawn "logbook" "mark"; }
 
