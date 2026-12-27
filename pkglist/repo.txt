@@ -68,10 +68,9 @@ gvfs
 gvfs-smb
 headsetcontrol
 hyprland
-hyprlock
-hyprpolkitagent
 icoutils
 imagemagick
+iw
 jdk-openjdk
 jdk21-openjdk
 jq
@@ -89,6 +88,7 @@ limine
 linux
 linux-firmware
 linux-headers
+logrotate
 man-db
 maven
 mingw-w64-gcc
@@ -127,6 +127,7 @@ qt5-wayland
 qt6-multimedia-ffmpeg
 qt6-wayland
 restic
+retroarch
 ripgrep
 rsync
 rtkit
@@ -170,6 +171,7 @@ wget
 wine
 wine-mono
 wireplumber
+wireshark-cli
 wl-clipboard
 wtype
 xdg-desktop-portal-hyprland
