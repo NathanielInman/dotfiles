@@ -96,6 +96,7 @@ mpv
 nasm
 neovide
 neovim
+niri
 nodejs
 noto-fonts
 noto-fonts-emoji
@@ -178,6 +179,7 @@ xdg-desktop-portal-hyprland
 xdg-user-dirs
 xdg-utils
 xorg-server-xvfb
+xwayland-satellite
 yubikey-manager
 zoxide
 zram-generator
