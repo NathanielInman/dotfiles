@@ -74,3 +74,14 @@ target = "web"
 confirm = "hold"
 heavy = true
 errors = ["godot", "typescript", "generic"]
+
+# Coterie: tests, a web export and the Worker upload.
+[task.coterie-web]
+label = "coterie → web"
+description = "coterie.twinspear.com"
+dir = "~/Sites/coterie"
+steps = ["make deploy"]
+target = "web"
+confirm = "hold"
+heavy = true
+errors = ["godot", "typescript", "generic"]
