@@ -1,0 +1,18 @@
+# Stops Voxtype when F13 is let go (instance = the keyboard, e.g. @event19).
+# /etc/udev/rules.d/81-dictation-release.rules starts it for the Voyager.
+# install.sh -s fills in the user.
+[Unit]
+Description=Hold-to-talk release for dictation on %i
+BindsTo=dev-input-%i.device
+After=dev-input-%i.device
+
+[Service]
+User=__USER__
+# Opened by systemd, so the user needs no access to /dev/input.
+StandardInput=file:/dev/input/%i
+ExecStart=/usr/local/bin/dictation-release
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=full
+RestrictAddressFamilies=AF_UNIX

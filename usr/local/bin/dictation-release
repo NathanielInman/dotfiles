@@ -1,0 +1,69 @@
+#!/usr/bin/python3
+"""Stop Voxtype when the dictation key (F13) is let go.
+
+Niri 26.04 has no binds that run on key release, so its XF86Tools bind starts
+the recording and this stops it. systemd opens the keyboard and passes it in as
+stdin (dictation-release@.service), so neither this nor anything else run by the
+user needs the input group. The kernel mask set below means F13 is the only key
+this process is ever sent.
+
+The next Niri release has press {} and release {} binds: use those then, and
+delete this, its unit and its udev rule.
+"""
+
+import ctypes
+import fcntl
+import os
+import struct
+import subprocess
+import time
+
+FD = 0
+EV_KEY = 0x01
+KEY_F13 = 183
+RELEASED = 0
+EVIOCSMASK = 0x40104593  # _IOW('E', 0x93, struct input_mask)
+EVENT = struct.Struct("llHHi")
+RUNTIME = f"/run/user/{os.getuid()}"
+
+
+def allow_only(kind, code, size=96):
+    """Drop every event of this type but one. Type 0 filters the types."""
+    bits = (ctypes.c_ubyte * size)()
+    bits[code // 8] = 1 << (code % 8)
+    mask = struct.pack("IIQ", kind, size, ctypes.addressof(bits))
+    fcntl.ioctl(FD, EVIOCSMASK, mask)
+
+
+def recording():
+    try:
+        with open(f"{RUNTIME}/voxtype/state") as f:
+            return f.read().strip() == "recording"
+    except OSError:
+        return False
+
+
+def stop():
+    # On a quick tap the release can get here before Niri's bind has started
+    # the recording. With the screen locked the bind never runs, so give up.
+    deadline = time.monotonic() + 0.5
+    while not recording():
+        if time.monotonic() > deadline:
+            return
+        time.sleep(0.01)
+    subprocess.run(["/usr/bin/voxtype", "record", "stop"],
+                   env={**os.environ, "XDG_RUNTIME_DIR": RUNTIME}, check=False)
+
+
+allow_only(0, EV_KEY)
+allow_only(EV_KEY, KEY_F13)
+while True:
+    try:
+        data = os.read(FD, EVENT.size * 16)
+    except OSError:
+        break  # unplugged; udev starts a new instance when it is back
+    if not data:
+        break
+    for _, _, kind, code, value in EVENT.iter_unpack(data):
+        if (kind, code, value) == (EV_KEY, KEY_F13, RELEASED):
+            stop()
