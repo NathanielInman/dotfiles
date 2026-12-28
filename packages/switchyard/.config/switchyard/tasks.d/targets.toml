@@ -75,6 +75,17 @@ confirm = "hold"
 heavy = true
 errors = ["godot", "typescript", "generic"]
 
+# Jackpot Science: tests, a web export, D1 migrations and the Worker upload.
+[task.jackpot-web]
+label = "jackpot → web"
+description = "jackpot.twinspear.com"
+dir = "~/Sites/jackpot-science-godot"
+steps = ["make deploy"]
+target = "web"
+confirm = "hold"
+heavy = true
+errors = ["godot", "typescript", "generic"]
+
 [task.bulwark-web]
 label = "bulwark → web"
 description = "bulwark.twinspear.com"
