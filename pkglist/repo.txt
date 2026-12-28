@@ -122,6 +122,7 @@ pnpm
 poppler-glib
 python-pip
 python-pipx
+qemu-user
 qrencode
 qt5-wayland
 qt6-multimedia-ffmpeg
