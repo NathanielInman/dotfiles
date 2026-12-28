@@ -3,16 +3,12 @@
    The drawers keep the bar's font. */
 window.drawer { font-family: "PragmataPro Liga", monospace; }
 
-/* An open drawer's scrim blurs the whole screen behind it (Niri 26.04,
-   GTK 4.22 or newer). Because the scrim covers the full surface from the
-   first frame, the panel can sit at 0.85 immediately without waiting for
-   its unfold to finish. 0.85 keeps every Nord text color at 4.5:1 over a
-   white window. The scrim class is on only while a drawer is open, so
-   scrim = "off" leaves both the screen and panels unblurred. */
-window.drawer.scrim {
-  backdrop-filter: blur(20px);
-}
-
+/* Niri blurs the full screen behind each open drawer via a layer-rule in
+   ~/.config/niri/config.kdl rather than GTK backdrop-filter (GTK 4's
+   Vulkan renderer runs an extra full-screen backdrop pass every frame of
+   the spring unfold, dropping the animation to ~30 fps). With the
+   compositor blurring from frame 1, the panel sits at 0.85 right away.
+   0.85 keeps every Nord text color at 4.5:1 over a white window. */
 window.drawer.scrim .panel {
   background: alpha(@ba_menu, 0.85);
 }

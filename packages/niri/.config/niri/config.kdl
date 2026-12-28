@@ -222,9 +222,7 @@ spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.sl
 spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- ~/.config/niri/scripts/neovide-autostart.sh --dir ~/Sites/notes --listen nvim-notes.sock"
 spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- waybill-board"
 
-// Blur the bar. Non-bar layers stay unblurred by default so pop-ups and OSDs
-// never blur the screen behind them; the bar-anchor drawers ask for scrim blur
-// themselves through GTK backdrop-filter (~/.config/bar-anchor/style.css).
+// Blur the bar (with default xray wallpaper blur).
 layer-rule {
     match namespace="^gantry$"
     background-effect {
@@ -232,8 +230,8 @@ layer-rule {
     }
 }
 
-// Blur the windows behind every non-bar layer that asks for blur; by default
-// Niri would show the wallpaper through them.
+// Any non-bar layer that asks for blur via ext-background-effect blurs the
+// windows behind it rather than showing the wallpaper through.
 layer-rule {
     exclude namespace="^gantry$"
     background-effect {
@@ -241,11 +239,13 @@ layer-rule {
     }
 }
 
-// Signal Box (broker-board) renders in WebKitGTK rather than bar-anchor GTK,
-// and maps its layer surface only while open, so Niri handles its scrim blur
-// directly here.
+// Blur the windows behind every open drawer's scrim. Handled in Niri instead
+// of GTK backdrop-filter because GTK 4's Vulkan renderer runs a full-screen
+// backdrop pass every frame while a drawer unfolds, dropping the animation
+// to ~30 fps. Anchored so pop-ups, pickers, OSDs, and lamproom-polkit stay
+// unblurred.
 layer-rule {
-    match namespace="^broker-board$"
+    match namespace="^(broker-board|concourse|coupler|daypress|lamproom|layover|lineside|logbook|points|roundhouse|switchyard|tablet|tannoy|telegraph|tender|timetable|waybill)$"
     background-effect {
         blur true
         xray false
