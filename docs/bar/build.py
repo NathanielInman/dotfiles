@@ -459,8 +459,9 @@ def readme() -> str:
 
 
 def pictures() -> dict[Path, str]:
-    """Every generated picture, by path."""
-    out = {OUT / "hero.svg": hero()}
+    """Every generated picture, by path, and the bar's module list, which
+    suite.screenshot reads at the commit that last retook desktop.png."""
+    out = {OUT / "hero.svg": hero(), suite.MODULES: suite.modules_text(CONFIG)}
     for m in own_widgets():
         s = strip(m)
         if s:

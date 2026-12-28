@@ -362,49 +362,30 @@ def flatten(config: dict, names: list[str]) -> list[str]:
     return out
 
 
-def _parse_jsonc(s: str):
-    import json
-    out, i, in_str = [], 0, False
-    while i < len(s):
-        c = s[i]
-        if in_str:
-            out.append(c)
-            if c == "\\":
-                out.append(s[i + 1])
-                i += 1
-            elif c == '"':
-                in_str = False
-        elif c == '"':
-            in_str = True
-            out.append(c)
-        elif s.startswith("//", i):
-            i = s.find("\n", i)
-            if i < 0:
-                break
-            continue
-        elif s.startswith("/*", i):
-            i = s.find("*/", i) + 2
-            continue
-        else:
-            out.append(c)
-        i += 1
-    text = re.sub(r",(\s*[}\]])", r"\1", "".join(out))
-    data = json.loads(text)
-    return data[0] if isinstance(data, list) else data
+MODULES = ROOT / "Pictures/bar/modules.txt"
+
+
+def modules_text(config: dict) -> str:
+    """The bar's right-hand modules, one per line, groups opened up."""
+    return "".join(f"{m}\n" for m in flatten(config, config.get("modules-right", [])))
 
 
 def screenshot(modules: list[str]) -> str | None:
-    """Pictures/desktop.png shows the bar as it was when it was committed."""
+    """Pictures/desktop.png shows the bar as it was when it was committed:
+    the modules.txt of that commit, or the first one written after it."""
     def git(*args):
         return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True).stdout
     sha = git("log", "-1", "--format=%H", "--", "Pictures/desktop.png").strip()
     if not sha:
         return None
-    raw = git("show", f"{sha}:packages/waybar/.config/waybar/config.jsonc")
+    rel = str(MODULES.relative_to(ROOT))
+    raw = git("show", f"{sha}:{rel}")
+    if not raw.strip():
+        later = git("log", "--reverse", "--format=%H", f"{sha}..HEAD", "--", rel).split()
+        raw = git("show", f"{later[0]}:{rel}") if later else ""
     if not raw.strip():
         return None
-    then = _parse_jsonc(raw)
-    was = set(flatten(then, then.get("modules-right", [])))
+    was = set(raw.split())
     added = [m for m in modules if "#" not in m and m not in was]
     if added:
         return (f"Pictures/desktop.png predates {listing(added)} in the bar; "
