@@ -387,6 +387,15 @@ window-rule {
     open-on-workspace "10"
     open-focused false
 }
+// A nested niri (winit backend) is only ever a staged desktop for screenshots.
+// Fullscreen from the first configure: on a hidden workspace it never redraws,
+// so it can't take a new size later.
+window-rule {
+    match app-id=r#"^niri$"#
+    open-on-workspace "10"
+    open-focused false
+    open-fullscreen true
+}
 
 binds {
     // Applications
