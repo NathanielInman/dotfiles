@@ -34,8 +34,8 @@ My Arch Linux desktop: Niri, Gantry, kitty, bash and Neovim, and the programs I 
 - **[Field notes](#field-notes)** for the problems real hardware threw at it, so you don't lose the evening I did.
 
 <p align="center">
-  <img src="Pictures/desktop.png" width="100%" alt="A real screenshot of the desktop: Neovide split between a Godot shader and a Makefile, kitty showing fastfetch, and the Roundhouse drawer open over the bar with CPU, GPU, memory, pressure, network, audio devices and memory by app. The bar shows workspaces and window title on the left and Tannoy, the lamps pill (Roundhouse, Switchyard, Waybill, Broker, Tablet, Logbook and Layover), audio and mouse battery, the closed desk drawer arrow, Timetable, tray icons and clock on the right.">
-  <br><sub>The real thing: Neovide on a Godot shader and a Makefile, kitty showing fastfetch, and the Roundhouse drawer open over the bar.</sub>
+  <img src="Pictures/desktop.png" width="100%" alt="A real screenshot of the desktop on niri: Neovide on Telegraph's desk.rs, with kitty showing fastfetch and Telegraph's git log stacked beside it, all blurred behind the scrim of the Roundhouse drawer, open over its lamp on the Machine tab: meters for CPU, CPU temperature, GPU, memory, disk wait and network, the last minute of CPU temperature, CPU by app, and a heads-up that the CPU is at its limit, mostly from a picture-disc build that yields. The Gantry bar shows the Concourse search, the workspace tape and the window title on the left; on the right, Tannoy's now playing, the lamps pill with Roundhouse lit red, Points' volume on Desk and Coupler's battery, Telegraph's bell with its unread count and Lineside's camera, the quiet-lamps arrow, then Timetable and the clock.">
+  <br><sub>The real thing on niri: Neovide, fastfetch and a git log behind the Roundhouse drawer's blurred scrim, open from its lamp in the Gantry bar.</sub>
 </p>
 
 ## Quick start
