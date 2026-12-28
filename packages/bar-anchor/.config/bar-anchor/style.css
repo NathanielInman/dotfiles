@@ -3,14 +3,16 @@
    The drawers keep the bar's font. */
 window.drawer { font-family: "PragmataPro Liga", monospace; }
 
-/* An open drawer's panel is glass: GTK hands its rounded shape to the
-   compositor, which blurs only that (Niri 26.04, GTK 4.22 or newer). GTK
-   names no shape while the panel unfolds, so it stays solid for up to 0.6 s;
-   see-through any sooner, it shows sharp text behind it. 0.85 keeps every
-   Nord text color at 4.5:1 over a white window. The scrim class is on only
-   while a drawer is open, so scrim = "off" leaves panels solid. */
+/* An open drawer's scrim blurs the whole screen behind it (Niri 26.04,
+   GTK 4.22 or newer). Because the scrim covers the full surface from the
+   first frame, the panel can sit at 0.85 immediately without waiting for
+   its unfold to finish. 0.85 keeps every Nord text color at 4.5:1 over a
+   white window. The scrim class is on only while a drawer is open, so
+   scrim = "off" leaves both the screen and panels unblurred. */
+window.drawer.scrim {
+  backdrop-filter: blur(20px);
+}
+
 window.drawer.scrim .panel {
   background: alpha(@ba_menu, 0.85);
-  backdrop-filter: blur(20px);
-  transition: background-color 250ms ease-out 700ms;
 }
