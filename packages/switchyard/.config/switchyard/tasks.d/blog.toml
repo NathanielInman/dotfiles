@@ -1,0 +1,15 @@
+# Daily Audible listening log sync for nathanielinman.com.
+
+[defaults]
+tags = ["scheduled"]
+dir = "~/Sites/blog"
+notify = "failure"
+
+[task.blog-audible-sync]
+label = "blog audible sync"
+description = "sync Audible library and wax-seal ratings into data/books.yaml and push"
+steps = ["./scripts/sync-audible.py sync --commit --push"]
+schedule = "04:00"
+catch_up = true
+timeout = "5m"
+errors = ["python", "generic"]
