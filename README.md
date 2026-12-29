@@ -409,6 +409,7 @@ How the apps are wired into this setup, beyond their own install:
 | | `paru` | AUR helper config: removes build-only dependencies after each install, and adds the repo the suite installs from |
 | | `t3code` | T3 Code color theme |
 | Companions | `bar-anchor` | The bar's font and glass panel for every drawer in the suite |
+| | `lamproom` | Session profiles, output settling, security, and login apps for `lamproom-session` |
 | | `roundhouse` | Config for the Roundhouse drawer |
 | | `switchyard` | Tasks for the Switchyard board |
 | | `waybill` | Which tags need my hands, and the projects Waybill's lint knows |

@@ -1,0 +1,61 @@
+compositor = "niri"
+default_profile = "desk"
+gpu = "auto"
+
+[outputs]
+# Samsung Odyssey G9 in PBP mode presents DP-3 and DP-2.
+expected_min = 2
+settle_ms = 250
+timeout_ms = 8000
+
+[security]
+revoke_grants_on_logout = true
+grace_close_secs = 4
+logbook_flush_secs = 20
+
+[profiles.desk]
+wallpaper = true
+bar = true
+bar_hidden = false
+
+[[profiles.desk.apps]]
+id = "merciful-watcher"
+cmd = ["python3", "${HOME}/.config/niri/scripts/merciful-watcher.py"]
+
+[[profiles.desk.apps]]
+id = "chrome"
+cmd = ["google-chrome-stable"]
+
+[[profiles.desk.apps]]
+id = "slack"
+cmd = ["slack"]
+
+[[profiles.desk.apps]]
+id = "serein"
+cmd = ["serein"]
+
+[[profiles.desk.apps]]
+id = "t3code"
+cmd = ["t3code"]
+
+[[profiles.desk.apps]]
+id = "neovide-notes"
+cwd = "${HOME}/Sites/notes"
+cmd = ["neovide", "--no-fork", "--", "--listen", "${XDG_RUNTIME_DIR}/nvim-notes.sock"]
+wait_window = { app_id = "neovide", retries = 3, timeout_secs = 15 }
+
+[[profiles.desk.apps]]
+id = "waybill-board"
+cmd = ["waybill-board"]
+
+[profiles.game]
+wallpaper = false
+bar = true
+bar_hidden = true
+layover_hold = "4h"
+include_services = ["points.service", "lineside.service", "layover.service", "coupler.service"]
+
+[profiles.safe]
+wallpaper = false
+bar = false
+bar_hidden = true

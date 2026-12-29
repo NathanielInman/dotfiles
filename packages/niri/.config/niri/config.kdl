@@ -16,22 +16,9 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 // Do not set DISPLAY manually; niri manages it.
 xwayland-satellite {}
 
-// Session environment variables (niri-session sets XDG_CURRENT_DESKTOP=niri
-// and XDG_SESSION_TYPE=wayland).
-environment {
-    CLUTTER_BACKEND "wayland"
-    GDK_BACKEND "wayland,x11"
-    QT_AUTO_SCREEN_SCALE_FACTOR "1"
-    QT_QPA_PLATFORM "wayland;xcb"
-    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
-    MOZ_ENABLE_WAYLAND "1"
-
-    // NVIDIA RTX 3080 only: remove on AMD/Intel GPUs or GBM/GLX will break.
-    LIBVA_DRIVER_NAME "nvidia"
-    GBM_BACKEND "nvidia-drm"
-    __GLX_VENDOR_LIBRARY_NAME "nvidia"
-    NVD_BACKEND "direct"
-}
+// Session environment variables are synthesized by lamproom-session Stage 0
+// (hardware-aware NVIDIA detection and unified toolkit vars shared with
+// systemd --user and D-Bus).
 
 // Outputs: Samsung Odyssey G9 in PBP mode, left half on DP-3, right half on DP-2.
 // Any output not listed here automatically lights up at its preferred mode.
@@ -203,24 +190,13 @@ recent-windows {
     off
 }
 
-// Autostart: niri-session already imports the login environment, updates D-Bus,
-// and starts graphical-session.target, which brings up all enabled Lamproom
-// user services (gantry, concourse, coupler, layover, lineside,
-// lamproom-polkit, points, telegraph, voxtype).
-
-spawn-at-startup "gsettings" "set" "org.gnome.desktop.interface" "color-scheme" "prefer-dark"
-spawn-at-startup "gsettings" "set" "org.gnome.desktop.interface" "gtk-theme" "Nordic"
-spawn-at-startup "awww-daemon"
-spawn-sh-at-startup "sleep 1 && daypress apply"
-spawn-sh-at-startup "python3 ~/.config/niri/scripts/merciful-watcher.py"
-
-// Login GUI apps run in app.slice scopes.
-spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- google-chrome-stable"
-spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- slack"
-spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- serein"
-spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- t3code"
-spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- ~/.config/niri/scripts/neovide-autostart.sh --dir ~/Sites/notes --listen nvim-notes.sock"
-spawn-sh-at-startup "systemd-run --user --scope --quiet --collect --slice=app.slice -- waybill-board"
+// Autostart is orchestrated by lamproom-session:
+//   Stage 0: theme.json, palette.css, and gsettings pre-sync
+//   Stage 2: core shell daemons in session-lamproom.slice, awww-daemon, daypress
+//   Stage 3: workspace apps from ~/.config/lamproom/session.toml in app.slice
+// Legacy fallback for niri-launch and layover-greeter's shell wrapper when
+// LAMPROOM_SESSION_ID is unset.
+spawn-sh-at-startup "[ -n \"${LAMPROOM_SESSION_ID:-}\" ] || { s=\"$HOME/.config/niri/scripts/legacy-autostart.sh\"; [ -x \"$s\" ] || s=\"$(dirname \"$(readlink -f \"$HOME/.config/niri/config.kdl\")\")/scripts/legacy-autostart.sh\"; exec \"$s\"; }"
 
 // Blur the bar (with default xray wallpaper blur).
 layer-rule {
@@ -501,5 +477,5 @@ binds {
     Mod+O hotkey-overlay-title="Symbols and emoji: concourse" { spawn "concourse" "symbols"; }
 
     // Session
-    Mod+Shift+E { quit; }
+    Mod+Shift+E hotkey-overlay-title="Power menu: concourse" { spawn-sh "if command -v concourse >/dev/null 2>&1; then exec concourse power; elif [ -n \"${LAMPROOM_SESSION_ID:-}\" ] && [ -x /usr/bin/lamproom-session ]; then exec /usr/bin/lamproom-session stop --action logout; else exec niri msg action quit; fi"; }
 }

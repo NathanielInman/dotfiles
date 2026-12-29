@@ -43,7 +43,10 @@ if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" \
   && "$(tty 2>/dev/null)" == "/dev/tty1" ]]; then
   # Not exec: a clean exit logs out and autologin starts the session again. If
   # Niri fails, stay at a prompt so autologin doesn't loop.
-  if command -v niri-launch >/dev/null; then
+  if [[ -x /usr/bin/lamproom-session ]] && ! head -c 2 /usr/bin/lamproom-session 2>/dev/null | LC_ALL=C grep -aq '^#!'; then
+    /usr/bin/lamproom-session start && exit
+    echo "lamproom-session ended with an error (see ~/.local/state/lamproom/last-crash.log); type /usr/bin/lamproom-session start or niri-launch to try again."
+  elif command -v niri-launch >/dev/null; then
     niri-launch && exit
     echo "Niri ended with an error (journalctl --user -u niri); type niri-launch to try again."
   fi

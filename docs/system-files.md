@@ -29,11 +29,14 @@ Four fixes for one TP-Link UB500 dongle:
 
 `scripts/niri-launch` -> `/usr/local/bin/niri-launch`
 `scripts/lamproom-greeter-session` -> `/usr/local/bin/lamproom-greeter-session`
-`scripts/lamproom-session` -> `/usr/local/bin/lamproom-session`
 `scripts/lamproom-minimal-session` -> `/usr/local/bin/lamproom-minimal-session`
 `etc/greetd/{config.toml,niri-greeter.kdl}`, `etc/lamproom/niri-minimal.kdl`, `etc/pam.d/greetd`, `etc/polkit-1/rules.d/40-lamproom-greeter-power.rules` (and `/etc/tmpfiles.d/lamproom-greeter.conf` generated with `$USER`)
 
 When `greetd` and `layover-greeter` are installed, `install.sh -s` installs the locked-down `niri-greeter.kdl` (matching `DP-3` + `DP-2` geometry for zero-flash handoff), scoped Polkit power rules for user `greeter`, `/var/lib/lamproom/greeter` (`2750 $USER:greeter`, setgid so `0640` drop files inherit group `greeter`), removes the old `getty@tty1` autologin drop-in, disables `getty@tty1.service`, and enables `greetd.service`. `.bash_profile` keeps its tty1 `niri-launch` block guarded by `LAMPROOM_SAFE_SHELL`, `LAMPROOM_SESSION`, and `! -L /etc/systemd/system/display-manager.service` so `Safe Shell (TTY)` drops cleanly to bash on VT1 and `niri-launch` remains available as a manual fallback.
+
+`lamproom-depot-bin` owns `/usr/bin/lamproom-session`, and `layover-greeter` invokes `/usr/bin/lamproom-session start` as the primary session (the retired `scripts/lamproom-session` shell wrapper and `/usr/local/bin/lamproom-session` copy are removed so the Rust binary is never shadowed). `.bash_profile`'s tty1 fallback also prefers `/usr/bin/lamproom-session start` over `niri-launch`. `lamproom-session` handles GPU-aware NVIDIA/Wayland environment synthesis, login-shell env re-exec, theme pre-sync, ordered Stage 2 shell daemon readiness in `session-lamproom.slice`, Stage 3 workspace app scopes from `packages/lamproom/.config/lamproom/session.toml`, crash-loop protection with TTY recovery, and guarded teardown.
+
+While `LAMPROOM_SESSION_ID` is unset (for break-glass manual `niri-launch` runs), `config.kdl` runs `packages/niri/.config/niri/scripts/legacy-autostart.sh` (with a `readlink -f` fallback if `niri` has not been restowed yet), and `scripts/niri-launch` exports the full toolkit environment (`CLUTTER_BACKEND`, `GDK_BACKEND`, `QT_AUTO_SCREEN_SCALE_FACTOR`, `QT_QPA_PLATFORM`, `QT_WAYLAND_DISABLE_WINDOWDECORATION`). Run `./install.sh -s` when updating `dot-files` so `/usr/local/bin/niri-launch` stays in sync with those exports.
 
 ## Hold-to-talk dictation
 
