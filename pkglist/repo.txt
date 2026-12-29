@@ -67,6 +67,7 @@ gtk4-layer-shell
 gvfs
 gvfs-smb
 headsetcontrol
+hugo
 icoutils
 imagemagick
 iw
