@@ -13,3 +13,16 @@ steps = ["./keep-busy.sh"]
 # schedule = "every 15m"
 timeout = "5m"
 errors = ["generic"]
+
+# The ROM library's system folders, counted daily: red when one gained or lost files (games
+# dropped into an empty system, a new import), naming the systems to reassess in Picture Disc.
+[task.pd-library-watch]
+label = "Picture Disc: library watch"
+description = "red when a ROM library system folder's file count changed"
+tags = ["scheduled"]
+dir = "~/Sites/notes/picture-disc/scripts/library-watch"
+steps = ["./library-watch.sh"]
+schedule = "07:00"
+catch_up = true
+timeout = "10m"
+errors = ["generic"]
