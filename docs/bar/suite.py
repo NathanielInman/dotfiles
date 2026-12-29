@@ -470,6 +470,21 @@ def gantry_catalog_ids() -> set[str]:
     return set(re.findall(r'LamproomSpec\s*\{\s*id:\s*"([^"]+)"', disc.read_text(encoding="utf-8")))
 
 
+COUNTS = re.compile(r"over ([\d,]+) lines and (\d+) tests between them")
+
+
+def drifted(text: str, fresh: str) -> bool:
+    """Whether the README says something `fresh` doesn't. Its line and test
+    counts may lag: "over 380,000 lines" stays true as the suite grows, so
+    they only count as drift once they are too high or a quarter behind."""
+    old, new = COUNTS.search(text), COUNTS.search(fresh)
+    if old and new:
+        pairs = [(int(a.replace(",", "")), int(b.replace(",", ""))) for a, b in zip(old.groups(), new.groups())]
+        if all(b * 3 / 4 <= a <= b for a, b in pairs):
+            text = text[:old.start()] + new[0] + text[old.end():]
+    return text != fresh
+
+
 def problems(apps, config, beats, fresh: str) -> tuple[list[str], list[str]]:
     """(errors, warnings). Errors fail `build.py --check`; warnings are
     reported but need a person (a screenshot)."""
@@ -520,7 +535,7 @@ def problems(apps, config, beats, fresh: str) -> tuple[list[str], list[str]]:
     for name in ("bar-widgets", "bar-walkthroughs", "suite-summary", "suite"):
         if f"<!-- {name}:start -->" not in text or f"<!-- {name}:end -->" not in text:
             errors.append(f"README.md has lost its <!-- {name}:start --> / <!-- {name}:end --> markers")
-    if README.read_text(encoding="utf-8") != fresh:
+    if drifted(text, fresh):
         errors.append("README.md is out of date with the bar or the apps; run python3 docs/bar/build.py")
     shot = screenshot(flatten(config, config.get("modules-right", [])))
     if shot:
