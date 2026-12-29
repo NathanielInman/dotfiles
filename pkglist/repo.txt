@@ -155,7 +155,6 @@ tesseract
 tesseract-data-eng
 thunar
 thunar-archive-plugin
-thunar-volman
 tree-sitter-cli
 ttf-droid
 ttf-fira-code

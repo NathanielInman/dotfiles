@@ -557,6 +557,29 @@ setup_system() {
         fi
     fi
 
+    # Removable drives: mount under /media/<label> (Chrome blocks /run/media)
+    # and cap dirty writeback cache at 64 MiB so ejects flush promptly.
+    local ud_media_src="$DOTFILES_DIR/etc/udev/rules.d/60-udisks2-media.rules"
+    local ud_media_dst="/etc/udev/rules.d/60-udisks2-media.rules"
+    local ud_bdi_src="$DOTFILES_DIR/etc/udev/rules.d/61-udisks2-bdi-limit.rules"
+    local ud_bdi_dst="/etc/udev/rules.d/61-udisks2-bdi-limit.rules"
+    if [[ -f "$ud_media_dst" ]] && cmp -s "$ud_media_src" "$ud_media_dst" \
+        && [[ -f "$ud_bdi_dst" ]] && cmp -s "$ud_bdi_src" "$ud_bdi_dst" \
+        && [[ -d /media ]]; then
+        echo -e "  ${GREEN}[configured]${NC} removable-drive udev rules (/media mount, 64 MiB BDI limit)"
+    else
+        echo -n -e "  ${YELLOW}[available]${NC} Install removable-drive udev rules (/media mount, 64 MiB BDI limit)? [y/N] "
+        if confirm; then
+            sudo install -Dm644 "$ud_media_src" "$ud_media_dst"
+            sudo install -Dm644 "$ud_bdi_src" "$ud_bdi_dst"
+            sudo install -d -m755 /media
+            udev_reload
+            echo -e "  ${GREEN}[configured]${NC} removable-drive udev rules (/media mount, 64 MiB BDI limit; applies on next plug-in)"
+        else
+            echo -e "  ${YELLOW}[skipped]${NC} removable-drive udev rules"
+        fi
+    fi
+
     echo ""
     echo -e "${GREEN}System configuration complete!${NC}"
 }

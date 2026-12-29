@@ -421,15 +421,29 @@ SUITE = suite.in_bar_order(suite.load(), [m for e in LEFT + RIGHT for m in e.mod
 SUITE_REPO = {a.module: a.repo for a in SUITE}
 
 
+def app_repo_map(mods) -> dict[str, str]:
+    out = dict(SUITE_REPO)
+    for m in mods:
+        if m.name in out:
+            continue
+        for pfx, repo in SUITE_REPO.items():
+            if m.name.startswith(f"{pfx}-"):
+                out[m.name] = repo
+                break
+    return out
+
+
 def widget_table() -> str:
     """The widget table. An app's name links to its repo (from its
     suite.toml); a script's to the script."""
+    own = own_widgets()
+    repos = app_repo_map(own)
     rows = ["| | Widget | What it does | Needs |", "|---|---|---|---|"]
-    for m in own_widgets():
+    for m in own:
         slug = m.name.split("/")[-1]
         rows.append(
             f'| <img src="Pictures/bar/widgets/{slug}.svg" height="36" alt="{esc(m.w.name)}"> '
-            f"| [{m.w.name}]({SUITE_REPO.get(m.name, m.w.source)}) | {m.w.what} | {m.w.needs} |"
+            f"| [{m.w.name}]({repos.get(m.name, m.w.source)}) | {m.w.what} | {m.w.needs} |"
         )
     return "\n".join(rows) + "\n"
 
@@ -437,16 +451,17 @@ def widget_table() -> str:
 def readme() -> str:
     """README.md with every generated block brought up to date."""
     own = own_widgets()
-    apps_list = [m for m in own if m.name in SUITE_REPO]
-    scripts = [m for m in own if m.name not in SUITE_REPO and m.w.source.endswith(".sh")]
+    repos = app_repo_map(own)
+    apps_list = [m for m in own if m.name in repos]
+    scripts = [m for m in own if m.name not in repos and m.w.source.endswith(".sh")]
     others = [m.w.name[0].lower() + m.w.name[1:] for m in own if m not in apps_list and m not in scripts]
     toured = all(any(a.module in b.set or b.focus == a.module for b in BEATS) for a in SUITE)
     text = README.read_text(encoding="utf-8")
     for name, body in [
         ("bar-widgets", widget_table()),
         ("bar-walkthroughs", suite.walkthroughs(SUITE)),
-        ("suite-summary", suite.summary(SUITE, len(own), len(scripts), others, toured)),
-        ("suite", suite.section(SUITE)),
+        ("suite-summary", suite.summary(SUITE, len(own), len(scripts), others, toured, app_widgets=len(apps_list))),
+        ("suite", suite.section(SUITE, app_widgets=len(apps_list))),
     ]:
         out = suite.replace_block(text, name, body)
         if out is None:

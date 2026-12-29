@@ -1,0 +1,46 @@
+# Declarative XDG default apps managed by `lamproom defaults apply`.
+# Restowed to ~/.config/lamproom/defaults.toml.
+
+[categories]
+browser = "google-chrome.desktop"
+files = "thunar.desktop"
+terminal = "kitty.desktop"
+editor = "neovide.desktop"
+image = "org.gnome.gthumb.desktop"
+pdf = "okularApplication_pdf.desktop"
+audio = "mpv.desktop"
+video = "mpv.desktop"
+archive = "org.gnome.FileRoller.desktop"
+mail = "google-chrome.desktop"
+
+[mime]
+"x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop"
+"x-scheme-handler/slack" = "slack.desktop"
+"x-scheme-handler/t3code" = "com.t3tools.T3Code.desktop"
+"application/sql" = "neovide.desktop"
+"application/x-zerosize" = "neovide.desktop"
+"text/english" = "neovide.desktop"
+"text/x-affix" = "neovide.desktop"
+"text/x-asm" = "neovide.desktop"
+"text/x-awk" = "neovide.desktop"
+"text/x-java" = "neovide.desktop"
+"text/x-lua" = "neovide.desktop"
+"text/x-m4" = "neovide.desktop"
+"text/x-moc" = "neovide.desktop"
+"text/x-msdos-batch" = "neovide.desktop"
+"text/x-objective-c" = "neovide.desktop"
+"text/x-pascal" = "neovide.desktop"
+"text/x-perl" = "neovide.desktop"
+"text/x-php" = "neovide.desktop"
+"text/x-po" = "neovide.desktop"
+"text/x-python3" = "neovide.desktop"
+"text/x-ruby" = "neovide.desktop"
+"text/x-script.perl" = "neovide.desktop"
+"text/x-script.python" = "neovide.desktop"
+"text/x-script.ruby" = "neovide.desktop"
+"text/x-sql" = "neovide.desktop"
+"text/x-tcl" = "neovide.desktop"
+"text/x-tex" = "neovide.desktop"
+"text/x-text" = "neovide.desktop"
+
+[remove]

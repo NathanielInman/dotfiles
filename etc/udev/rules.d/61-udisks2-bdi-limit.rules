@@ -1,0 +1,10 @@
+# Cap kernel writeback cache for removable/USB/MMC block devices to about
+# 64 MiB at plug-in time so eject flushes promptly instead of buffering
+# gigabytes in RAM. The kernel converts max_bytes once into a ratio of global
+# dirtyable memory, and already-attached drives need a replug.
+# Unlocked LUKS removable drives mount from /dev/dm-*, whose dirty pages count
+# against the dm BDI rather than the backing disk, so rule 3 caps udisks2's
+# luks-* crypt mappings as well.
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", SUBSYSTEMS=="usb|mmc", ATTR{bdi/strict_limit}="1", ATTR{bdi/max_bytes}="67108864"
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL!="sr*", ATTR{removable}=="1", ATTR{bdi/strict_limit}="1", ATTR{bdi/max_bytes}="67108864"
+ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="dm-*", ENV{DM_UUID}=="CRYPT-LUKS*", ENV{DM_NAME}=="luks-*", ATTR{bdi/strict_limit}="1", ATTR{bdi/max_bytes}="67108864"

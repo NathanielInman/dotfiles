@@ -115,17 +115,13 @@ do_pipx() {
 }
 
 do_mime() {
-    local m
-    for m in application/javascript application/json application/x-shellscript text/english text/plain \
-             text/x-c text/x-c++ text/x-c++hdr text/x-c++src text/x-chdr text/x-csrc text/x-java \
-             text/x-makefile text/x-moc text/x-pascal text/x-tcl text/x-text text/xml; do
-        xdg-mime default neovide.desktop "$m"
-    done
-    # Without these a folder opens in kitty and most pictures in Chrome.
-    xdg-mime default thunar.desktop inode/directory
-    for m in image/png image/jpeg image/gif image/webp image/tiff image/avif image/heif image/svg+xml; do
-        xdg-mime default org.gnome.gthumb.desktop "$m"
-    done
+    # Declared in packages/lamproom/.config/lamproom/defaults.toml (stowed).
+    if command -v lamproom >/dev/null; then
+        lamproom defaults apply
+    else
+        echo "lamproom not installed; skipping default apps"
+        return 1
+    fi
 }
 
 do_orphans() {
@@ -158,6 +154,6 @@ step minor cargo "cargo tools" do_cargo
 step minor pnpm "pnpm LTS node" do_pnpm
 step minor claude "Claude Code native install" do_claude
 step minor pipx "trcli via pipx" do_pipx
-step minor mime "Default apps (xdg-mime)" do_mime
+step minor mime "Default apps (lamproom defaults)" do_mime
 step minor orphans "Remove orphaned build dependencies" do_orphans
 rb_summary

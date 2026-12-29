@@ -265,10 +265,11 @@ do_units() {
 
 do_udev_rules() {
     local f
-    for f in 50-zsa.rules 60-udisks2-media.rules 70-titan-key.rules; do
+    for f in 50-zsa.rules 60-udisks2-media.rules 61-udisks2-bdi-limit.rules 70-titan-key.rules; do
         install -Dm644 "$SRC/etc/udev/rules.d/$f" "/etc/udev/rules.d/$f"
     done
     # 60-udisks2-media.rules mounts drives under /media, which udisks won't create itself.
+    # 61-udisks2-bdi-limit.rules caps removable-drive dirty writeback at 64 MiB.
     install -d -m755 /media
 }
 

@@ -959,7 +959,6 @@ Now for any other essentials for arch
 - `okular` is a pdf, epub, cbr, cbz etc minimal chrome reader
 - `usbutils` allows `lsusb` and other helpful minor functions
 - `thunar` is a slim file manager
-- `thunar-volman` is a slim volume manager for the thunar fm gui
 - `thunar-archive-plugin` is a slim shim for file roller integration with thunar
 - `ffmpegthumbnailer` is a video thumbnail support for thunar
 - `gvfs` gnome virtual file system unlocks usb, trash can etc on thunar
@@ -973,7 +972,7 @@ Now for any other essentials for arch
 - `vscode-langservers-extracted` unlocks all lsp servers for neovim
 
 ```
-paru -S slack-desktop serein-bin file-roller ttf-joypixels lazygit glances zoxide fzf fastfetch obsidian cronie bind okular usbutils thunar thunar-volman thunar-archive-plugin ffmpegthumbnailer gvfs gvfs-smb tumbler libgsf fwupd nordic-theme gtk-engine-murrine gthumb vscode-langservers-extracted
+paru -S slack-desktop serein-bin file-roller ttf-joypixels lazygit glances zoxide fzf fastfetch obsidian cronie bind okular usbutils thunar thunar-archive-plugin ffmpegthumbnailer gvfs gvfs-smb tumbler libgsf fwupd nordic-theme gtk-engine-murrine gthumb vscode-langservers-extracted
 ```
 
 Now set the GTK theme to `Nordic` with the `PragmataPro 11` font and `Adwaita` icons (or use the `nwg-look` GUI from the AUR):
@@ -1148,51 +1147,25 @@ The package list and descriptions live in the [README](../README.md#packages).
 
 ## Default Applications
 
-In order to ensure that `xdg-open` opens things in the right applications:
+Default handlers for `xdg-open`, `mimeapps.list`, and `xdg-terminals.list` are declared in `packages/lamproom/.config/lamproom/defaults.toml` (stowed to `~/.config/lamproom/defaults.toml`) and applied with `lamproom`:
 
 ```
-xdg-mime default neovide.desktop application/javascript
-xdg-mime default neovide.desktop application/json
-xdg-mime default neovide.desktop application/x-shellscript
-xdg-mime default neovide.desktop text/english
-xdg-mime default neovide.desktop text/plain
-xdg-mime default neovide.desktop text/x-c
-xdg-mime default neovide.desktop text/x-c++
-xdg-mime default neovide.desktop text/x-c++hdr
-xdg-mime default neovide.desktop text/x-c++src
-xdg-mime default neovide.desktop text/x-chdr
-xdg-mime default neovide.desktop text/x-csrc
-xdg-mime default neovide.desktop text/x-java
-xdg-mime default neovide.desktop text/x-makefile
-xdg-mime default neovide.desktop text/x-moc
-xdg-mime default neovide.desktop text/x-pascal
-xdg-mime default neovide.desktop text/x-tcl
-xdg-mime default neovide.desktop text/x-text
-xdg-mime default neovide.desktop text/xml
-xdg-mime default thunar.desktop inode/directory
-xdg-mime default org.gnome.gthumb.desktop image/png
-xdg-mime default org.gnome.gthumb.desktop image/jpeg
-xdg-mime default org.gnome.gthumb.desktop image/gif
-xdg-mime default org.gnome.gthumb.desktop image/webp
-xdg-mime default org.gnome.gthumb.desktop image/tiff
-xdg-mime default org.gnome.gthumb.desktop image/avif
-xdg-mime default org.gnome.gthumb.desktop image/heif
-xdg-mime default org.gnome.gthumb.desktop image/svg+xml
+./install.sh -r lamproom
+lamproom defaults apply
 ```
 
-This will save things to your `~/.config/mimeapps.list` file. In order to see what mime a file is:
+Common commands:
 
 ```
-xdg-mime query ./ref/to/file.ext
+lamproom defaults list
+lamproom defaults set pdf okularApplication_pdf.desktop
+lamproom defaults set terminal kitty.desktop
+lamproom defaults get application/pdf
+lamproom defaults prune
+lamproom doctor --mime
 ```
 
-In order to see what app will open a mime:
-
-```
-xdg-mime query default mimetype
-```
-
-If something isn't within your `~/.config/mimeapps.list` then `xdg-open` will look in `/usr/share/applications/mimeinfo.cache`
+`lamproom defaults apply` merges declared `[categories]`, `[mime]`, and `[remove]` entries into `~/.config/mimeapps.list` and `~/.config/xdg-terminals.list` without clobbering manual overrides. Run `lamproom defaults apply --dry-run` to preview changes.
 
 ## Setting up Titan Security Key
 

@@ -163,8 +163,9 @@ def listing(items: list[str]) -> str:
 
 # ------------------------------------------------------------ the README
 
-def summary(apps: list[App], widgets: int, scripts: int, others: list[str], toured: bool) -> str:
+def summary(apps: list[App], widgets: int, scripts: int, others: list[str], toured: bool, app_widgets: int | None = None) -> str:
     """The two opening bullets about the suite."""
+    aw = len(apps) if app_widgets is None else app_widgets
     langs = {}
     for a in apps:
         langs.setdefault(a.language, []).append(a)
@@ -178,9 +179,12 @@ def summary(apps: list[App], widgets: int, scripts: int, others: list[str], tour
         built = f"{words(len(langs[main])).capitalize()} are {main} and {listing(rest)}"
     others = ([f"{words(scripts)} shell script{'s' * (scripts != 1)}"] if scripts else []) + others
     suite = listing([f"[{a.name}]({a.repo}) for {a.purpose}" for a in apps])
+    if aw == len(apps):
+        lead = f"{words(len(apps)).capitalize()} of the bar's {words(widgets)} widgets are apps with their own repos"
+    else:
+        lead = f"{words(aw).capitalize()} of the bar's {words(widgets)} widgets come from {words(len(apps))} apps with their own repos"
     return (
-        f"- **A bar of real programs.** {words(len(apps)).capitalize()} of the bar's {words(widgets)} widgets are apps "
-        "with their own repos: a `bar` command that [Gantry](https://github.com/Lamproom/gantry) runs, and a drawer or board that opens from the lamp. "
+        f"- **A bar of real programs.** {lead}: a `bar` command that [Gantry](https://github.com/Lamproom/gantry) runs, and a drawer or board that opens from the lamp. "
         f"{built}, over {lines // 10000 * 10000:,} lines and {tests // 100 * 100} tests between them. "
         f"The rest are {listing(others)}, built into Gantry, and the table says what each one needs.\n"
         f"- **[A suite behind the bar](#the-suite).** {suite}. "
@@ -204,15 +208,20 @@ def runs_on(a: App) -> str:
     return now
 
 
-def section(apps: list[App]) -> str:
+def section(apps: list[App], app_widgets: int | None = None) -> str:
     """The suite table and the steps that install all of it."""
+    aw = len(apps) if app_widgets is None else app_widgets
+    if aw == len(apps):
+        lead = f"{words(len(apps)).capitalize()} of the widgets are front ends for apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. "
+    else:
+        lead = f"{words(aw).capitalize()} of the widgets are front ends for {words(len(apps))} apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. "
     rows = ["| App | In the bar | Replaced | Built in | Runs on | Package | Stow here |", "|---|---|---|---|---|---|---|"]
     for a in apps:
         retired = ", ".join(f"`{r}`" for r in a.retired)
         stow = f"`{a.stow}`" if a.stow else ""
         rows.append(f"| [{a.name}]({a.repo}) | {a.lamp} | {retired} | {a.language} | {runs_on(a)} | `{a.package}` | {stow} |")
     out = [
-        f"{words(len(apps)).capitalize()} of the widgets are front ends for apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. "
+        lead +
         "Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this "
         "section from those files, so it changes when an app does.",
         "",

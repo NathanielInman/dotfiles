@@ -8,6 +8,7 @@ custom/logbook
 custom/tender
 custom/points
 custom/coupler
+custom/coupler-drives
 custom/telegraph
 custom/lineside
 custom/desk-handle
