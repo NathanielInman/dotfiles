@@ -11,16 +11,18 @@ ok_flash = 6
 terminal = ["kitty", "--class", "float-term", "--hold", "-e"]
 editor = ["kitty", "--class", "float-term", "-e", "nvim", "+{line}", "{file}"]
 
-# CLAUDE.md "Heavy builds on this workstation": only with ~16 GB free, capped
-# at 16G with idle CPU weight and nice 19. Builds share the line by cores and
-# memory, not one at a time: with the default share_cores = 4 the line ran one
-# build at a time nearly always, and in the week to 2026-12-25 jobs here waited
-# 222 hours for 61 hours of building, on a machine idle most of that time.
-# Idle CPU weight keeps the desktop responsive when the cores are full, so the
-# whole 16 threads are offered; memory (min_free and each cap) is the real
-# guard. max_jobs is only a backstop for what is not measured (disk, Xvfb).
+# CLAUDE.md "Heavy builds on this workstation": only with ~8 GB free (since
+# share_needs() already reserves the newcomer's cap plus running jobs' growth
+# room on top of min_free), capped at 16G with idle CPU weight and nice 19.
+# Builds share the line by cores and memory, not one at a time: with the default
+# share_cores = 4 the line ran one build at a time nearly always, and in the
+# week to 2026-12-25 jobs here waited 222 hours for 61 hours of building, on a
+# machine idle most of that time. Idle CPU weight keeps the desktop responsive
+# when the cores are full, so the whole 16 threads are offered; memory (min_free
+# and each cap) is the real guard. max_jobs is only a backstop for what is not
+# measured (disk, Xvfb).
 [mainline]
-min_free = "16G"
+min_free = "8G"
 mem = "16G"
 idle_cpu = true
 nice = 19
