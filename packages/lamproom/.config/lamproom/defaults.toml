@@ -3,14 +3,14 @@
 
 [categories]
 browser = "google-chrome.desktop"
-files = "thunar.desktop"
+files = "freight.desktop"
 terminal = "kitty.desktop"
 editor = "neovide.desktop"
 image = "org.gnome.gthumb.desktop"
 pdf = "okularApplication_pdf.desktop"
 audio = "mpv.desktop"
 video = "mpv.desktop"
-archive = "org.gnome.FileRoller.desktop"
+archive = "freight.desktop"
 mail = "google-chrome.desktop"
 
 [mime]

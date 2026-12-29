@@ -26,8 +26,8 @@
 My Arch Linux desktop: Niri, Gantry, kitty, bash and Neovim, and the programs I wrote to run the bar. Each tool is its own [GNU Stow](https://www.gnu.org/software/stow/) package, so you can take the bar or the editor and leave the rest. The configs stay compact and commented; the bar is where the effort went.
 
 - **Niri in one file.** Binds, rules, monitors, animations and autostart are all in [`config.kdl`](packages/niri/.config/niri/config.kdl). <!-- suite-summary:start -->
-- **A bar of real programs.** Seventeen of the bar's nineteen widgets come from sixteen apps with their own repos: a `bar` command that [Gantry](https://github.com/Lamproom/gantry) runs, and a drawer or board that opens from the lamp. Fifteen are Rust and credential-broker (Signal Box) is Go, over 430,000 lines and 2900 tests between them. The rest are power and steam, built into Gantry, and the table says what each one needs.
-- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for networking and the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Points](https://github.com/Lamproom/points) for where sound goes, [Coupler](https://github.com/Lamproom/coupler) for batteries, Bluetooth and key lights, [Telegraph](https://github.com/Lamproom/telegraph) for notifications, [Lineside](https://github.com/Lamproom/lineside) for screenshots, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Concourse](https://github.com/Lamproom/concourse) for launching, switching and the clipboard and [Timetable](https://github.com/Lamproom/timetable) for the day. The header above tours each lamp in the bar; full drawer walkthroughs are [below](#walkthroughs). <!-- suite-summary:end -->
+- **A bar of real programs.** Eighteen of the bar's twenty widgets come from seventeen apps with their own repos: a `bar` command that [Gantry](https://github.com/Lamproom/gantry) runs, and a drawer or board that opens from the lamp. Sixteen are Rust and credential-broker (Signal Box) is Go, over 450,000 lines and 3000 tests between them. The rest are power and steam, built into Gantry, and the table says what each one needs.
+- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for networking and the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Points](https://github.com/Lamproom/points) for where sound goes, [Coupler](https://github.com/Lamproom/coupler) for batteries, Bluetooth and key lights, [Telegraph](https://github.com/Lamproom/telegraph) for notifications, [Lineside](https://github.com/Lamproom/lineside) for screenshots, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Concourse](https://github.com/Lamproom/concourse) for launching, switching and the clipboard, [Freight](https://github.com/Lamproom/freight) for files, transfers, and the file chooser portal and [Timetable](https://github.com/Lamproom/timetable) for the day. The header above tours each lamp in the bar; full drawer walkthroughs are [below](#walkthroughs). <!-- suite-summary:end -->
 - **The apps talk to each other.** Opening any app's drawer closes whichever one was open, by a lamp, a key or the command line ([bar-anchor](https://github.com/Lamproom/bar-anchor)'s one-drawer rule). A stopped meeting in Logbook queues its transcript in Switchyard, behind any build. Layover won't start the saver while Logbook is on air or a meeting is minutes away, and draws at half rate while Switchyard builds. Timetable reads its calendar address from broker, and agents ask Tablet for the VPN and Waybill for my decisions instead of guessing.
 - **Pictures that can't go stale.** The animation above and the widget strips are drawn from the real Gantry config and theme by [`docs/bar/build.py`](docs/bar/README.md), not screenshotted, so they change when the bar does. Each app's [walkthrough](#walkthroughs) below comes straight from that app's own README hero, built on the same bar through [herokit](https://github.com/Lamproom/herokit).
 - **A one-reboot rebuild.** [`rebuild/`](rebuild/README.md) takes a blank machine from the Arch ISO to a working Niri session with every package installed.
@@ -75,6 +75,7 @@ Every widget in [`packages/gantry`](packages/gantry/.config/gantry), as it looks
 | <img src="Pictures/bar/widgets/layover.svg" height="36" alt="Layover"> | [Layover](https://github.com/Lamproom/layover) | The moon for [Layover](https://github.com/Lamproom/layover), the screensaver and screen locker (built-in `layover-lock`): dim in the quiet drawer while armed, promoted into the bar in amber while something keeps the saver away (a meeting about to start), red while a video, a call or a hold keeps the screens on, and the tooltip says which. After 15 minutes idle a hack runs; after an hour the session locks with `layover-lock` and the screens turn off. Click opens the drawer; middle-click starts now, right-click holds for an hour. | [Layover](https://github.com/Lamproom/layover) |
 | <img src="Pictures/bar/widgets/daypress.svg" height="36" alt="Daypress"> | [Daypress](https://github.com/Lamproom/daypress) | The leaf for [Daypress](https://github.com/Lamproom/daypress), the daily vector botanical wallpaper engine: dim in the quiet drawer while active, promoted into the bar in amber while pinned or low on unseen plates, red on error. Traces curated specimens into semantic SVG plates graded in OKLCH across Nord, Gruvbox, Catppuccin, or Warm Paper with an optional Species Info Card. Click opens the drawer; right-click advances to the next plate, middle-click pins. | [Daypress](https://github.com/Lamproom/daypress) |
 | <img src="Pictures/bar/widgets/concourse.svg" height="36" alt="Concourse"> | [Concourse](https://github.com/Lamproom/concourse) | The clipboard lamp for [Concourse](https://github.com/Lamproom/concourse), the launcher on Super+D: dim in the quiet drawer while what I copy is recorded, promoted into the bar in amber while a screen share hides the previews or it is paused, red when the watcher is down. Click opens the history, where Enter pastes into the window I came from; right-click pauses it for 30 minutes. | [Concourse](https://github.com/Lamproom/concourse) |
+| <img src="Pictures/bar/widgets/freight.svg" height="36" alt="Freight"> | [Freight](https://github.com/Lamproom/freight) | Quiet file manager and transfer lamp for [Freight](https://github.com/Lamproom/freight): dim in the desk drawer while idle or with removable drives mounted, frost with progress while transferring, and red when a transfer hits a conflict or an eject is blocked. Click toggles the drawer; right-click opens the file manager window; middle-click undoes the last operation. | [Freight](https://github.com/Lamproom/freight) |
 | <img src="Pictures/bar/widgets/power-menu.svg" height="36" alt="Power"> | [Power](packages/gantry/.config/gantry/gantry.toml) | [Concourse](https://github.com/Lamproom/concourse)'s power screen tucked inside the quiet drawer: lock (via [Layover](https://github.com/Lamproom/layover)'s `layover-lock`), screens off, hold the idle line and the screensaver on top, suspend, log out, reboot and shut down under them. Those four ask twice and say which builds are still running. | [Concourse](https://github.com/Lamproom/concourse), [Layover](https://github.com/Lamproom/layover) |
 | <img src="Pictures/bar/widgets/timetable.svg" height="36" alt="Timetable"> | [Timetable](https://github.com/Lamproom/timetable) | The clock with your next meeting and a micro day-strip ribbon along the bottom edge: amber 10 minutes out, red with Join at start time, a countdown during a focus block. Click for the [Timetable](https://github.com/Lamproom/timetable) drawer: Chicago, EET and GMT side by side, Join on workspace 2, the day with its free gaps, and focus blocks. Middle-click joins, right-click opens the month. | [Timetable](https://github.com/Lamproom/timetable), a Google Calendar secret iCal address in broker |
 | <img src="Pictures/bar/widgets/steam.svg" height="36" alt="Steam"> | [Steam](packages/gantry/.config/gantry/gantry.toml) | Gantry's built-in Steam button, shown while Steam runs, in place of Steam's tray icon. Click floats the Friends List or hides it; right-click opens Steam's menu: Friends, Library, Store, Settings and Quit. | `steam` |
@@ -277,6 +278,17 @@ Each app draws its own drawer walkthrough on the same Gantry bar. Expand one bel
 </details>
 
 <details>
+<summary><strong>Freight</strong> - files, transfers, and the file chooser portal</summary>
+
+<p align="center">
+  <a href="https://github.com/Lamproom/freight">
+    <img src="https://raw.githubusercontent.com/Lamproom/freight/main/docs/assets/hero.svg" width="100%" alt="Freight walkthrough">
+  </a>
+</p>
+
+</details>
+
+<details>
 <summary><strong>Timetable</strong> - the day</summary>
 
 <p align="center">
@@ -291,7 +303,7 @@ Each app draws its own drawer walkthrough on the same Gantry bar. Expand one bel
 ## The suite
 
 <!-- suite:start -->
-Seventeen of the widgets are front ends for sixteen apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this section from those files, so it changes when an app does.
+Eighteen of the widgets are front ends for seventeen apps that live in their own repos in the [Lamproom](https://github.com/Lamproom) organization. Each app describes itself in a `suite.toml` beside its README hero, and `docs/bar/build.py` writes this section from those files, so it changes when an app does.
 
 | App | In the bar | Replaced | Built in | Runs on | Package | Stow here |
 |---|---|---|---|---|---|---|
@@ -310,6 +322,7 @@ Seventeen of the widgets are front ends for sixteen apps that live in their own 
 | [Layover](https://github.com/Lamproom/layover) | The moon in the quiet drawer: dim while armed, promoted into the bar in amber or red when held | `hypridle` | Rust | Linux, Windows, macOS | `lamproom-layover-bin` |  |
 | [Daypress](https://github.com/Lamproom/daypress) | The leaf in the quiet drawer: dim while active, promoted in amber while pinned or low stock, red on error | `wallpaper.sh` | Rust | Linux (Windows, macOS planned) | `lamproom-daypress-bin` |  |
 | [Concourse](https://github.com/Lamproom/concourse) | The clipboard in the quiet drawer: dim while recording, promoted in amber when paused or screen-sharing | `walker`, `elephant` | Rust | Linux | `lamproom-concourse-bin` |  |
+| [Freight](https://github.com/Lamproom/freight) | Quiet when idle; transfer progress or drive eject alerts while busy | `thunar`, `thunar-archive-plugin`, `tumbler`, `file-roller` | Rust | Linux | `lamproom-freight-bin` | `freight` |
 | [Timetable](https://github.com/Lamproom/timetable) | The clock and day-strip ribbon, with the next meeting beside it | `timezone.sh`, `pomodoro.sh` | Rust | Linux, Windows, macOS | `lamproom-timetable-bin` | `timetable` |
 
 [Lamproom/pkgbuilds](https://github.com/Lamproom/pkgbuilds) holds the Arch package for each app, built from its releases, and `paru` installs and upgrades from there. The `paru` package here adds that repo to its config, and `lamproom` pulls in every app:
@@ -318,7 +331,7 @@ Seventeen of the widgets are front ends for sixteen apps that live in their own 
 cd ~/Sites/dot-files
 ./install.sh paru
 paru -Sy --pkgbuilds && paru -S lamproom
-./install.sh gantry coupler lineside points roundhouse switchyard tablet telegraph timetable waybill
+./install.sh gantry coupler freight lineside points roundhouse switchyard tablet telegraph timetable waybill
 systemctl --user daemon-reload
 ```
 
@@ -356,6 +369,9 @@ systemctl --user enable --now layover.service
 daypress apply
 # Concourse
 systemctl --user enable --now concourse.service
+# Freight
+systemctl --user enable --now freight.service
+systemctl --user restart xdg-desktop-portal
 # Timetable
 broker set TIMETABLE_ICAL_URL --public --desc "Google Calendar secret iCal address for Timetable"
 ```
@@ -392,7 +408,8 @@ How the apps are wired into this setup, beyond their own install:
 | | `points` | Where each device's sound goes |
 | | `coupler` | Coupler's config (the key lights and their camera preset) |
 | | `lineside` | Lineside's config (screen shares take the left monitor without asking) |
-| | `portal` | Which portal backends niri uses: GTK, with screen shares through Lineside |
+| | `freight` | Freight's config (pinned repos, CIFS cache, Snapper/Restic roots) |
+| | `portal` | Which portal backends niri uses: Lamproom, Lineside, and Freight, with GTK fallback |
 | | `kitty` | Terminal |
 | | `pipewire` | rtkit wait and WirePlumber no-suspend drop-ins |
 | | `chrome` | Chrome Wayland flags |

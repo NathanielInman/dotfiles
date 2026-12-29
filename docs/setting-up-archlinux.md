@@ -946,7 +946,6 @@ Now for any other essentials for arch
 
 - `slack-desktop` for work, quite a bit better than regular browser version
 - `serein-bin` (Serein, a native Discord client) for games and communication with friends and family
-- `file-roller` is an gui archive manager, although mostly `tar` on cli, nice to have
 - `ttf-joypixels` adds support for emoji's within kitty terminal and elsewhere
 - `lazygit` is tui controls for beautiful git as well as nvim
 - `glances` is better version of `top` command (aliased in `.bashrc`)
@@ -958,21 +957,15 @@ Now for any other essentials for arch
 - `bind` provides the standard `dig` (plus `host`/`nslookup`) DNS tools that scripts and tooling reach for; the `named` server it ships stays disabled
 - `okular` is a pdf, epub, cbr, cbz etc minimal chrome reader
 - `usbutils` allows `lsusb` and other helpful minor functions
-- `thunar` is a slim file manager
-- `thunar-archive-plugin` is a slim shim for file roller integration with thunar
-- `ffmpegthumbnailer` is a video thumbnail support for thunar
-- `gvfs` gnome virtual file system unlocks usb, trash can etc on thunar
-- `gvfs-smb` mounts samba networked filesystem volumes
-- `tumbler` unlocks generation of thumbnails for thunar
-- `libgsf` is a super fast image thumbnailer for `tumbler`
 - `fwupd` finds firmware updates for the SSDs, USB devices and the board. `fwupd-refresh.timer` keeps its list current; `fwupdmgr get-updates` shows what is waiting and `fwupdmgr update` installs it
 - `nordic-theme` is a Nord-colored GTK dark theme (matches the Nord palette used across this setup)
 - `gtk-engine-murrine` helps with backwards-compatibility themes for gtk2
 - `gthumb` is the best tiny app for browsing images
 - `vscode-langservers-extracted` unlocks all lsp servers for neovim
+- Freight (`lamproom-freight-bin`) replaced `thunar`, `thunar-archive-plugin`, `tumbler`, `ffmpegthumbnailer`, `libgsf`, `file-roller`, `gvfs`, and `gvfs-smb`
 
 ```
-paru -S slack-desktop serein-bin file-roller ttf-joypixels lazygit glances zoxide fzf fastfetch obsidian cronie bind okular usbutils thunar thunar-archive-plugin ffmpegthumbnailer gvfs gvfs-smb tumbler libgsf fwupd nordic-theme gtk-engine-murrine gthumb vscode-langservers-extracted
+paru -S slack-desktop serein-bin ttf-joypixels lazygit glances zoxide fzf fastfetch obsidian cronie bind okular usbutils fwupd nordic-theme gtk-engine-murrine gthumb vscode-langservers-extracted
 ```
 
 Now set the GTK theme to `Nordic` with the `PragmataPro 11` font and `Adwaita` icons (or use the `nwg-look` GUI from the AUR):

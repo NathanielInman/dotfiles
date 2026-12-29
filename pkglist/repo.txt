@@ -45,8 +45,6 @@ eza
 f3
 fastfetch
 fd
-ffmpegthumbnailer
-file-roller
 fwupd
 fzf
 git
@@ -64,8 +62,6 @@ greetd
 greetd-agreety
 gthumb
 gtk4-layer-shell
-gvfs
-gvfs-smb
 headsetcontrol
 hugo
 icoutils
@@ -81,7 +77,6 @@ lazygit
 lego
 lib32-nvidia-utils
 libfido2
-libgsf
 libva
 libva-nvidia-driver
 limine
@@ -153,14 +148,11 @@ task
 terminus-font
 tesseract
 tesseract-data-eng
-thunar
-thunar-archive-plugin
 tree-sitter-cli
 ttf-droid
 ttf-fira-code
 ttf-jetbrains-mono
 ttf-jetbrains-mono-nerd
-tumbler
 unzip
 usbutils
 uv

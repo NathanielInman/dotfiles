@@ -20,7 +20,7 @@ Every module must be back in its default state by the end of the loop.
 
 from dataclasses import dataclass, field
 
-LOOP = 40.2  # seconds
+LOOP = 42.25  # seconds
 MOVE = 0.45  # camera travel time
 ZOOM = 2.8
 
@@ -36,7 +36,7 @@ class Beat:
 
 
 BEATS: list[Beat] = [
-    Beat(0.2, caption=("Gantry", "sixteen live instruments in one 38 px bar")),
+    Beat(0.2, caption=("Gantry", "seventeen live instruments in one 38 px bar")),
 
     Beat(2.0, camera=(ZOOM, "hyprland/workspaces")),
     Beat(2.45, focus="hyprland/workspaces",
@@ -103,14 +103,18 @@ BEATS: list[Beat] = [
     Beat(33.2, focus="custom/concourse",
          caption=("Concourse", "app launcher and clipboard history (quiet drawer)")),
 
-    Beat(34.8, camera=(ZOOM, "custom/timetable"),
-         set={"custom/concourse": "recording", "group/desk-drawer": "closed", "custom/timetable": "soon"}),
-    Beat(35.25, focus="custom/timetable",
+    Beat(34.8, camera=(ZOOM, "custom/freight"), set={"custom/concourse": "recording", "custom/freight": "transfer"}),
+    Beat(35.25, focus="custom/freight",
+         caption=("Freight", "file manager, transfers and FileChooser portal (quiet drawer)")),
+
+    Beat(36.85, camera=(ZOOM, "custom/timetable"),
+         set={"custom/freight": "idle", "group/desk-drawer": "closed", "custom/timetable": "soon"}),
+    Beat(37.3, focus="custom/timetable",
          caption=("Timetable", "clock, day-strip ribbon and next meeting")),
 
-    Beat(36.85, camera=(1.0, None), set={"custom/timetable": "upcoming"}, card=True),
-    Beat(37.3, card=True,
+    Beat(38.9, camera=(1.0, None), set={"custom/timetable": "upcoming"}, card=True),
+    Beat(39.35, card=True,
          caption=("Individual walkthroughs below", "expand any app under The bar to watch its full drawer tour")),
 
-    Beat(39.6, camera=(1.0, None)),
+    Beat(41.65, camera=(1.0, None)),
 ]

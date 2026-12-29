@@ -1,0 +1,24 @@
+# Freight configuration (~/.config/freight/config.toml)
+
+window_scale = 1.0
+show_hidden = false
+fold_godot_sidecars = true
+cifs_cache_ttl_secs = 600
+thumb_cache_max_mb = 512
+pck_audio_warn_secs = 6.0
+transfer_limit_mibs = 0
+verify_checksums = false
+editor_cmd = "neovide"
+terminal_cmd = "kitty"
+notify_transfers = true
+portal_strip_exif_default = false
+network_mounts = ["~/Rime", "/mnt/pd-roms"]
+restic_repo = "~/Rime/backups/frostyarch-restic"
+restic_password_file = "~/.config/home-backup/password"
+snapper_configs = ["home", "sites", "root"]
+pinned_repos = [
+  "~/Sites/det33-godot",
+  "~/Sites/kepler452b",
+  "~/Sites/jackpot-science",
+  "~/Sites/freight",
+]

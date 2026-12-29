@@ -42,6 +42,7 @@ HEROES = {
     "coupler": "coupler/docs/assets/hero.py",
     "lineside": "lineside/docs/assets/hero.py",
     "concourse": "concourse/docs/assets/hero.py",
+    "freight": "freight/docs/assets/hero.py",
 }
 
 # The heroes not yet on herokit use the system's monospace (an <img> loads
@@ -315,3 +316,13 @@ def concourse(state: str) -> Look:
     desk = {"empty": cc["EMPTY"], "typed": cc["TYPED"], "clips": cc["CLIPS"]}[state]
     svg, h, spots = cc["draw_drawer"](desk)
     return Look(svg, cc["DRAWER_W"], h, {k: cc["center"](v) for k, v in spots.items()})
+
+
+# ------------------------------------------------------------ Freight
+
+def freight(state: str) -> Look:
+    """The Freight drawer on "idle", "transfer" or "conflict"."""
+    fr = app("freight")
+    desk = {"idle": fr["IDLE"], "transfer": fr["TRANSFERRING"], "conflict": fr["CONFLICT"]}[state]
+    svg, h, spots = fr["draw_drawer"](desk)
+    return Look(svg, fr["DRAWER_W"], h, {k: fr["center"](v) for k, v in spots.items()})

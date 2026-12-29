@@ -15,6 +15,7 @@ custom/desk-handle
 custom/layover
 custom/daypress
 custom/concourse
+custom/freight
 custom/power-menu
 custom/timetable
 custom/steam

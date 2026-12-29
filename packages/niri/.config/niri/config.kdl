@@ -200,7 +200,7 @@ layer-rule {
 // to ~30 fps. Anchored so pop-ups, pickers, OSDs, and lamproom-polkit stay
 // unblurred.
 layer-rule {
-    match namespace="^(broker-board|concourse|coupler|daypress|lamproom|layover|lineside|logbook|points|roundhouse|switchyard|tablet|tannoy|telegraph|tender|timetable|waybill)$"
+    match namespace="^(broker-board|concourse|coupler|daypress|freight|lamproom|layover|lineside|logbook|points|roundhouse|switchyard|tablet|tannoy|telegraph|tender|timetable|waybill)$"
     background-effect {
         blur true
         xray false
@@ -233,6 +233,13 @@ window-rule {
 // Sized floating windows (Niri centers floating windows by default).
 window-rule {
     match app-id=r#"^xdg-desktop-portal-gtk$"#
+    open-floating true
+    default-column-width { proportion 0.5; }
+    default-window-height { proportion 0.6; }
+}
+
+window-rule {
+    match app-id=r#"^io\.github\.nathanielinman\.FreightChooser$"#
     open-floating true
     default-column-width { proportion 0.5; }
     default-window-height { proportion 0.6; }
@@ -363,7 +370,7 @@ binds {
     Mod+Ctrl+P hotkey-overlay-title="Screenshot monitor: lineside" { spawn "lineside" "monitor" "--focused"; }
     Mod+Shift+P hotkey-overlay-title="Screenshot retake: lineside" { spawn "lineside" "retake"; }
     Mod+Alt+T hotkey-overlay-title="OCR region text: lineside" { spawn "lineside" "text" "--notify"; }
-    Mod+E hotkey-overlay-title="File manager: thunar" { spawn "thunar"; }
+    Mod+E hotkey-overlay-title="File manager: freight" { spawn "freight"; }
     Mod+V hotkey-overlay-title="Find files: concourse" { spawn "concourse" "files"; }
     Mod+C hotkey-overlay-title="Calculator: concourse" { spawn "concourse" "calc"; }
     Mod+Alt+V hotkey-overlay-title="Clipboard history: concourse" { spawn "concourse" "clip"; }
