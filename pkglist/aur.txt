@@ -24,5 +24,4 @@ t3code-bin
 tintin
 topgrade
 ttf-joypixels
-voxtype-bin
 vscode-langservers-extracted

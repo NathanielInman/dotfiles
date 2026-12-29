@@ -171,7 +171,7 @@ recent-windows {
 
 // Autostart is orchestrated by lamproom-session:
 //   Stage 0: theme.json, palette.css, and gsettings pre-sync
-//   Stage 2: core shell daemons in session-lamproom.slice, awww-daemon, daypress
+//   Stage 2: core shell daemons in session-lamproom.slice, daypress
 //   Stage 3: workspace apps from ~/.config/lamproom/session.toml in app.slice
 // Legacy fallback for niri-launch and layover-greeter's shell wrapper when
 // LAMPROOM_SESSION_ID is unset.
@@ -379,7 +379,7 @@ binds {
     // Hold to talk: Niri 26.04 has no key-release binds, so letting go is caught by
     // dictation-release@.service (docs/system-files.md). The next Niri release has
     // press {} and release {} blocks that can replace it.
-    XF86Tools repeat=false hotkey-overlay-title="Dictation, hold to talk: voxtype" { spawn "voxtype" "record" "start"; }
+    XF86Tools repeat=false hotkey-overlay-title="Dictation, hold to talk: logbook" { spawn "logbook" "dictate" "start"; }
     XF86Launch5 hotkey-overlay-title="Toggle meeting recording: logbook" { spawn "logbook" "toggle" "meeting"; }
     Shift+XF86Launch5 hotkey-overlay-title="Mark meeting moment: logbook" { spawn "logbook" "mark"; }
 

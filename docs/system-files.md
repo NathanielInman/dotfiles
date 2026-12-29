@@ -42,7 +42,7 @@ While `LAMPROOM_SESSION_ID` is unset (for break-glass manual `niri-launch` runs)
 
 `usr/local/bin/dictation-release`, `etc/systemd/system/dictation-release@.service`, `etc/udev/rules.d/81-dictation-release.rules`
 
-Niri 26.04 can't bind a key's release, so F13 starts Voxtype through a normal bind and this service stops it when the key is let go. The udev rule starts one instance per Voyager keyboard interface. systemd opens the device and hands it over, so the user stays out of the `input` group, and a kernel event mask means the script is only ever sent F13. The next Niri release adds `press {}` and `release {}` binds, which can replace all three files.
+Niri 26.04 can't bind a key's release, so F13 starts Logbook dictation through a normal bind and this service stops it when the key is let go. The udev rule starts one instance per Voyager keyboard interface. systemd opens the device and hands it over, so the user stays out of the `input` group, and a kernel event mask means the script is only ever sent F13. The next Niri release adds `press {}` and `release {}` binds, which can replace all three files.
 
 ## VPN DNS
 

@@ -21,7 +21,6 @@ systemctl --user set-environment \
 
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark &
 gsettings set org.gnome.desktop.interface gtk-theme Nordic &
-awww-daemon &
 (sleep 1 && daypress apply) &
 python3 "$HOME/.config/niri/scripts/merciful-watcher.py" &
 

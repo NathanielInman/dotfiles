@@ -271,9 +271,9 @@ setup_system() {
         fi
     fi
 
-    # Hold-to-talk dictation: Niri's bind starts Voxtype on F13, this service
-    # stops it when the key is let go.
-    if command -v voxtype &> /dev/null; then
+    # Hold-to-talk dictation: Niri's bind starts Logbook dictation on F13, this
+    # service stops it when the key is let go.
+    if command -v logbook &> /dev/null; then
         local ptt_bin_src="$DOTFILES_DIR/usr/local/bin/dictation-release"
         local ptt_bin_dst="/usr/local/bin/dictation-release"
         local ptt_svc_src="$DOTFILES_DIR/etc/systemd/system/dictation-release@.service"

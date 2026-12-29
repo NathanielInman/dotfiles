@@ -7,7 +7,7 @@ notify = "failure"
 
 [task.daypress-apply]
 label = "daily botanical plate"
-description = "render and apply today's vector botanical wallpaper via awww"
+description = "render and apply today's vector botanical wallpaper"
 steps = ["daypress apply"]
 schedule = "05:00"
 catch_up = true

@@ -298,7 +298,7 @@ Now for installing window manager stuff (Niri)
 
 - `niri` - scrollable-tiling Wayland compositor; `xwayland-satellite` runs X11 apps (Steam) under it
 - `lamproom-gantry-bin` (from the [suite](../README.md#the-suite)) - native GTK4 layer-shell bar for Niri and the Lamproom lamps, replacing waybar (installed by `paru -S lamproom`).
-- `wtype` and `fd` - what [Concourse](https://github.com/Lamproom/concourse), the launcher, pastes and indexes files with. Concourse itself comes with the [suite](../README.md#the-suite) and replaced walker and elephant
+- `fd` - optional fallback file indexer for [Concourse](https://github.com/Lamproom/concourse) (since 0.8.0 Concourse indexes files, owns the clipboard, and sends paste chords natively on Wayland)
 - `kitty` - GPU-accelerated terminal emulator with ligature support
 - `noto-fonts` - emoji extras & base fonts
 - `adobe-source-code-pro-fonts` - additional fallback fonts
@@ -307,12 +307,8 @@ Now for installing window manager stuff (Niri)
 - `ttf-fira-code` - additional fallback fonts
 - `ttf-jetbrains-mono` - additional fallback fonts
 - `ttf-jetbrains-mono-nerd` - additional fallback fonts
-- `awww` - wallpaper daemon for Wayland (fork of swww; binaries `awww`/`awww-daemon`, which the configs call)
-- `wl-clipboard` - command-line clipboard utilities for Wayland (wl-copy, wl-paste)
+- `wl-clipboard` - command-line clipboard utilities for Wayland (wl-copy, wl-paste), kept as an optional fallback
 - `blueman` - Bluetooth manager, kept for pairing new devices (`blueman-manager`); Coupler replaced its tray applet
-- `grim` - screenshot utility for Wayland; Lineside runs it for every shot
-- `slurp` - region selection tool for Wayland; Logbook falls back to it when Lineside is not installed
-- `swappy` - screenshot annotation tool; Lineside's Edit opens shots in it
 - `layover-lock` and `layover-greeter` (from the [suite](../README.md#the-suite), in `lamproom-layover-bin`) - unified lock screen and `greetd` login greeter sharing `layover-ui` (identical Signal-Box UI plus pre-login Session & Arch Recovery picker on `layover-greeter`)
 - `lamproom-polkit` (from the [suite](../README.md#the-suite), in `lamproom-depot-bin`) - polkit authentication agent: the password dialog for `pkexec`, privileged mounts and settings panels. Without one these fail with "No authentication agent found" and no prompt ever appears. Runs as a user service (`systemctl --user enable --now lamproom-polkit.service`), which `graphical-session.target` starts (`niri-session` brings that up)
 - `pamixer` - pulseaudio/pipewire CLI mixer
@@ -325,15 +321,15 @@ Now for installing window manager stuff (Niri)
 - `bc` - tiny precision calculator used for netstats averaging
 - `xdg-user-dirs` - help ensure well-known user directories are created automatically
 - `xdg-utils` - for helpful things such as mime detection
-- `wf-recorder` - screen recording backend for Logbook (Super+R, `logbook toggle screen`)
+- `whisper-cpp` - local speech-to-text backend for [Logbook](https://github.com/Lamproom/logbook) dictation and meeting transcripts
 - `neovide` - GPU NeoVim GUI that `config.kdl` opens on login (`scripts/neovide-autostart.sh`)
 - `noto-fonts-emoji` - color emoji font
 
 ```
-pacman -S niri xwayland-satellite kitty wtype fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd awww wl-clipboard blueman grim slurp swappy wf-recorder neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-gtk qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
+pacman -S niri xwayland-satellite kitty fd noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts otf-font-awesome ttf-droid ttf-fira-code ttf-jetbrains-mono ttf-jetbrains-mono-nerd wl-clipboard blueman whisper-cpp neovide pamixer pavucontrol playerctl brightnessctl xdg-desktop-portal-gtk qt5-wayland qt6-wayland bc xdg-user-dirs xdg-utils
 ```
 
-Enable the polkit agent with `systemctl --user enable --now lamproom-polkit.service`. Concourse's daemon runs as `concourse.service`, which its package installs; enable it with `systemctl --user enable --now concourse.service`.
+Enable the polkit agent with `systemctl --user enable --now lamproom-polkit.service`. Enable `concourse.service` and `daypress.service` with `systemctl --user enable --now concourse.service daypress.service` (Daypress 0.8.0+ runs a built-in Wayland wallpaper daemon). Lineside 0.8.0+ captures via `zwlr-screencopy-v1` and includes built-in Quick Annotate, so `grim`, `slurp`, `swappy`, and `awww` are not required.
 
 The Elgato Key Lights are driven by [Coupler](https://github.com/Lamproom/coupler) over their built-in HTTP API - no extra packages or helper CLIs. Coupler replaced the waybar keylights widget and its `keylights.sh` and `keylights-toggle.sh` scripts: its drawer, a right-click on its lamp, `coupler light camera` and the `lightson`/`lightsoff` shell aliases (in `.bashrc`, calling Coupler) all go through one daemon, which sends `PUT http://<addr>:9123/elgato/lights` with `{"numberOfLights":1,"lights":[{"on":0|1,"brightness":0-100,"temperature":143-344}]}` and reads the same path with `GET`.
 
@@ -560,7 +556,7 @@ Afterwards, fix anything that recorded the old real path. Find it with `find ~/.
 Install the stow packages for the Wayland setup (the full list is in the [README](../README.md#packages); `./install.sh -a` installs all of them):
 
 ```
-./install.sh niri portal gantry telegraph paru kitty bash bin git nvim starship topgrade task chrome swappy voxtype
+./install.sh niri portal gantry telegraph paru kitty bash bin git nvim starship topgrade task chrome
 ```
 
 Then install the system-level files (Niri launcher, hold-to-talk service, NVIDIA profile, Bluetooth fixes, Rime shutdown fix, VPN DNS hook). Each one prompts, and the ones for tools that aren't installed yet are skipped, so rerun it after the later sections:
@@ -762,7 +758,7 @@ pacman -S potrace librsvg imagemagick python-numpy
 
 For capturing marketing assets of the game (Steam screenshots, trailer footage):
 
-- `gpu-screen-recorder` (**AUR**) - low-overhead screen recorder that feeds NVENC directly, so recording gameplay costs almost nothing; its replay-buffer mode keeps a rolling last-N-seconds in memory and a hotkey flushes it to disk (shadowplay-style), so a good moment is never missed. `wf-recorder` (installed with the Niri line above) is screencopy-based and drops frames under game load, so prefer this for gameplay capture
+- `gpu-screen-recorder` (**AUR**) - low-overhead screen recorder that feeds NVENC directly, so recording gameplay and desktop capture (Logbook Super+R, `logbook toggle screen`) costs almost nothing; its replay-buffer mode keeps a rolling last-N-seconds in memory and a hotkey flushes it to disk (shadowplay-style), so a good moment is never missed
 - `mpv` - media player used to scrub the captured footage; its `s` key exports the current frame as a PNG, which is how still screenshots are harvested out of 1440p60 recordings instead of chasing live screenshots of a moving game
 - `kdenlive` - non-linear video editor for cutting the trailer
 
@@ -929,29 +925,22 @@ auto-detects everything else. Run it any time with:
 topgrade
 ```
 
-## Voxtype (Push-to-Talk Voice-to-Text)
+## Dictation (Logbook + whisper-cpp)
 
-- `voxtype-bin` - push-to-talk voice-to-text tool for Linux, optimized for Wayland
-- `wtype` - keyboard simulation for Wayland (recommended by voxtype)
-
-```
-paru -S voxtype-bin wtype
-```
-
-Run the initial setup to download the Whisper model and configure GPU acceleration:
+[Logbook](https://github.com/Lamproom/logbook) 0.8.0+ handles push-to-talk dictation and meeting transcription directly using `whisper-cpp` (`whisper-cli`) with a local Whisper model at `~/.local/share/logbook/models/ggml-base.en.bin` (it also supports an HTTP STT backend or `voxtype` if configured).
 
 ```
-voxtype setup
-voxtype setup gpu --enable  # optional, requires vulkan-icd-loader
+pacman -S whisper-cpp
 ```
 
-Enable the daemon as a user service so it starts with the session and comes back if PipeWire restarts under it (the `voxtype` package stows a `voxtype.service.d/10-restart.conf` drop-in that sets `Restart=always`):
+Download the English base Whisper model (`ggml-base.en.bin`, ~142 MiB) where Logbook looks for it by default:
 
 ```
-systemctl --user enable --now voxtype
+mkdir -p ~/.local/share/logbook/models
+curl -fL -o ~/.local/share/logbook/models/ggml-base.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin
 ```
 
-Voxtype is bound to F13 (`XF86Tools`) as push-to-talk: `~/.config/niri/config.kdl` starts it, and [`dictation-release`](system-files.md#hold-to-talk-dictation) stops it when the key is let go. [Logbook](https://github.com/Lamproom/logbook)'s lamp in Gantry shows when it listens. Logbook also records meetings to 15-minute WAV chunks and transcribes them with `voxtype transcribe` when they stop, toggled with F14 (`XF86Launch5`); Shift+F14 marks a moment.
+Dictation is bound to F13 (`XF86Tools`) as push-to-talk: `~/.config/niri/config.kdl` runs `logbook dictate start`, and [`dictation-release`](system-files.md#hold-to-talk-dictation) watches `/run/user/$UID/logbook/dictation-state` and runs `logbook dictate stop` when the key is let go. Logbook's lamp in Gantry shows when it listens. Logbook also records meetings to 15-minute WAV chunks and transcribes them when they stop, toggled with F14 (`XF86Launch5`); Shift+F14 marks a moment.
 
 Now for any other essentials for arch
 

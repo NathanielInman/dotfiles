@@ -10,7 +10,6 @@ amd-ucode
 argocd
 atuin
 aws-cli-v2
-awww
 base
 base-devel
 bash-completion
@@ -63,7 +62,6 @@ google-cloud-cli
 gpu-screen-recorder
 greetd
 greetd-agreety
-grim
 gthumb
 gtk4-layer-shell
 gvfs
@@ -140,7 +138,6 @@ scrcpy
 seahorse
 sentry-cli
 shellcheck
-slurp
 smartmontools
 smbclient
 snap-pac
@@ -151,7 +148,6 @@ steam
 stow
 stylua
 sudo
-swappy
 sway
 task
 terminus-font
@@ -170,14 +166,13 @@ unzip
 usbutils
 uv
 webkitgtk-6.0
-wf-recorder
 wget
+whisper-cpp
 wine
 wine-mono
 wireplumber
 wireshark-cli
 wl-clipboard
-wtype
 xdg-desktop-portal-gtk
 xdg-user-dirs
 xdg-utils

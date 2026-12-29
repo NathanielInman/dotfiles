@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Stop Voxtype when the dictation key (F13) is let go.
+"""Stop Logbook dictation when the dictation key (F13) is let go.
 
 Niri 26.04 has no binds that run on key release, so its XF86Tools bind starts
 the recording and this stops it. systemd opens the keyboard and passes it in as
@@ -37,7 +37,7 @@ def allow_only(kind, code, size=96):
 
 def recording():
     try:
-        with open(f"{RUNTIME}/voxtype/state") as f:
+        with open(f"{RUNTIME}/logbook/dictation-state") as f:
             return f.read().strip() == "recording"
     except OSError:
         return False
@@ -51,7 +51,7 @@ def stop():
         if time.monotonic() > deadline:
             return
         time.sleep(0.01)
-    subprocess.run(["/usr/bin/voxtype", "record", "stop"],
+    subprocess.run(["/usr/bin/logbook", "dictate", "stop"],
                    env={**os.environ, "XDG_RUNTIME_DIR": RUNTIME}, check=False)
 
 
