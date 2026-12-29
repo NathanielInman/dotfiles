@@ -20,21 +20,11 @@ xwayland-satellite {}
 // (hardware-aware NVIDIA detection and unified toolkit vars shared with
 // systemd --user and D-Bus).
 
-// Outputs: Samsung Odyssey G9 in PBP mode, left half on DP-3, right half on DP-2.
-// Any output not listed here automatically lights up at its preferred mode.
+// Outputs and input are managed by Depot (~/.config/lamproom/hardware.toml).
 // The G9 drops both links in standby and comes back about two seconds later.
 // Layover blacks the screen out instead of using standby, so it stays linked.
-output "DP-3" {
-    mode "2560x1440@59.951"
-    scale 1
-    position x=0 y=0
-}
-
-output "DP-2" {
-    mode "2560x1440@59.951"
-    scale 1
-    position x=2560 y=0
-}
+include optional=true "~/.local/state/lamproom/compositor/niri-displays.kdl"
+include optional=true "~/.local/state/lamproom/compositor/niri-input.kdl"
 
 // Persistent named workspaces pinned to each half of the G9 (declared in
 // numerical order so single-output fallback indices match workspace names).
@@ -69,17 +59,6 @@ workspace "9" {
 }
 workspace "10" {
     open-on-output "DP-2"
-}
-
-input {
-    keyboard {
-        numlock
-        repeat-delay 300
-        repeat-rate 50
-    }
-
-    // Focus follows the mouse but never scrolls the view.
-    focus-follows-mouse max-scroll-amount="0%"
 }
 
 layout {
