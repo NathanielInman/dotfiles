@@ -185,11 +185,17 @@ do_home() {
 }
 
 do_login() {
-    install -Dm644 /dev/stdin /etc/systemd/system/getty@tty1.service.d/autologin.conf <<EOF
+    if pacman -Q greetd &>/dev/null; then
+        # greetd + layover-greeter is configured and enabled in 30-chroot-user.sh
+        # via `install.sh -y -s`. Keep tty1 free for greetd.
+        rm -f /etc/systemd/system/getty@tty1.service.d/autologin.conf
+    else
+        install -Dm644 /dev/stdin /etc/systemd/system/getty@tty1.service.d/autologin.conf <<EOF
 [Service]
 ExecStart=
 ExecStart=-/usr/bin/agetty --autologin $U --noclear %I \$TERM
 EOF
+    fi
     echo 'export EDITOR=nvim' > /etc/profile.d/editor.sh
     ln -sf /usr/bin/nvim /usr/bin/vi
     # getty@tty1 autologins without a password, so PAM cannot unlock login.keyring;

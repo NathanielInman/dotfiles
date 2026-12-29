@@ -35,9 +35,12 @@ _prepend_path \
 unset -f _prepend_path
 export PATH
 
-# Auto-start Niri on tty1 login (after session env is exported so Niri,
-# systemd --user, Switchyard, and T3 Code inherit the full environment).
-if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" && "$(tty 2>/dev/null)" == "/dev/tty1" ]]; then
+# Auto-start Niri on tty1 login only when greetd is not enabled and not
+# launching a Safe Shell (TTY) rescue session or existing Lamproom session.
+if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" \
+  && -z "${LAMPROOM_SAFE_SHELL:-}" && -z "${LAMPROOM_SESSION:-}" \
+  && ! -L /etc/systemd/system/display-manager.service \
+  && "$(tty 2>/dev/null)" == "/dev/tty1" ]]; then
   # Not exec: a clean exit logs out and autologin starts the session again. If
   # Niri fails, stay at a prompt so autologin doesn't loop.
   if command -v niri-launch >/dev/null; then

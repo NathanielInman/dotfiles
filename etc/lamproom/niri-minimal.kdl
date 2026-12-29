@@ -1,0 +1,37 @@
+// Minimal recovery Niri configuration: bare compositor + kitty only, zero autostart.
+
+prefer-no-csd
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+spawn-at-startup "kitty"
+
+output "DP-3" {
+    mode "2560x1440@59.951"
+    scale 1
+    position x=0 y=0
+}
+
+output "DP-2" {
+    mode "2560x1440@59.951"
+    scale 1
+    position x=2560 y=0
+}
+
+layout {
+    gaps 8
+    background-color "#15171a"
+    border {
+        width 2
+        active-color "#88c0d0"
+        inactive-color "#4c566a"
+    }
+}
+
+binds {
+    Mod+Return { spawn "kitty"; }
+    Mod+Q repeat=false { close-window; }
+    Mod+Shift+E { quit; }
+}

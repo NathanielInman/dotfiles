@@ -61,6 +61,8 @@ go
 godot-mono
 google-cloud-cli
 gpu-screen-recorder
+greetd
+greetd-agreety
 grim
 gthumb
 gtk4-layer-shell

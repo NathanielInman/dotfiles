@@ -1,0 +1,45 @@
+// Locked-down Niri configuration for layover-greeter (run by greetd as user `greeter`).
+// Matches FROSTYARCH's Odyssey G9 PBP geometry so handoff to the user session
+// has zero mode-set flicker. Unlisted outputs on other machines light up automatically.
+
+prefer-no-csd
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+environment {
+    CLUTTER_BACKEND "wayland"
+    GDK_BACKEND "wayland"
+    QT_QPA_PLATFORM "wayland"
+}
+
+output "DP-3" {
+    focus-at-startup
+    mode "2560x1440@59.951"
+    scale 1
+    position x=0 y=0
+}
+
+output "DP-2" {
+    mode "2560x1440@59.951"
+    scale 1
+    position x=2560 y=0
+}
+
+input {
+    keyboard {
+        numlock
+        repeat-delay 300
+        repeat-rate 50
+    }
+}
+
+layout {
+    background-color "#080b12"
+    focus-ring { off; }
+    border { off; }
+}
+
+// Empty binds: pre-login greeter owns keyboard exclusively and exposes no shell spawns.
+binds {}

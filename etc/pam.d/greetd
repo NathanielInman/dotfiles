@@ -1,0 +1,16 @@
+#%PAM-1.0
+
+# Optional YubiKey FIDO2 touch auth (/etc/Yubico/u2f_keys readable by greeter).
+# Must sit ABOVE `auth include system-local-login` so `sufficient` lets a key
+# alone log in without prompting for a password first:
+#   sufficient: key alone logs in (blank gnome-keyring or manual unlock)
+#   required:   key AND password (2FA + automatic gnome-keyring unlock)
+#auth      sufficient   pam_u2f.so cue origin=pam://lamproom authfile=/etc/Yubico/u2f_keys
+auth       include      system-local-login
+-auth      optional     pam_gnome_keyring.so
+
+account    include      system-local-login
+password   include      system-local-login
+
+session    include      system-local-login
+-session   optional     pam_gnome_keyring.so auto_start

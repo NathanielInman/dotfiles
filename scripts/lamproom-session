@@ -1,0 +1,20 @@
+#!/bin/bash
+# Primary Lamproom (Niri) session wrapper for greetd.
+export LAMPROOM_SESSION=1
+
+if [[ -e /proc/driver/nvidia/version ]]; then
+    export LIBVA_DRIVER_NAME=nvidia
+    export __GLX_VENDOR_LIBRARY_NAME=nvidia
+    export NVD_BACKEND=direct
+    export GBM_BACKEND=nvidia-drm
+fi
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM=wayland
+export XDG_CURRENT_DESKTOP=niri
+export XDG_SESSION_TYPE=wayland
+export XDG_SESSION_DESKTOP=niri
+
+# Drop -l so niri-session loads .bash_profile PATH (~/.local/bin, ~/.cargo/bin);
+# LAMPROOM_SESSION=1 prevents .bash_profile from recursing into niri-launch.
+exec /usr/bin/niri-session

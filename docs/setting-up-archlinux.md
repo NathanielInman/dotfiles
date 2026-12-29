@@ -313,7 +313,7 @@ Now for installing window manager stuff (Niri)
 - `grim` - screenshot utility for Wayland; Lineside runs it for every shot
 - `slurp` - region selection tool for Wayland; Logbook falls back to it when Lineside is not installed
 - `swappy` - screenshot annotation tool; Lineside's Edit opens shots in it
-- `layover-lock` (from the [suite](../README.md#the-suite), in `lamproom-layover-bin`) - the lock screen; `layover lock` runs it
+- `layover-lock` and `layover-greeter` (from the [suite](../README.md#the-suite), in `lamproom-layover-bin`) - unified lock screen and `greetd` login greeter sharing `layover-ui` (identical Signal-Box UI plus pre-login Session & Arch Recovery picker on `layover-greeter`)
 - `lamproom-polkit` (from the [suite](../README.md#the-suite), in `lamproom-depot-bin`) - polkit authentication agent: the password dialog for `pkexec`, privileged mounts and settings panels. Without one these fail with "No authentication agent found" and no prompt ever appears. Runs as a user service (`systemctl --user enable --now lamproom-polkit.service`), which `graphical-session.target` starts (`niri-session` brings that up)
 - `pamixer` - pulseaudio/pipewire CLI mixer
 - `pavucontrol` - GUI volume mixer for per-app and per-device levels
