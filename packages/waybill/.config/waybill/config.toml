@@ -88,3 +88,7 @@ listen = "192.168.1.55:8446"
 url = "https://broker.frosty.house:8446"
 cert = "~/.local/share/lego/certificates/broker.frosty.house.crt"
 key = "~/.local/share/lego/certificates/broker.frosty.house.key"
+
+[feeds]
+broker = true
+github = true

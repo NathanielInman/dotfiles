@@ -5,6 +5,8 @@
 # are spent. Antigravity's 5h window rolls over all day, so it would keep the lamp green nonstop.
 notify_mode = "full"
 notify_exclude = ["antigravity"]
+# Optional private household subscriptions kept outside public dot-files (skipped if missing).
+subscriptions_files = ["~/Sites/notes/personal/tender-subscriptions.toml"]
 
 # Monthly credit services. Each table is one subscription; reset_day is the day of the month
 # its credits come back (past a month's end means its last day), at reset_time on the
@@ -58,3 +60,60 @@ costs = [
   { label = "shape", credits = 20 },
   { label = "rig", credits = 5 },
 ]
+
+# Recurring cloud, dev, and AI spend & renewal ledger settings.
+[budget]
+monthly_cap_usd = 0.0
+spike_pct = 135
+renewal_warn_days = 30
+renewal_urgent_days = 7
+telegraph_alerts = true
+spend_read_every_mins = 60
+
+[subscriptions.suno]
+name = "Suno Premier"
+category = "ai"
+amount_usd = 288.0
+cadence = "annual"
+renew_date = "2027-11-13"
+url = "https://suno.com/"
+
+[subscriptions.cloudflare]
+name = "Cloudflare Workers"
+category = "cloud"
+amount_usd = 5.0
+cadence = "metered"
+poller = "cloudflare"
+url = "https://dash.cloudflare.com/"
+
+[subscriptions.linode]
+name = "Linode"
+category = "cloud"
+amount_usd = 0.0
+cadence = "metered"
+poller = "linode"
+url = "https://cloud.linode.com/account/billing"
+
+[subscriptions.b2]
+name = "Backblaze B2"
+category = "cloud"
+amount_usd = 0.0
+cadence = "metered"
+poller = "b2"
+url = "https://secure.backblaze.com/b2_buckets.htm"
+
+[subscriptions.github]
+name = "GitHub"
+category = "dev"
+amount_usd = 0.0
+cadence = "metered"
+poller = "github"
+url = "https://github.com/settings/billing"
+
+[subscriptions.gemini_prepay]
+name = "Gemini API Prepay"
+category = "ai"
+amount_usd = 0.0
+cadence = "metered"
+poller = "gemini-prepay"
+url = "https://aistudio.google.com/billing"
