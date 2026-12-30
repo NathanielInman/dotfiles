@@ -123,6 +123,7 @@ label = "btrfs scrub /data"
 # it. See the script for the rules.
 [hooks]
 on_finish = "~/.config/switchyard/bin/on-finish.sh"
+on_missed = "~/.config/switchyard/bin/on-finish.sh"
 
 # Places (since 2026-12-16): heavy execs from repos with a [remote] table run
 # in Docker on the NAS boxes first, here only when they're full or down and

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Switchyard's hooks.on_finish (config.toml). A run nobody started by hand
-# (a schedule, a one-off --at, a watched timer) that failed opens one alarm
+# Switchyard's hooks.on_finish and hooks.on_missed (config.toml). A run nobody
+# started by hand (a schedule, a one-off --at, a watched timer) that failed, or
+# a scheduled one that did not happen, opens one alarm
 # task in Waybill's ops project: high priority, tagged alarm, so the Waybill
 # lamp turns red. Later failures of the same job update that task's note
 # (a count and the latest log) and add a visit only when the error changes.
@@ -22,8 +23,8 @@
 # when its [[peer]] has hooks = true: their alarms are filed here, since
 # only this desktop has Waybill.
 #
-# Switchyard passes YARD_TASK, YARD_LABEL, YARD_OUTCOME (ok|failed),
-# YARD_TRIGGER (manual|schedule|timer), YARD_MESSAGE, YARD_ERROR, YARD_LOG,
+# Switchyard passes YARD_TASK, YARD_LABEL, YARD_OUTCOME (ok|failed|missed),
+# YARD_TRIGGER (manual|schedule|timer|mark), YARD_MESSAGE, YARD_ERROR, YARD_LOG,
 # YARD_ENDED. Its output lands in ~/.local/state/switchyard/hooks.log.
 set -uo pipefail
 
@@ -40,7 +41,7 @@ direct() {
 import json, os, socket
 e = os.environ
 ok = e.get("YARD_OUTCOME") == "ok"
-what = "green again" if ok else "failed: " + (e.get("YARD_ERROR") or e.get("YARD_MESSAGE") or "no error line")
+what = "green again" if ok else (e.get("YARD_OUTCOME") or "failed") + ": " + (e.get("YARD_ERROR") or e.get("YARD_MESSAGE") or "no error line")
 text = "%s **%s** (`%s` on %s, %s run) %s\n-# rime unreachable, so not batched" % (
     "\u2705" if ok else "\u274c", e.get("YARD_LABEL", ""), e.get("YARD_TASK", ""),
     socket.gethostname(), e.get("YARD_TRIGGER", ""), what.splitlines()[0][:300])
@@ -81,10 +82,15 @@ for t in json.load(sys.stdin):
 
 when() { date -d "@${1%.*}" '+%a %b %-d %H:%M'; }
 
+# A failure you started or recorded by hand (`yard mark --failed`) is one you
+# are already looking at.
+by_hand() { [[ $YARD_TRIGGER == manual || $YARD_TRIGGER == mark ]]; }
+if [[ $YARD_OUTCOME != ok ]] && by_hand; then exit 0; fi
+
 if ! id="$(open_task)"; then
   echo "error: waybill find failed" >&2
   # Discord hears of a failure even when Waybill can't.
-  [[ $YARD_OUTCOME == failed && $YARD_TRIGGER != manual ]] && discord
+  [[ $YARD_OUTCOME != ok ]] && discord
   exit 1
 fi
 
@@ -94,9 +100,6 @@ if [[ $YARD_OUTCOME == ok ]]; then
   "$WAYBILL" done "$id" "green again $(when "$YARD_ENDED") ($YARD_TRIGGER run)"
   exit
 fi
-
-# A failure you started by hand is one you are already looking at.
-[[ $YARD_TRIGGER == manual ]] && exit 0
 
 now="$(when "$YARD_ENDED")"
 error="${YARD_ERROR:-$YARD_MESSAGE}"
@@ -119,7 +122,11 @@ fi
 file="$(mktemp)"
 trap 'rm -f "$file"' EXIT
 {
-  echo "Switchyard's \`$YARD_LABEL\` (\`$YARD_TASK\`) is failing."
+  if [[ $YARD_OUTCOME == missed ]]; then
+    echo "Switchyard's \`$YARD_LABEL\` (\`$YARD_TASK\`) did not run when it was due."
+  else
+    echo "Switchyard's \`$YARD_LABEL\` (\`$YARD_TASK\`) is failing."
+  fi
   echo
   echo "Failed $count time$( ((count == 1)) || echo s) since $first."
   echo
@@ -141,6 +148,7 @@ fi
 
 if [[ -z $id ]]; then
   title="Fix $YARD_LABEL"
+  [[ $YARD_OUTCOME == missed ]] && title="Missed: $YARD_LABEL"
   "$WAYBILL" add --project ops --priority H --tag alarm --ref "$ref" --note-file "$file" -- "${title:0:50}"
 else
   "$WAYBILL" note "$id" --set-file "$file"
