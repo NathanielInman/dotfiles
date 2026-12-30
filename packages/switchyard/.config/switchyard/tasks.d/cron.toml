@@ -61,3 +61,16 @@ description = "copy the review marks into ~/Sites/notes"
 schedule = "04:10"
 steps = ["$HOME/Sites/notes/picture-disc/backup-marks.sh"]
 errors = ["generic"]
+
+# Dry-run-first safe GC of merged T3 worktrees and cold JSONL transcripts
+# before the 03:10 home backup.
+[task.agent-storage-gc]
+label = "agent storage gc"
+description = "remove clean merged T3 worktrees and compress cold JSONL transcripts with zstd"
+schedule = "02:45"
+steps = ["yard agent-storage --apply --safe-only"]
+errors = ["generic"]
+
+[task.agent-storage-gc.variants.preview]
+label = "preview"
+steps = ["yard agent-storage"]
