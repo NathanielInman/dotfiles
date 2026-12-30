@@ -13,3 +13,8 @@ public_ip = true
 [storage]
 # btrfs plumbing on the Sabrent, not places I keep things.
 hide = ["/swap", "/.snapshots", "/var/log", "/var/cache/pacman/pkg"]
+
+[remote]
+# Linked in Switchyard, but off or asleep most of the time: no answer from it
+# lights nothing.
+switchyard_sleeps = ["deck"]
