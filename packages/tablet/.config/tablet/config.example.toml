@@ -1,4 +1,4 @@
-# Tablet (~/Sites/tablet): the VPN lamp in the bar. Copy to config.toml, which
+# Tablet (~/Sites/tablet): the network and VPN lamp in the bar. Copy to config.toml, which
 # stays untracked because it names work's hosts.
 #
 # scripts/openvpn3-tun-dns puts the resolvers and zones on the tunnel; Tablet
