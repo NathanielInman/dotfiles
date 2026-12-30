@@ -25,6 +25,7 @@ xwayland-satellite {}
 // Layover blacks the screen out instead of using standby, so it stays linked.
 include optional=true "~/.local/state/lamproom/compositor/niri-displays.kdl"
 include optional=true "~/.local/state/lamproom/compositor/niri-input.kdl"
+include optional=true "~/.local/state/lamproom/compositor/niri-shortcuts.kdl"
 
 // Persistent named workspaces pinned to each half of the G9 (declared in
 // numerical order so single-output fallback indices match workspace names).
