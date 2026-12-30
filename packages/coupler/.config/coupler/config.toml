@@ -38,3 +38,63 @@ mireds = 312     # 3200K, tuned on camera 16 Nov; 344 turned skin orange
 [drawer]
 # The Pair tab's bluetoothctl, in the class niri floats.
 terminal = "kitty --class float-term -e"
+
+[mat]
+enabled = true
+brightness = 65
+follow = true
+off_when = ["layover.away"]
+idle_color = "#327ca8"
+on_air_color = "#c9323e"
+attention_color = "#d9962b"
+
+[camera]
+enabled = true
+default_preset = "neutral"
+
+[[camera_preset]]
+name = "neutral"
+controls = { brightness = 0, contrast = 128, saturation = 128, hue = 0 }
+
+[[camera_preset]]
+name = "call"
+controls = { brightness = -2, contrast = 132, saturation = 122, hue = 0 }
+
+[[scene]]
+name = "call"
+description = "Live meeting with key lights, doorway mat auto, and muted agents"
+lights = "camera"
+mat = "auto"
+camera = "call"
+output = "arctis"
+input = "yeti"
+yeti_mute = false
+agents_mute = true
+
+[[scene]]
+name = "focus"
+description = "Deep work with lights off, frost doorway mat, and muted agents"
+lights = "off"
+mat = "frost"
+output = "desk"
+agents_mute = true
+
+[[scene]]
+name = "game"
+description = "Headset gaming with bass EQ and unmuted agents"
+lights = "off"
+mat = "auto"
+headset_eq = 1
+output = "arctis"
+agents_mute = false
+
+[[scene]]
+name = "record"
+description = "XLR voiceover with Scarlett 48V, Presence Air, direct monitor, and amber mat"
+lights = "camera"
+mat = "amber"
+camera = "call"
+scarlett_phantom = true
+scarlett_direct_monitor = true
+scarlett_air = "Presence"
+agents_mute = true

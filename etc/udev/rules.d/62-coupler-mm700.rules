@@ -1,0 +1,4 @@
+# Corsair MM700 RGB Gaming Mousepad (1b1c:1b9b) and MM700 3XL (1b1c:1bc9)
+# Grants active seat user hidraw access for Coupler's On-Air doorway mat.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1b1c", ATTRS{idProduct}=="1b9b", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1b1c", ATTRS{idProduct}=="1bc9", MODE="0660", TAG+="uaccess"
