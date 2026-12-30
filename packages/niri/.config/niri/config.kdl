@@ -245,6 +245,12 @@ window-rule {
     default-window-height { proportion 0.6; }
 }
 
+// Lineside's Quick Annotate opens at its own size over the tiles.
+window-rule {
+    match app-id=r#"^io\.github\.nathanielinman\.Lineside$"# title=r#"^Lineside - Edit #"#
+    open-floating true
+}
+
 window-rule {
     match app-id=r#"^float-term$"#
     open-floating true
