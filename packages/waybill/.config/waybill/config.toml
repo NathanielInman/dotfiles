@@ -74,6 +74,7 @@ projects = [
   "ops",
   "tablet",
   "gantry",
+  "roadbed",
   "liner-notes",
   "picture-disc",
 ]
