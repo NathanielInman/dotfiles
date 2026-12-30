@@ -34,3 +34,7 @@ name = "camera"
 key = 36
 fill = 11
 mireds = 312     # 3200K, tuned on camera 16 Nov; 344 turned skin orange
+
+[drawer]
+# The Pair tab's bluetoothctl, in the class niri floats.
+terminal = "kitty --class float-term -e"
