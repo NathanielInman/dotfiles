@@ -75,6 +75,18 @@ confirm = "hold"
 heavy = true
 errors = ["godot", "typescript", "generic"]
 
+# Raptors Die Sometimes: tests, a web export and the Worker upload. The site stays
+# unlisted (UNLISTED in web/wrangler.jsonc) until Nate says to list it.
+[task.raptors-web]
+label = "raptors → web"
+description = "raptors.twinspear.com"
+dir = "~/Sites/raptors-die-sometimes"
+steps = ["make deploy"]
+target = "web"
+confirm = "hold"
+heavy = true
+errors = ["godot", "typescript", "generic"]
+
 # Jackpot Science: tests, a web export, D1 migrations and the Worker upload.
 [task.jackpot-web]
 label = "jackpot → web"
