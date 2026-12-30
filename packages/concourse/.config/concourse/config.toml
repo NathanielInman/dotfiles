@@ -1,0 +1,11 @@
+# Concourse (~/Sites/concourse): the launcher and the clipboard. Every key is
+# in its packaging/examples/config.toml; only what differs from the defaults
+# is here.
+
+[board]
+# Windows on 10 are listed as my agents'.
+agent_workspace = 10
+
+[launch]
+# Notes and transcripts open their editor on 5.
+editor_workspace = 5
