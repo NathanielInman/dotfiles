@@ -356,6 +356,15 @@ window-rule {
     open-on-workspace "10"
     open-focused false
 }
+// DET-33 opens silently on workspace 10 first; merciful-watcher.py inspects
+// the Godot process cmdline and environment (resolving XWayland windows via
+// X11 _NET_WM_PID) to bring interactive play runs to the focused workspace
+// while automated captures, MovieWriter runs, and wsrun launches stay on 10.
+window-rule {
+    match app-id=r#"^DET-33$"#
+    open-on-workspace "10"
+    open-focused false
+}
 // A nested niri (winit backend) is only ever a staged desktop for screenshots.
 // Fullscreen from the first configure: on a hidden workspace it never redraws,
 // so it can't take a new size later.
