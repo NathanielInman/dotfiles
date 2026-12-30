@@ -7,8 +7,6 @@ blesh-git
 gdbuspp
 godot-mono-export-templates-linux
 google-chrome
-gtk-engine-murrine
-gtk2
 jira-cli
 limine-snapper-sync
 nordic-theme

@@ -18,11 +18,9 @@ bat
 bc
 bind
 blender
-blueman
 bluez
 bluez-deprecated-tools
 bluez-utils
-brightnessctl
 btrfs-progs
 bun
 cargo-deny
@@ -30,8 +28,8 @@ ccid
 cifs-utils
 cloudflared
 cmake
-cronie
 curl
+ddcutil
 ddrescue
 docker
 docker-buildx
@@ -53,7 +51,6 @@ git-delta
 github-cli
 gke-gcloud-auth-plugin
 glab
-glances
 gnome-keyring
 go
 godot-mono
@@ -67,6 +64,7 @@ headsetcontrol
 hugo
 icoutils
 imagemagick
+inotify-tools
 iw
 jdk-openjdk
 jdk21-openjdk
@@ -89,6 +87,7 @@ man-db
 maven
 mingw-w64-gcc
 mpv
+mpv-mpris
 nasm
 neovide
 neovim
@@ -106,15 +105,12 @@ openssh
 otf-font-awesome
 oxipng
 pacman-contrib
-pamixer
-pavucontrol
 pcsclite
 perl-image-exiftool
 pipewire
 pipewire-alsa
 pipewire-audio
 pipewire-pulse
-playerctl
 pnpm
 poppler-glib
 python-pip
@@ -124,6 +120,7 @@ qrencode
 qt5-wayland
 qt6-multimedia-ffmpeg
 qt6-wayland
+qt6ct
 restic
 retroarch
 rgbds
@@ -145,7 +142,6 @@ steam
 stow
 stylua
 sudo
-sway
 task
 terminus-font
 tesseract
