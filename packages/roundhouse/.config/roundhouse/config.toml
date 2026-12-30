@@ -1,4 +1,4 @@
-# Roundhouse: the system drawer behind the lamp in waybar.
+# Roundhouse: the system drawer behind the lamp in gantry.
 # https://github.com/Lamproom/roundhouse
 #
 # Everything here is optional; the font and colors come from the shared drawer
@@ -18,3 +18,6 @@ hide = ["/swap", "/.snapshots", "/var/log", "/var/cache/pacman/pkg"]
 # Linked in Switchyard, but off or asleep most of the time: no answer from it
 # lights nothing.
 switchyard_sleeps = ["deck"]
+
+[health]
+smart_sudo = true

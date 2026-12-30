@@ -2,6 +2,9 @@ compositor = "niri"
 default_profile = "desk"
 gpu = "auto"
 
+[env]
+QT_QPA_PLATFORMTHEME = "qt6ct"
+
 [outputs]
 # Samsung Odyssey G9 in PBP mode presents DP-3 and DP-2.
 expected_min = 2

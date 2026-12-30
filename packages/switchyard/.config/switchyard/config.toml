@@ -1,4 +1,4 @@
-# Switchyard: the board behind the waybar signal (custom/switchyard).
+# Switchyard: the board behind the gantry signal.
 # https://github.com/Lamproom/switchyard (reference: docs/design.md)
 #
 # Tasks live in tasks.d/ here rather than in each repo, so repos I do not
@@ -80,15 +80,8 @@ desc = "USB devices and their details"
 name = "fastfetch"
 desc = "system information splash"
 [[shelf.tool]]
-name = "glances"
-desc = "an alternative to top"
-[[shelf.tool]]
 name = "gthumb"
 desc = "image viewer"
-[[shelf.tool]]
-name = "cronie"
-desc = "cron service (crontab -e)"
-cmd = "crontab -l; exec $SHELL"
 
 # Inspection: one row per repo in ~/Sites with the thing it most needs from
 # me, tagged by remote owner and host (#digitalturbine, #twinspear-games).

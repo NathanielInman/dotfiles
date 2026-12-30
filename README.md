@@ -414,6 +414,7 @@ How the apps are wired into this setup, beyond their own install:
 | | `portal` | Which portal backends niri uses: Lamproom, Lineside, and Freight, with GTK fallback |
 | | `kitty` | Terminal |
 | | `pipewire` | rtkit wait and WirePlumber no-suspend drop-ins |
+| | `fontconfig` | Maps `monospace` to PragmataPro Mono Liga |
 | | `chrome` | Chrome Wayland flags |
 | Shell | `bash` | Bash, session env (`environment.d`), `ble.sh`, and `.inputrc` |
 | | `bin` | Shell-agnostic helper scripts and broker wrappers in `~/.local/bin` |

@@ -1,0 +1,2 @@
+# Allow wheel and active desktop users to talk DDC/CI over GPU /dev/i2c-* buses (Layover brightness).
+SUBSYSTEM=="i2c-dev", KERNEL=="i2c-[0-9]*", ATTRS{class}=="0x03*", GROUP="wheel", MODE="0660", TAG+="uaccess"

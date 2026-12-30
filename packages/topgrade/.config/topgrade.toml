@@ -41,7 +41,9 @@ ignored_containers = [
 # and asks before removing; with none it prints nothing. Targets go in on
 # stdin so it stays safe across shells without relying on word-splitting.
 "Remove orphans" = "o=$(pacman -Qdtq) || exit 0; printf '%s\\n' \"$o\" | sudo pacman -Rns -"
-# Long-running GTK daemons keep old (now-deleted) .so mappings after an
-# in-place glibc/gtk upgrade and eventually segfault; bounce gantry so it
-# reloads against the fresh libraries. Restart is instant and stateless.
+# Rolling reload restarts any Lamproom daemons, portals, or bars whose own
+# binary changed during the upgrade while deferring active recordings or grants.
+"Reload Lamproom" = "lamproom session reload --upgraded"
+# reload --upgraded only checks /proc/<pid>/exe, not deleted .so mappings in
+# /proc/<pid>/maps; keep bouncing gantry so glibc/gtk4 upgrades never crash it.
 "Restart gantry" = "systemctl --user restart gantry"

@@ -214,13 +214,6 @@ window-rule {
     clip-to-geometry true
 }
 
-// Simple floating dialogs.
-window-rule {
-    match app-id=r#"^pavucontrol$"#
-    match app-id=r#"^blueman-manager$"#
-    open-floating true
-}
-
 // Chrome's "<site> is sharing your screen." bar has no app-id. Park it
 // silently on workspace 10 without focus and keep it out of screencasts.
 window-rule {
@@ -476,6 +469,7 @@ binds {
     // Utilities
     Mod+R hotkey-overlay-title="Record screen: logbook" { spawn "logbook" "toggle" "screen"; }
     Mod+I hotkey-overlay-title="Pick color: lineside" { spawn "lineside" "colour" "--notify"; }
+    Mod+Shift+I hotkey-overlay-title="Measure pixels: lineside" { spawn "lineside" "ruler" "--notify"; }
     Mod+O hotkey-overlay-title="Symbols and emoji: concourse" { spawn "concourse" "symbols"; }
 
     // Session
