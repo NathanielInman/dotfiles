@@ -28,7 +28,7 @@ idle_cpu = true
 nice = 19
 share_cores = 16
 max_jobs = 8
-# Keep every place (rime, hoarfrost) on the main line while idle, not only
+# Keep every place (rime, hoarfrost, whiteout) on the main line while idle, not only
 # for an hour after its last run (since 2026-12-17).
 show_idle_places = true
 
@@ -135,10 +135,15 @@ on_finish = "~/.config/switchyard/bin/on-finish.sh"
 # it to `yard link --attended` from this desktop, so both places take
 # scheduled work too (unattended = true).
 # hoarfrost: Ryzen 5800XT, 64 GB, idle otherwise, its throwaway pool slush.
+# whiteout: Ryzen 5 1600, 16 GB, Arch fleet node.
 # rime: 3700X, 32 GB, serves Plex, Immich and Liner Notes, so it offers under
 # half of it.
 [[place]]
 name = "hoarfrost"
+unattended = true
+
+[[place]]
+name = "whiteout"
 unattended = true
 
 [[place]]
@@ -176,6 +181,16 @@ name = "rime"
 ssh = ["broker", "exec", "YARD_LINK_KEY", "--", "yard-ssh"]
 host = "yard@192.168.1.51"
 yard = "/mnt/Iceberg/yard-peer/yard"
+attended = ["broker", "exec", "YARD_SSH_KEY", "--", "yard-ssh"]
+hooks = true
+
+# whiteout: Arch Linux fleet node (Ryzen 5 1600, 16 GB, GTX 1050),
+# system Switchyard and Roundhouse peers (notes repo, homelab/whiteout/yard-peer/).
+[[peer]]
+name = "whiteout"
+ssh = ["broker", "exec", "YARD_LINK_KEY", "--", "yard-ssh"]
+host = "yard@192.168.1.95"
+yard = "/usr/local/lib/yard-peer/yard"
 attended = ["broker", "exec", "YARD_SSH_KEY", "--", "yard-ssh"]
 hooks = true
 
