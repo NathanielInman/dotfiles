@@ -7,6 +7,7 @@ age-plugin-yubikey
 alsa-scarlett-gui
 alsa-utils
 amd-ucode
+archiso
 argocd
 atuin
 aws-cli-v2
@@ -125,6 +126,7 @@ qt6-multimedia-ffmpeg
 qt6-wayland
 restic
 retroarch
+rgbds
 ripgrep
 rsync
 rtkit
