@@ -17,3 +17,17 @@ timeout = "10m"
 target = "web"
 errors = ["python", "generic"]
 notify = "failure"
+
+# The whole wear test on this desk's GPU, about 12 minutes. A push of Layover
+# only checks that every hack passed as it is now (wear-passed.txt); this
+# catches what a hack's key can't see: a driver, wgpu or a compiler that draws
+# it differently.
+[task.layover-wear]
+label = "layover wear test"
+description = "every Layover hack against the burn-in budget"
+dir = "~/Sites/layover"
+heavy = true
+schedule = "03:00"
+timeout = "1h"
+errors = ["rust", "generic"]
+steps = ["cargo test --release --locked -p layover-hacks --lib every_hack_passes_the_wear_test -- --nocapture"]
