@@ -38,6 +38,13 @@ Niri caveats:
   - Single-instance apps that hand off to an already-running daemon PID will
     not match the spawned PID tree.
 
+Environment:
+  - Exports WSRUN_WORKSPACE=<workspace> so watchers know the launch came from
+    wsrun.
+  - Commands wrapped as `wsrun <ws> -- lowprio <cmd>` (or `env K=V ... lowprio`)
+    are automatically inverted to `lowprio wsrun <ws> --wait -- <cmd>` with
+    LOWPRIO_HERE=1 so Switchyard keeps the process inside wsrun's PID tree.
+
 When multiple compositor variables are set (for example, nested sessions),
 XDG_CURRENT_DESKTOP breaks the tie; otherwise niri wins over sway.
 EOF
@@ -212,11 +219,12 @@ for i in range(n.value):
 PY
 }
 
-# Moves niri window $1 to workspace $2 without focus. A name wins over an index:
-# `niri msg action` reads "10" as the tenth workspace on the output, never as
-# the one named "10", so this speaks to the socket.
+# Moves niri window $1 to workspace $2 without focus (skipping if already on
+# that named workspace). A name wins over an index: `niri msg action` reads
+# "10" as the tenth workspace on the output, never as the one named "10", so
+# this speaks to the socket.
 niri_move_window() {
-  python3 - "$1" "$2" <<'PY'
+  python3 - "$1" "$2" "${3:-}" <<'PY'
 import json, os, socket, sys
 
 def ask(request):
@@ -226,10 +234,12 @@ def ask(request):
         s.sendall(json.dumps(request).encode() + b"\n")
         return json.loads(s.makefile().readline())
 
-window, target = int(sys.argv[1]), sys.argv[2]
+window, target, current_ws = int(sys.argv[1]), sys.argv[2], sys.argv[3]
 spaces = ask("Workspaces")["Ok"]["Workspaces"]
 named = next((w["id"] for w in spaces if w["name"] == target), None)
 if named is not None:
+    if current_ws and str(named) == current_ws:
+        sys.exit(0)
     to = {"Id": named}
 elif target.isdigit():
     to = {"Index": int(target)}
@@ -411,31 +421,89 @@ run_niri() {
   p1=$!
 
   (
-    exec jq --unbuffered -r '(if .WindowOpenedOrChanged then [.WindowOpenedOrChanged.window] elif .WindowsChanged then .WindowsChanged.windows else [] end)[] | "\(.id // "")\t\(.pid // "")\t\(.is_focused // false)\t\(.app_id // "")"' <"$tmpdir/raw" >"$tmpdir/parsed" 2>/dev/null
+    exec jq --unbuffered -r '
+      if .WindowsChanged then
+        ((.WindowsChanged.windows // [])[] | "EXISTING\t\(.id // "")"),
+        "READY"
+      elif .WindowOpenedOrChanged then
+        .WindowOpenedOrChanged.window | "OPEN\t\(.id // "")\t\(.pid // "")\t\(.is_focused // false)\t\(.workspace_id // "-")\t\(.app_id // "")"
+      elif .WindowFocusChanged then
+        "FOCUS\t\(.WindowFocusChanged.id // "")"
+      elif .WindowClosed then
+        "CLOSED\t\(.WindowClosed.id // "")"
+      else
+        empty
+      end
+    ' <"$tmpdir/raw" >"$tmpdir/parsed" 2>/dev/null
   ) </dev/null >/dev/null 2>&1 &
   p2=$!
 
   (
-    declare -A moved=()
-    while IFS=$'\t' read -r wid win_pid was_focused app_id; do
-      [[ -n "$wid" && -n "$win_pid" ]] || continue
-      [[ -n "${moved[$wid]+x}" ]] && continue
-      if niri_window_in_tree "$win_pid" "$app_id" "$child_pid"; then
-        moved["$wid"]=1
-        niri_move_window "$wid" "$WS" >/dev/null 2>&1 || true
-        if [[ "$was_focused" == "true" ]]; then
-          if [[ -n "$prev_win_id" && "$prev_win_id" != "$wid" ]]; then
-            niri msg action focus-window --id "$prev_win_id" >/dev/null 2>&1 || true
-          elif [[ -n "$prev_ws" ]]; then
-            niri msg action focus-workspace "$prev_ws" >/dev/null 2>&1 || true
-          fi
-        fi
+    declare -A seen=() moved=() checked=() x11_tries=()
+    ready=0
+    mark_ready() {
+      if [[ $ready -eq 0 ]]; then
+        ready=1
+        printf 'go\n' >"$tmpdir/go"
       fi
+    }
+    while IFS=$'\t' read -r ev a b c d e; do
+      case "$ev" in
+        EXISTING)
+          [[ -n "$a" ]] && seen["$a"]=1
+          ;;
+        READY)
+          mark_ready
+          ;;
+        FOCUS)
+          if [[ -n "$a" && -z "${moved[$a]+x}" ]]; then
+            prev_win_id="$a"
+          fi
+          ;;
+        CLOSED)
+          if [[ -n "$a" ]]; then
+            unset 'seen[$a]' 'moved[$a]' 'checked[$a]' 'x11_tries[$a]'
+          fi
+          ;;
+        OPEN)
+          wid="$a"
+          win_pid="$b"
+          was_focused="$c"
+          win_ws_id="$d"
+          app_id="$e"
+          [[ "$win_ws_id" == "-" ]] && win_ws_id=""
+          [[ -n "$wid" && -n "$win_pid" ]] || continue
+          [[ -n "${seen[$wid]+x}" || -n "${checked[$wid]+x}" ]] && continue
+          if niri_window_in_tree "$win_pid" "$app_id" "$child_pid"; then
+            seen["$wid"]=1
+            moved["$wid"]=1
+            niri_move_window "$wid" "$WS" "$win_ws_id" >/dev/null 2>&1 || true
+            if [[ "$was_focused" == "true" ]]; then
+              if [[ -n "$prev_win_id" && "$prev_win_id" != "$wid" ]]; then
+                niri msg action focus-window --id "$prev_win_id" >/dev/null 2>&1 || true
+              elif [[ -n "$prev_ws" ]]; then
+                niri msg action focus-workspace "$prev_ws" >/dev/null 2>&1 || true
+              fi
+            fi
+          elif [[ -n "$app_id" ]]; then
+            comm=""
+            [[ -r "/proc/$win_pid/comm" ]] && read -r comm <"/proc/$win_pid/comm" || true
+            if [[ "$comm" == xwayland-satel* ]]; then
+              tries=$(( ${x11_tries[$wid]:-0} + 1 ))
+              x11_tries["$wid"]=$tries
+              if [[ $tries -ge 2 ]]; then
+                checked["$wid"]=1
+              fi
+            else
+              checked["$wid"]=1
+            fi
+          fi
+          ;;
+      esac
     done <"$tmpdir/parsed"
+    mark_ready
   ) </dev/null >/dev/null 2>&1 &
   reader_pid=$!
-
-  printf 'go\n' >"$tmpdir/go"
 
   if [[ $WAIT -eq 1 ]]; then
     cleanup_niri_wait() {
@@ -468,6 +536,43 @@ run_niri() {
   ) </dev/null >/dev/null 2>&1 &
   return 0
 }
+
+maybe_unwrap_lowprio() {
+  local prefix=() i=0 lowprio_cmd=""
+  if [[ ${#CMD[@]} -ge 2 && "${CMD[0]##*/}" == "lowprio" ]]; then
+    lowprio_cmd="${CMD[0]}"
+    i=1
+  elif [[ ${#CMD[@]} -ge 3 && "${CMD[0]##*/}" == "env" ]]; then
+    prefix=("${CMD[0]}")
+    i=1
+    while [[ $i -lt ${#CMD[@]} && "${CMD[$i]}" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; do
+      prefix+=("${CMD[$i]}")
+      i=$((i + 1))
+    done
+    if [[ $i -lt ${#CMD[@]} && "${CMD[$i]##*/}" == "lowprio" && $((i + 1)) -lt ${#CMD[@]} ]]; then
+      lowprio_cmd="${CMD[$i]}"
+      i=$((i + 1))
+    else
+      return 1
+    fi
+  else
+    return 1
+  fi
+
+  local rest=("${CMD[@]:$i}")
+  local self_bin
+  self_bin="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
+  export LOWPRIO_HERE="${LOWPRIO_HERE:-1}"
+  if [[ $WAIT -eq 1 ]]; then
+    exec "${prefix[@]}" "$lowprio_cmd" "$self_bin" "$WS" --wait -- "${rest[@]}"
+  else
+    "${prefix[@]}" "$lowprio_cmd" "$self_bin" "$WS" --wait -- "${rest[@]}" </dev/null >/dev/null 2>&1 &
+    exit 0
+  fi
+}
+
+export WSRUN_WORKSPACE="$WS"
+maybe_unwrap_lowprio || true
 
 compositor="$(detect_compositor)"
 case "$compositor" in
