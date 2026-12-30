@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Enforce work vs personal git user.email matching against repo remotes.
+# Usage:
+#   git-zone-guard             # check current git repository
+#   git-zone-guard --scan DIR  # scan direct subdirectories of DIR
+set -euo pipefail
+
+check_repo() {
+  local repo="$1"
+  local remotes email is_work=0
+  remotes="$(git -C "$repo" remote -v 2>/dev/null | awk '{print tolower($2)}' | sort -u || true)"
+  if [[ -z "$remotes" ]]; then
+    return 0
+  fi
+  email="$(git -C "$repo" config --get user.email 2>/dev/null | tr '[:upper:]' '[:lower:]' || true)"
+  if grep -qE 'gitlab\.com[:/]digitalturbine/' <<<"$remotes"; then
+    is_work=1
+  fi
+  if (( is_work == 1 )); then
+    if [[ "$email" != *@digitalturbine.com ]]; then
+      echo "git-zone-guard: work repo '$repo' has non-work user.email '${email:-<unset>}'" >&2
+      return 1
+    fi
+  else
+    if [[ "$email" == *@digitalturbine.com ]]; then
+      echo "git-zone-guard: personal repo '$repo' has work user.email '$email'" >&2
+      return 1
+    fi
+  fi
+  return 0
+}
+
+if [[ "${1:-}" == "--scan" ]]; then
+  dir="${2:-$HOME/Sites}"
+  fail=0
+  for d in "$dir"/*; do
+    [[ -d "$d" ]] || continue
+    [[ -e "$d/.git" ]] || continue
+    if ! check_repo "$d"; then
+      fail=1
+    fi
+  done
+  exit "$fail"
+fi
+
+root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+check_repo "$root"

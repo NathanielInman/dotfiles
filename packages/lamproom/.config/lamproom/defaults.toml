@@ -2,7 +2,7 @@
 # Restowed to ~/.config/lamproom/defaults.toml.
 
 [categories]
-browser = "google-chrome.desktop"
+browser = "lamproom-browser.desktop"
 files = "freight.desktop"
 terminal = "kitty.desktop"
 editor = "neovide.desktop"
@@ -44,3 +44,52 @@ mail = "google-chrome.desktop"
 "text/x-text" = "neovide.desktop"
 
 [remove]
+
+[browser_routing]
+default_profile = "Profile 3"
+browser_bin = "/usr/bin/google-chrome-stable"
+
+[[browser_routing.rules]]
+zone = "work"
+profile = "Profile 1"
+patterns = [
+  "gitlab.com/digitalturbine",
+  "*.digitalturbine.com",
+  "*.fyber.com",
+  "*.atlassian.net",
+  "*.pagerduty.com",
+  "*.databricks.com",
+  "*.fastly.com",
+  "console.cloud.google.com",
+  "*.testrail.io",
+  "secrets.prod.fyber.com",
+  "*.slack.com",
+]
+
+[[browser_routing.rules]]
+zone = "personal"
+profile = "Profile 3"
+patterns = [
+  "github.com",
+  "*.github.com",
+  "store.steampowered.com",
+  "steamcommunity.com",
+  "partner.steamgames.com",
+  "frosty.house",
+  "*.frosty.house",
+  "twinspear.com",
+  "*.twinspear.com",
+  "theoestudio.com",
+  "*.theoestudio.com",
+  "nathanielinman.com",
+  "*.nathanielinman.com",
+  "dash.cloudflare.com",
+  "*.backblaze.com",
+  "*.linode.com",
+  "*.itch.io",
+  "elevenlabs.io",
+  "*.elevenlabs.io",
+  "suno.com",
+  "*.suno.com",
+  "*.meshy.ai",
+]

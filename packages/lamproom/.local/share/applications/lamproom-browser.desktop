@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Lamproom Browser Router
+Comment=Route links to work or personal Chrome profiles
+Exec=/usr/bin/lamproom defaults open %U
+Icon=google-chrome
+Terminal=false
+NoDisplay=true
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/about;x-scheme-handler/unknown;

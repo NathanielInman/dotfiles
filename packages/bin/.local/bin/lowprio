@@ -28,13 +28,30 @@
 #   LOWPRIO_HERE=1 lowprio cargo test --release
 #   LOWPRIO_MEM=24G lowprio cargo build --release
 #   LOWPRIO_ONCE=1 lowprio make check      # skipped if it passed on these files
+#   lowprio --fence cargo test             # wrap command with broker fence
+#   LOWPRIO_FENCE=1 lowprio cargo test     # same via environment variable
 set -euo pipefail
 
+fence=${LOWPRIO_FENCE:-}
+if [[ ${1:-} == "--fence" ]]; then
+  fence=1
+  shift
+fi
+
 if [[ $# -eq 0 ]]; then
-  echo "usage: lowprio <command> [args...]  (LOWPRIO_MEM caps memory; learned by Switchyard, 16G when run here)" >&2
+  echo "usage: lowprio [--fence] <command> [args...]  (LOWPRIO_MEM caps memory; learned by Switchyard, 16G when run here)" >&2
   exit 2
 fi
 mem=${LOWPRIO_MEM:-}
+
+if [[ -n $fence ]]; then
+  if command -v broker > /dev/null 2>&1; then
+    set -- broker fence -- "$@"
+  else
+    echo "error: --fence / LOWPRIO_FENCE=1 requires broker in PATH" >&2
+    exit 1
+  fi
+fi
 
 if [[ -z ${YARD_TASK:-} && -z ${LOWPRIO_DIRECT:-} && ! -p /dev/stdin && ! -f /dev/stdin ]] &&
   command -v yard > /dev/null 2>&1 && yard __request '{"cmd":"ping"}' > /dev/null 2>&1; then
