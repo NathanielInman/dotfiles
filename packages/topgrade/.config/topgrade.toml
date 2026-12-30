@@ -4,12 +4,12 @@
 # already makes elsewhere. Run with `topgrade`; see `topgrade --help`.
 
 [misc]
-# Tidy caches after upgrading (paccache, cargo, etc.) — matches the
+# Tidy caches after upgrading (paccache, cargo, etc.): matches the
 # paccache.timer cleanup set up in docs/setting-up-archlinux.md.
 cleanup = true
 # gcloud is installed via pacman (google-cloud-cli), so its own
 # `gcloud components update` refuses ("managed by an external package
-# manager") — pacman already upgrades it in the System step. Skip it.
+# manager"): pacman already upgrades it in the System step. Skip it.
 disable = ["gcloud"]
 
 [linux]
@@ -37,13 +37,8 @@ ignored_containers = [
 "Blender MCP" = "uv venv -q --allow-existing --python /usr/bin/python3 ~/.local/share/blender-mcp && uv pip install -q --upgrade --python ~/.local/share/blender-mcp 'git+https://projects.blender.org/lab/blender_mcp.git@dbbf836ad4b1025f14a2b3b504c43903f39e0b04#subdirectory=mcp'"
 
 [post_commands]
-# Upgrades can leave dependencies nothing needs any more. pacman lists them
-# and asks before removing; with none it prints nothing. Targets go in on
-# stdin so it stays safe across shells without relying on word-splitting.
-"Remove orphans" = "o=$(pacman -Qdtq) || exit 0; printf '%s\\n' \"$o\" | sudo pacman -Rns -"
-# Rolling reload restarts any Lamproom daemons, portals, or bars whose own
-# binary changed during the upgrade while deferring active recordings or grants.
+# Rolling reload restarts any Lamproom daemons, portals, or bars whose
+# executable changed or that still map deleted shared libraries in
+# /proc/<pid>/maps (covering gantry and GTK drawers), while deferring active
+# recordings or Signal Box grants.
 "Reload Lamproom" = "lamproom session reload --upgraded"
-# reload --upgraded only checks /proc/<pid>/exe, not deleted .so mappings in
-# /proc/<pid>/maps; keep bouncing gantry so glibc/gtk4 upgrades never crash it.
-"Restart gantry" = "systemctl --user restart gantry"
