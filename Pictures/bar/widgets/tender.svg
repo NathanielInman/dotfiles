@@ -66,6 +66,7 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 <rect x="27.00" y="15.60" width="4.80" height="17.40" rx="1.50" fill="#c5c8c6" fill-opacity="0.62"/>
 <rect x="33.80" y="13.00" width="4.80" height="20.00" rx="1.50" fill="#616e88" fill-opacity="0.28"/>
 <rect x="33.80" y="24.60" width="4.80" height="8.40" rx="1.50" fill="#c5c8c6" fill-opacity="0.62"/>
+<rect x="12.80" y="21.60" width="26.40" height="2.80" rx="1.40" fill="#b48ead"/>
 </g>
 <g class="a" style="animation-name:k6" opacity="0">
 <rect x="13.40" y="13.00" width="4.80" height="20.00" rx="1.50" fill="#616e88" fill-opacity="0.28"/>
@@ -86,6 +87,7 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 <rect x="27.00" y="15.60" width="4.80" height="17.40" rx="1.50" fill="#c5c8c6" fill-opacity="0.62"/>
 <rect x="33.80" y="13.00" width="4.80" height="20.00" rx="1.50" fill="#616e88" fill-opacity="0.28"/>
 <rect x="33.80" y="24.60" width="4.80" height="8.40" rx="1.50" fill="#c5c8c6" fill-opacity="0.62"/>
+<rect x="12.80" y="21.60" width="26.40" height="2.80" rx="1.40" fill="#b48ead"/>
 </g>
 <g class="a" style="animation-name:k8" opacity="0">
 <rect x="13.40" y="13.00" width="4.80" height="20.00" rx="1.50" fill="#616e88" fill-opacity="0.28"/>
@@ -116,5 +118,6 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 <rect x="27.00" y="15.60" width="4.80" height="17.40" rx="1.50" fill="#c5c8c6" fill-opacity="0.62"/>
 <rect x="33.80" y="13.00" width="4.80" height="20.00" rx="1.50" fill="#616e88" fill-opacity="0.28"/>
 <rect x="33.80" y="28.60" width="4.80" height="4.40" rx="1.50" fill="#ebcb8b" fill-opacity="0.95"/>
+<rect x="12.80" y="21.60" width="26.40" height="2.80" rx="1.40" fill="#b48ead"/>
 </g>
 </svg>

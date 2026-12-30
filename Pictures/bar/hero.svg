@@ -353,26 +353,26 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 <g class="a" style="animation-name:k63" transform="translate(614.4 0)">
 <rect class="a" style="animation-name:k64" opacity="0" x="0" y="1039.0" width="295.0" height="32" rx="7" fill="#81a1c1" fill-opacity="0.18"/>
 <g class="a" style="animation-name:k65" opacity="1">
-<rect x="9.00" y="1055.72" width="3.60" height="8.28" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.0000s"/>
-<rect x="14.60" y="1048.16" width="3.60" height="15.84" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.2800s"/>
-<rect x="20.20" y="1052.84" width="3.60" height="11.16" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.5600s"/>
+<rect x="9.00" y="1055.72" width="3.60" height="8.28" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.0000s"/>
+<rect x="14.60" y="1048.16" width="3.60" height="15.84" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.2800s"/>
+<rect x="20.20" y="1052.84" width="3.60" height="11.16" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.5600s"/>
 <clipPath id="art-1"><rect x="31.00" y="1041.00" width="28.00" height="28.00" rx="5"/></clipPath>
 <g clip-path="url(#art-1)"><use href="#song" x="31.00" y="1041.00" width="28.00" height="28.00"/></g>
 <rect x="31.40" y="1041.40" width="27.20" height="27.20" rx="4.60" fill="none" stroke="#4c566a" stroke-opacity="0.377" stroke-width="0.8"/>
-<text x="63.0" y="1060.4" font-family="bar" font-size="15.0" fill="#ebcb8b" text-anchor="start">Marlow Fen · Paper Lanterns</text>
+<text x="63.0" y="1060.4" font-family="bar" font-size="15.0" fill="#88c0d0" text-anchor="start">Marlow Fen · Paper Lanterns</text>
 <rect x="6.00" y="1071.00" width="301.00" height="2.20" rx="1.10" fill="#616e88" fill-opacity="0.35"/>
-<rect x="6.00" y="1071.00" width="138.46" height="2.20" rx="1.10" fill="#ebcb8b" fill-opacity="0.95"/>
+<rect x="6.00" y="1071.00" width="138.46" height="2.20" rx="1.10" fill="#88c0d0" fill-opacity="0.95"/>
 </g>
 <g class="a" style="animation-name:k66" opacity="0">
-<rect x="9.00" y="1055.72" width="3.60" height="8.28" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.0000s"/>
-<rect x="14.60" y="1048.16" width="3.60" height="15.84" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.2800s"/>
-<rect x="20.20" y="1052.84" width="3.60" height="11.16" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.5600s"/>
+<rect x="9.00" y="1055.72" width="3.60" height="8.28" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.0000s"/>
+<rect x="14.60" y="1048.16" width="3.60" height="15.84" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.2800s"/>
+<rect x="20.20" y="1052.84" width="3.60" height="11.16" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1971s;animation-delay:-0.5600s"/>
 <clipPath id="art-2"><rect x="31.00" y="1041.00" width="28.00" height="28.00" rx="5"/></clipPath>
 <g clip-path="url(#art-2)"><use href="#pod" x="31.00" y="1041.00" width="28.00" height="28.00"/></g>
 <rect x="31.40" y="1041.40" width="27.20" height="27.20" rx="4.60" fill="none" stroke="#4c566a" stroke-opacity="0.377" stroke-width="0.8"/>
-<text x="63.0" y="1060.4" font-family="bar" font-size="15.0" fill="#ebcb8b" text-anchor="start">Slow Signals · Where the…</text>
+<text x="63.0" y="1060.4" font-family="bar" font-size="15.0" fill="#88c0d0" text-anchor="start">Slow Signals · Where the…</text>
 <rect x="6.00" y="1071.00" width="283.00" height="2.20" rx="1.10" fill="#616e88" fill-opacity="0.35"/>
-<rect x="6.00" y="1071.00" width="99.05" height="2.20" rx="1.10" fill="#ebcb8b" fill-opacity="0.95"/>
+<rect x="6.00" y="1071.00" width="99.05" height="2.20" rx="1.10" fill="#88c0d0" fill-opacity="0.95"/>
 </g>
 </g>
 <g class="a" style="animation-name:k67" transform="translate(947.4 0)">

@@ -27,7 +27,7 @@ My Arch Linux desktop: Niri, Gantry, kitty, bash and Neovim, and the programs I 
 
 - **Niri in one file.** Binds, rules, monitors, animations and autostart are all in [`config.kdl`](packages/niri/.config/niri/config.kdl). <!-- suite-summary:start -->
 - **A bar of real programs.** Eighteen of the bar's twenty widgets come from seventeen apps with their own repos: a `bar` command that [Gantry](https://github.com/Lamproom/gantry) runs, and a drawer or board that opens from the lamp. Sixteen are Rust and credential-broker (Signal Box) is Go, over 450,000 lines and 3000 tests between them. The rest are power and steam, built into Gantry, and the table says what each one needs.
-- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for networking and the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Points](https://github.com/Lamproom/points) for where sound goes, [Coupler](https://github.com/Lamproom/coupler) for batteries, Bluetooth and key lights, [Telegraph](https://github.com/Lamproom/telegraph) for notifications, [Lineside](https://github.com/Lamproom/lineside) for screenshots, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Concourse](https://github.com/Lamproom/concourse) for launching, switching and the clipboard, [Freight](https://github.com/Lamproom/freight) for files, transfers, and the file chooser portal and [Timetable](https://github.com/Lamproom/timetable) for the day. The header above tours each lamp in the bar; full drawer walkthroughs are [below](#walkthroughs). <!-- suite-summary:end -->
+- **[A suite behind the bar](#the-suite).** [Tannoy](https://github.com/Lamproom/tannoy) for what's playing, [Roundhouse](https://github.com/Lamproom/roundhouse) for the machine's health, [Switchyard](https://github.com/Lamproom/switchyard) for builds and deploys, [Waybill](https://github.com/Lamproom/waybill) for the task list my agents work from, [Signal Box](https://github.com/Lamproom/credential-broker#signal-box) for the secrets agents hold, [Tablet](https://github.com/Lamproom/tablet) for networking and the work VPN, [Logbook](https://github.com/Lamproom/logbook) for the mic, [Tender](https://github.com/Lamproom/tender) for Nano Banana image quota and Gemini API Prepay saturation, [Points](https://github.com/Lamproom/points) for where sound goes, [Coupler](https://github.com/Lamproom/coupler) for batteries, Bluetooth, USB drives and key lights, [Telegraph](https://github.com/Lamproom/telegraph) for notifications, [Lineside](https://github.com/Lamproom/lineside) for screenshots, [Layover](https://github.com/Lamproom/layover) for the screensaver and idle, [Daypress](https://github.com/Lamproom/daypress) for the daily botanical wallpaper, [Concourse](https://github.com/Lamproom/concourse) for launching, switching and the clipboard, [Freight](https://github.com/Lamproom/freight) for files, transfers, and the file chooser portal and [Timetable](https://github.com/Lamproom/timetable) for the day. The header above tours each lamp in the bar; full drawer walkthroughs are [below](#walkthroughs). <!-- suite-summary:end -->
 - **The apps talk to each other.** Opening any app's drawer closes whichever one was open, by a lamp, a key or the command line ([bar-anchor](https://github.com/Lamproom/bar-anchor)'s one-drawer rule). A stopped meeting in Logbook queues its transcript in Switchyard, behind any build. Layover won't start the saver while Logbook is on air or a meeting is minutes away, and draws at half rate while Switchyard builds. Timetable reads its calendar address from broker, and agents ask Tablet for the VPN and Waybill for my decisions instead of guessing.
 - **Pictures that can't go stale.** The animation above and the widget strips are drawn from the real Gantry config and theme by [`docs/bar/build.py`](docs/bar/README.md), not screenshotted, so they change when the bar does. Each app's [walkthrough](#walkthroughs) below comes straight from that app's own README hero, built on the same bar through [herokit](https://github.com/Lamproom/herokit).
 - **A one-reboot rebuild.** [`rebuild/`](rebuild/README.md) takes a blank machine from the Arch ISO to a working Niri session with every package installed.
@@ -212,7 +212,7 @@ Each app draws its own drawer walkthrough on the same Gantry bar. Expand one bel
 </details>
 
 <details>
-<summary><strong>Coupler</strong> - batteries, Bluetooth and key lights</summary>
+<summary><strong>Coupler</strong> - batteries, Bluetooth, USB drives and key lights</summary>
 
 <p align="center">
   <a href="https://github.com/Lamproom/coupler">
@@ -307,7 +307,7 @@ Eighteen of the widgets are front ends for seventeen apps that live in their own
 
 | App | In the bar | Replaced | Built in | Runs on | Package | Stow here |
 |---|---|---|---|---|---|---|
-| [Tannoy](https://github.com/Lamproom/tannoy) | 3-bar equalizer, rounded cover, song title and progress underline from any MPRIS player | `currently-playing.sh` | Rust | Linux, Windows, macOS | `lamproom-tannoy-bin` |  |
+| [Tannoy](https://github.com/Lamproom/tannoy) | 3-bar equalizer, rounded cover, song title and progress underline from any MPRIS player | `currently-playing.sh` | Rust | Linux, Windows, macOS | `lamproom-tannoy-bin` | `tannoy` |
 | [Roundhouse](https://github.com/Lamproom/roundhouse) | Three concentric gauge arcs for CPU, memory and GPU: calm frost, amber or red, and a drawer that says why |  | Rust | Linux (Windows, macOS planned) | `lamproom-roundhouse-bin` | `roundhouse` |
 | [Switchyard](https://github.com/Lamproom/switchyard) | A 3-aspect build signal with step bars: green at rest, amber while building, red when a run fails |  | Rust | Linux, Windows, macOS | `lamproom-switchyard-bin` | `switchyard` |
 | [Waybill](https://github.com/Lamproom/waybill) | Amber when a decision or a task of yours holds work up | `vit` | Rust | Linux, Windows, macOS | `lamproom-waybill-bin` | `waybill` |
@@ -315,12 +315,12 @@ Eighteen of the widgets are front ends for seventeen apps that live in their own
 | [Tablet](https://github.com/Lamproom/tablet) | Green on LAN/Wi-Fi, frost when VPN probes answer, amber/orange/red on trouble | `vpn.sh` | Rust | Linux, Windows, macOS | `lamproom-tablet-bin` | `tablet` |
 | [Logbook](https://github.com/Lamproom/logbook) | A 5-bar VU meter (and workspace pip) for meetings, captures, dictation and any app with the mic | `meeting-record.sh`, `screen-record.sh`, `voxtype-status.sh` | Rust | Linux, Windows, macOS | `lamproom-logbook-bin` |  |
 | [Tender](https://github.com/Lamproom/tender) | Four vertical fuel tanks for Antigravity quota and monthly ElevenLabs, Suno and Meshy credits |  | Rust | Linux (Windows, macOS planned) | `lamproom-tender-bin` |  |
-| [Points](https://github.com/Lamproom/points) | Inline volume fader with the active device name, amber when muted or sound goes nowhere | `headset-autoswitch.sh`, `workspace-mute.py`, `audio-switch.sh`, `swayosd` | Rust | Linux | `lamproom-points-bin` | `points` |
+| [Points](https://github.com/Lamproom/points) | Inline volume fader with the active device name, dim while muted, amber when sound goes nowhere | `headset-autoswitch.sh`, `workspace-mute.py`, `audio-switch.sh`, `swayosd` | Rust | Linux | `lamproom-points-bin` | `points` |
 | [Coupler](https://github.com/Lamproom/coupler) | Horizontal battery gauge for the device that runs out first, with a warm Kelvin dot while key lights are on | `mouse-battery.sh`, `keylights.sh`, `keylights-toggle.sh`, `blueman-applet` | Rust | Linux | `lamproom-coupler-bin` | `coupler` |
 | [Telegraph](https://github.com/Lamproom/telegraph) | How many notifications are unread, red only when one needs you | `swaync`, `popup-watchdog.sh`, `log-notification.sh` | Rust | Linux | `lamproom-telegraph-bin` | `telegraph` |
 | [Lineside](https://github.com/Lamproom/lineside) | How many shots you took today, amber while an agent waits for one | `screenshot.sh`, `share-picker.py`, `share-picker.sh` | Rust | Linux | `lamproom-lineside-bin` | `lineside` |
 | [Layover](https://github.com/Lamproom/layover) | The moon in the quiet drawer: dim while armed, promoted into the bar in amber or red when held | `hypridle` | Rust | Linux, Windows, macOS | `lamproom-layover-bin` |  |
-| [Daypress](https://github.com/Lamproom/daypress) | The leaf in the quiet drawer: dim while active, promoted in amber while pinned or low stock, red on error | `wallpaper.sh` | Rust | Linux (Windows, macOS planned) | `lamproom-daypress-bin` |  |
+| [Daypress](https://github.com/Lamproom/daypress) | The leaf in the quiet drawer: dim while active, amber while pinned or low on plates, orange when the wallpaper is out of date, red on error | `wallpaper.sh` | Rust | Linux (Windows, macOS planned) | `lamproom-daypress-bin` |  |
 | [Concourse](https://github.com/Lamproom/concourse) | The clipboard in the quiet drawer: dim while recording, promoted in amber when paused or screen-sharing | `walker`, `elephant` | Rust | Linux | `lamproom-concourse-bin` |  |
 | [Freight](https://github.com/Lamproom/freight) | Quiet when idle; transfer progress or drive eject alerts while busy | `thunar`, `thunar-archive-plugin`, `tumbler`, `file-roller` | Rust | Linux | `lamproom-freight-bin` | `freight` |
 | [Timetable](https://github.com/Lamproom/timetable) | The clock and day-strip ribbon, with the next meeting beside it | `timezone.sh`, `pomodoro.sh` | Rust | Linux, Windows, macOS | `lamproom-timetable-bin` | `timetable` |
@@ -331,7 +331,7 @@ Eighteen of the widgets are front ends for seventeen apps that live in their own
 cd ~/Sites/dot-files
 ./install.sh paru
 paru -Sy --pkgbuilds && paru -S lamproom
-./install.sh gantry coupler freight lineside points roundhouse switchyard tablet telegraph timetable waybill
+./install.sh gantry coupler freight lineside points roundhouse switchyard tablet tannoy telegraph timetable waybill
 systemctl --user daemon-reload
 ```
 
@@ -366,6 +366,7 @@ systemctl --user restart xdg-desktop-portal
 # Layover
 systemctl --user enable --now layover.service
 # Daypress
+systemctl --user enable --now daypress.service
 daypress apply
 # Concourse
 systemctl --user enable --now concourse.service

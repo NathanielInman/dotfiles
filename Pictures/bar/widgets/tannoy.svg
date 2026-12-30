@@ -14,15 +14,15 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 <defs><linearGradient id="podsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22324a"/><stop offset="1" stop-color="#3b4f6b"/></linearGradient><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2b4a"/><stop offset=".7" stop-color="#b8706a"/><stop offset="1" stop-color="#d08770"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ebcb8b" stop-opacity=".55"/><stop offset="1" stop-color="#ebcb8b" stop-opacity="0"/></radialGradient><clipPath id="art"><rect width="100" height="100" rx="7"/></clipPath><symbol id="pod" viewBox="0 0 100 100"><g clip-path="url(#art)"><rect width="100" height="100" fill="url(#podsky)"/><circle cx="74" cy="26" r="13" fill="#ebcb8b" opacity=".9"/><circle cx="79" cy="22" r="12" fill="#22324a"/><path d="M18,66 A10,10 0 0 1 38,66" fill="none" stroke="#88c0d0" stroke-width="2.6" opacity="0.9"/><path d="M9,66 A19,19 0 0 1 47,66" fill="none" stroke="#88c0d0" stroke-width="2.6" opacity="0.6"/><path d="M0,66 A28,28 0 0 1 56,66" fill="none" stroke="#88c0d0" stroke-width="2.6" opacity="0.35"/><path d="M-9,66 A37,37 0 0 1 65,66" fill="none" stroke="#88c0d0" stroke-width="2.6" opacity="0.18"/><circle cx="28" cy="66" r="4.5" fill="#a3be8c"/><rect y="78" width="100" height="22" fill="#121a24"/><path d="M0,84 H100 M0,92 H100" stroke="#4c566a" stroke-width="1.6"/><rect x="4" y="82" width="3" height="12" fill="#3b4252"/><rect x="16" y="82" width="3" height="12" fill="#3b4252"/><rect x="28" y="82" width="3" height="12" fill="#3b4252"/><rect x="40" y="82" width="3" height="12" fill="#3b4252"/><rect x="52" y="82" width="3" height="12" fill="#3b4252"/><rect x="64" y="82" width="3" height="12" fill="#3b4252"/><rect x="76" y="82" width="3" height="12" fill="#3b4252"/><rect x="88" y="82" width="3" height="12" fill="#3b4252"/></g></symbol><symbol id="song" viewBox="0 0 100 100"><g clip-path="url(#art)"><rect width="100" height="100" fill="url(#dusk)"/><line x1="26" y1="0" x2="26" y2="31.0" stroke="#2e2235" stroke-width="1.2"/><circle cx="26" cy="40" r="18.0" fill="url(#glow)"/><rect x="20.0" y="31.0" width="12.0" height="18.0" rx="5.0" fill="#ebcb8b"/><rect x="20.0" y="39.0" width="12.0" height="2.0" fill="#d08770" opacity=".7"/><line x1="54" y1="0" x2="54" y2="16.8" stroke="#2e2235" stroke-width="1.2"/><circle cx="54" cy="28" r="22.5" fill="url(#glow)"/><rect x="46.5" y="16.8" width="15.0" height="22.5" rx="6.2" fill="#ebcb8b"/><rect x="46.5" y="26.8" width="15.0" height="2.5" fill="#d08770" opacity=".7"/><line x1="78" y1="0" x2="78" y2="38.4" stroke="#2e2235" stroke-width="1.2"/><circle cx="78" cy="46" r="15.3" fill="url(#glow)"/><rect x="72.9" y="38.4" width="10.2" height="15.3" rx="4.2" fill="#ebcb8b"/><rect x="72.9" y="45.1" width="10.2" height="1.7" fill="#d08770" opacity=".7"/><path d="M0,74 Q22,64 44,72 T100,68 V100 H0 Z" fill="#2e2235"/><rect y="80" width="100" height="20" fill="#3b4252" opacity=".55"/><path d="M18,86 h16 M48,90 h12 M70,85 h18" stroke="#ebcb8b" stroke-width="1.4" opacity=".55"/></g></symbol></defs>
 <rect x=".5" y=".5" width="320.0" height="45" rx="12" fill="#282a2e" stroke="rgba(76, 86, 106, 0.58)"/>
 <g class="a" style="animation-name:k1" opacity="1">
-<rect x="13.00" y="23.72" width="3.60" height="8.28" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.0000s"/>
-<rect x="18.60" y="16.16" width="3.60" height="15.84" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.2800s"/>
-<rect x="24.20" y="20.84" width="3.60" height="11.16" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.5600s"/>
+<rect x="13.00" y="23.72" width="3.60" height="8.28" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.0000s"/>
+<rect x="18.60" y="16.16" width="3.60" height="15.84" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.2800s"/>
+<rect x="24.20" y="20.84" width="3.60" height="11.16" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.5600s"/>
 <clipPath id="art-3"><rect x="35.00" y="9.00" width="28.00" height="28.00" rx="5"/></clipPath>
 <g clip-path="url(#art-3)"><use href="#song" x="35.00" y="9.00" width="28.00" height="28.00"/></g>
 <rect x="35.40" y="9.40" width="27.20" height="27.20" rx="4.60" fill="none" stroke="#4c566a" stroke-opacity="0.377" stroke-width="0.8"/>
-<text x="67.0" y="28.4" font-family="bar" font-size="15.0" fill="#ebcb8b" text-anchor="start">Marlow Fen · Paper Lanterns</text>
+<text x="67.0" y="28.4" font-family="bar" font-size="15.0" fill="#88c0d0" text-anchor="start">Marlow Fen · Paper Lanterns</text>
 <rect x="10.00" y="39.00" width="301.00" height="2.20" rx="1.10" fill="#616e88" fill-opacity="0.35"/>
-<rect x="10.00" y="39.00" width="138.46" height="2.20" rx="1.10" fill="#ebcb8b" fill-opacity="0.95"/>
+<rect x="10.00" y="39.00" width="138.46" height="2.20" rx="1.10" fill="#88c0d0" fill-opacity="0.95"/>
 </g>
 <g class="a" style="animation-name:k2" opacity="0">
 <clipPath id="art-4"><rect x="11.00" y="9.00" width="28.00" height="28.00" rx="5"/></clipPath>
@@ -33,15 +33,15 @@ text { white-space: pre; font-variant-ligatures: none; font-feature-settings: "l
 <rect x="10.00" y="39.00" width="138.46" height="2.20" rx="1.10" fill="#616e88" fill-opacity="0.75"/>
 </g>
 <g class="a" style="animation-name:k3" opacity="0">
-<rect x="13.00" y="23.72" width="3.60" height="8.28" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.0000s"/>
-<rect x="18.60" y="16.16" width="3.60" height="15.84" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.2800s"/>
-<rect x="24.20" y="20.84" width="3.60" height="11.16" rx="1.30" fill="#ebcb8b" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.5600s"/>
+<rect x="13.00" y="23.72" width="3.60" height="8.28" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.0000s"/>
+<rect x="18.60" y="16.16" width="3.60" height="15.84" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.2800s"/>
+<rect x="24.20" y="20.84" width="3.60" height="11.16" rx="1.30" fill="#88c0d0" fill-opacity="0.95" class="pulse" style="animation-duration:1.1333s;animation-delay:-0.5600s"/>
 <clipPath id="art-5"><rect x="35.00" y="9.00" width="28.00" height="28.00" rx="5"/></clipPath>
 <g clip-path="url(#art-5)"><use href="#pod" x="35.00" y="9.00" width="28.00" height="28.00"/></g>
 <rect x="35.40" y="9.40" width="27.20" height="27.20" rx="4.60" fill="none" stroke="#4c566a" stroke-opacity="0.377" stroke-width="0.8"/>
-<text x="67.0" y="28.4" font-family="bar" font-size="15.0" fill="#ebcb8b" text-anchor="start">Slow Signals · Where the…</text>
+<text x="67.0" y="28.4" font-family="bar" font-size="15.0" fill="#88c0d0" text-anchor="start">Slow Signals · Where the…</text>
 <rect x="10.00" y="39.00" width="301.00" height="2.20" rx="1.10" fill="#616e88" fill-opacity="0.35"/>
-<rect x="10.00" y="39.00" width="105.35" height="2.20" rx="1.10" fill="#ebcb8b" fill-opacity="0.95"/>
+<rect x="10.00" y="39.00" width="105.35" height="2.20" rx="1.10" fill="#88c0d0" fill-opacity="0.95"/>
 </g>
 <g class="a" style="animation-name:k4" opacity="0">
 <clipPath id="art-6"><rect x="11.00" y="9.00" width="28.00" height="28.00" rx="5"/></clipPath>
