@@ -71,6 +71,7 @@ schedule = "02:45"
 steps = ["yard agent-storage --apply --safe-only"]
 errors = ["generic"]
 
-[task.agent-storage-gc.variants.preview]
+[[task.agent-storage-gc.variants]]
+name = "preview"
 label = "preview"
 steps = ["yard agent-storage"]
