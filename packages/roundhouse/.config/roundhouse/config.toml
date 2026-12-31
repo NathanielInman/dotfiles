@@ -21,3 +21,4 @@ switchyard_sleeps = ["deck"]
 
 [health]
 smart_sudo = true
+ignore_coredump_cgroups = ["*app-t3code-agents.slice*"]
