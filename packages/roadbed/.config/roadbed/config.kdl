@@ -27,7 +27,7 @@ roadbed {
     }
 
     oled {
-        enabled true
+        enabled false
         micro-shift-px 3
         shift-interval-secs 180
         keep-dp-link-on-blank true
