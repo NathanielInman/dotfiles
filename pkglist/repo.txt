@@ -91,7 +91,6 @@ mpv-mpris
 nasm
 neovide
 neovim
-niri
 nodejs
 noto-fonts
 noto-fonts-emoji
