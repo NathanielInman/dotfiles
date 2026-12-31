@@ -205,7 +205,8 @@ layer-rule {
 // of GTK backdrop-filter because GTK 4's Vulkan renderer runs a full-screen
 // backdrop pass every frame while a drawer unfolds, dropping the animation
 // to ~30 fps. Anchored so pop-ups, pickers, OSDs, and lamproom-polkit stay
-// unblurred.
+// unblurred. Depot's niri-scrim.kdl overrides blur true/false below to follow
+// scrim = "off"|"subtle"|"strong" in ~/.config/bar-anchor/config.toml.
 layer-rule {
     match namespace="^(broker-board|concourse|coupler|daypress|freight|lamproom|layover|lineside|logbook|points|roundhouse|switchyard|tablet|tannoy|telegraph|tender|timetable|waybill)$"
     background-effect {
@@ -213,6 +214,7 @@ layer-rule {
         xray false
     }
 }
+include optional=true "~/.local/state/lamproom/compositor/niri-scrim.kdl"
 
 // Window rules: global corner rounding.
 window-rule {
