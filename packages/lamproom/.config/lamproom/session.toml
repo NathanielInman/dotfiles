@@ -1,4 +1,4 @@
-compositor = "niri"
+compositor = "roadbed"
 default_profile = "desk"
 gpu = "auto"
 

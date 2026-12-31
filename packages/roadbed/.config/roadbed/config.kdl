@@ -1,0 +1,40 @@
+// Roadbed configuration for FROSTYARCH.
+// Inherits the stock Niri configuration unchanged so safe mode stays intact,
+// and layers Roadbed-specific Siding, Trust, Privacy, OLED, and PBP settings.
+
+include "../niri/config.kdl"
+
+roadbed {
+    siding {
+        enabled true
+        workspace-name "10"
+        default-hz 60
+        focus-steal-immunity true
+        token-ttl-secs 15
+    }
+
+    trust {
+        enabled true
+        block-virtual-input true
+        exclude-from-capture true
+        allow-bins "/usr/bin/broker-dialog" "/usr/bin/lamproom-polkit"
+    }
+
+    privacy {
+        enabled true
+        default-mode "solid-nord"
+        redact-app-ids "broker-dialog" "lamproom-polkit" "org.keepassxc.KeePassXC"
+    }
+
+    oled {
+        enabled true
+        micro-shift-px 3
+        shift-interval-secs 180
+        keep-dp-link-on-blank true
+    }
+
+    pbp {
+        mode "dual"
+        outputs "DP-3" "DP-2"
+    }
+}

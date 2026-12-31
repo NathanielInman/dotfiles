@@ -405,13 +405,14 @@ How the apps are wired into this setup, beyond their own install:
 | | Package | What it holds |
 | --- | --- | --- |
 | Desktop | `niri` | Scrollable-tiling Wayland compositor (KDL config) |
+| | `roadbed` | Lamproom-native Wayland compositor config (includes Niri config plus Siding, Trust, Privacy, OLED, and PBP) |
 | | `gantry` | The bar above (`gantry.toml`) |
 | | `telegraph` | Telegraph's D-Bus activation file, which makes it the notification daemon |
 | | `points` | Where each device's sound goes |
 | | `coupler` | Coupler's config (the key lights and their camera preset) |
 | | `lineside` | Lineside's config (screen shares take the left monitor without asking) |
 | | `freight` | Freight's config (pinned repos, CIFS cache, Snapper/Restic roots) |
-| | `portal` | Which portal backends niri uses: Lamproom, Lineside, and Freight, with GTK fallback |
+| | `portal` | Which portal backends niri and Roadbed use: Lamproom, Lineside, and Freight, with GTK fallback |
 | | `kitty` | Terminal |
 | | `pipewire` | rtkit wait and WirePlumber no-suspend drop-ins |
 | | `fontconfig` | Maps `monospace` to PragmataPro Mono Liga |
