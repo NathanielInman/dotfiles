@@ -30,6 +30,24 @@ do
     fi
 done
 
+# Optional private repo-backed skills listed in ~/Sites/notes/claude/extra-skills.txt
+# as name:path (supports leading $HOME or ~; avoids naming private repos here).
+EXTRA_SKILLS_FILE="$HOME/Sites/notes/claude/extra-skills.txt"
+if [[ -f "$EXTRA_SKILLS_FILE" ]]; then
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        line="${line#"${line%%[![:space:]]*}"}"
+        line="${line%"${line##*[![:space:]]}"}"
+        [[ -z "$line" || "$line" == \#* || "$line" != *:* ]] && continue
+        name="${line%%:*}"
+        target="${line#*:}"
+        target="${target//\$HOME/$HOME}"
+        target="${target/#\~/$HOME}"
+        if [[ -d "$target" ]]; then
+            ln -sfn "$target" "$CLAUDE_SKILLS/$name"
+        fi
+    done < "$EXTRA_SKILLS_FILE"
+fi
+
 shopt -s nullglob
 providers=("$AGY_BASE"/*)
 if [[ ${#providers[@]} -eq 0 ]]; then

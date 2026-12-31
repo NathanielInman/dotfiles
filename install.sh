@@ -717,3 +717,15 @@ if [[ "$ACTION" != "unstow" && " ${PACKAGES[*]} " =~ \ (gantry|niri)\  ]]; then
         echo "The bar and the key binds use them. On Arch: ./install.sh paru && paru -Sy --pkgbuilds && paru -S lamproom"
     fi
 fi
+
+# Optional private studio repo check bridged through the private notes repo so
+# public dot-files never lists private repository names.
+if [[ "$ACTION" != "unstow" && "$DRY_RUN" != "true" ]]; then
+    if [[ -x "$HOME/Sites/notes/bootstrap/private-repos.sh" ]]; then
+        echo ""
+        "$HOME/Sites/notes/bootstrap/private-repos.sh" --check || true
+    elif [[ ! -d "$HOME/Sites/notes" ]]; then
+        echo ""
+        echo "Private repos: clone your private notes repo to ~/Sites/notes and run ~/Sites/notes/bootstrap/private-repos.sh"
+    fi
+fi
