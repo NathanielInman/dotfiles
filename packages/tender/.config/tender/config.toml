@@ -101,7 +101,7 @@ name = "Backblaze B2"
 category = "cloud"
 amount_usd = 0.0
 cadence = "metered"
-monthly_cap_usd = 10.0
+monthly_cap_usd = 22.5
 poller = "b2"
 url = "https://secure.backblaze.com/b2_buckets.htm"
 
