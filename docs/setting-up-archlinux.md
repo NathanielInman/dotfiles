@@ -1198,7 +1198,7 @@ broker backup -o ~/broker.backup --generate-passphrase   # old machine (touch)
 broker restore ~/broker.backup --identity ~/.config/broker/yubikey-identity.txt --force   # new machine
 ```
 
-Keep the backup file somewhere off the machine and the passphrase in a password manager. The nightly `~/Sites` backup cron also needs `~/.git-credentials` (plaintext HTTPS tokens for github.com and gitlab.com) recreated on a new machine, see [sites-nightly-backup.md](sites-nightly-backup.md#install). The home backup restores that file.
+Keep the backup file somewhere off the machine and the passphrase in a password manager. The nightly `~/Sites` backup cron uses `gh` and `glab` keyring auth configured in `~/.gitconfig` and `~/.gitconfig-work` (see [sites-nightly-backup.md](sites-nightly-backup.md#install)). The home backup restores `.config/gh`, `.config/glab-cli`, `.local/share/keyrings`, `~/.gitconfig`, and `~/.gitconfig-work`.
 
 ## OpenVPN (DigitalTurbine CloudConnexa)
 

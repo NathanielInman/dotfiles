@@ -101,12 +101,11 @@ tab; a night the machine was off or logged out runs once at the next login.
 `yard run sites-nightly-backup` runs it by hand.
 
 > [!TIP]
-> Push works unattended because `~/.git-credentials` holds plaintext HTTPS tokens for
-> `github.com` and `gitlab.com` (the `store` credential helper). The run happens inside
-> your desktop session, but a keyring can still be locked or prompt at 3am with nobody
-> there to answer, so the tokens keep auth from depending on it. If you ever rotate to a
-> keyring-only setup, re-add the tokens to `~/.git-credentials` or the 3am pushes will
-> fail: the task goes red, and the logfile names each repo.
+> Push works unattended through the `gh` and `glab` keyring credential helpers
+> (configured in `~/.gitconfig` and `~/.gitconfig-work`, with tokens in the keyring,
+> `.config/gh`, and `.config/glab-cli`). Plaintext `~/.git-credentials` is retired.
+> If a keyring is locked or a token expires, the 3am pushes will fail: the task goes
+> red, and the logfile names each repo.
 
 ## Dry run / testing
 

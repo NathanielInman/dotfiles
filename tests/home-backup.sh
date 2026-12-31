@@ -44,7 +44,7 @@ gitrepo() {
 }
 mkdir -p "$HOME"/{.ssh/agent,.gnupg,.config/broker,.local/share/broker,.claude/projects/p,.t3/userdata,.local/share/atuin,.cache}
 for i in $(seq 400); do echo "key $i" >"$HOME/.ssh/k$i"; done
-for f in .ssh/id_ed25519 .gnupg/k .git-credentials .gitconfig .config/broker/c .local/share/broker/v .claude/projects/p/log .claude/settings.json .claude/.credentials.json .cache/junk; do echo x >"$HOME/$f"; done
+for f in .ssh/id_ed25519 .gnupg/k .gitconfig .gitconfig-work .config/broker/c .local/share/broker/v .claude/projects/p/log .claude/settings.json .claude/.credentials.json .cache/junk; do echo x >"$HOME/$f"; done
 python3 - "$HOME/.ssh/agent/s.test" "$HOME/.ssh/test.sock" <<'PY'
 import os, socket, sys
 for p in sys.argv[1:]:
@@ -208,6 +208,7 @@ check "check_pinned_snapshot blocks switching snapshot after restore_ready" bash
 check "secrets" step_ do_secrets
 check "  are back" same .ssh/k9
 check "  and password file is reinstalled 600" test "$(stat -c %a "$HOME/.config/home-backup/password")" = "600"
+check "  and .gitconfig-work is reinstalled 600" test "$(stat -c %a "$HOME/.gitconfig-work")" = "600"
 check "  and only those" test ! -e "$HOME/.claude"
 
 # Blank data disk: only fresh dot-files exists -> backup copy goes to dot-files.from-backup.

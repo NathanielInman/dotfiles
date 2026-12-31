@@ -71,7 +71,7 @@ fwupd-refresh.timer}"
 # What a whole home has (relative to it). home-backup.sh refuses to back up one
 # without them, and 40-first-boot.sh a backup without them.
 # shellcheck disable=SC2034  # for the scripts that source this
-CANARIES=(.ssh .gnupg .git-credentials .gitconfig .config/broker .local/share/broker .claude/projects
+CANARIES=(.ssh .gnupg .gitconfig .config/broker .local/share/broker .claude/projects
           Sites/dot-files Sites/tasks/notes)
 
 # Where the chroot and first-boot phases log (on the installed system).

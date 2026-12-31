@@ -149,7 +149,7 @@ do_restore_ready() {
 
 do_secrets() {
     local args=() p
-    for p in .ssh .gnupg .git-credentials .gitconfig .aws .kube .docker .cloudflared .npmrc .pki .atuin \
+    for p in .ssh .gnupg .gitconfig .gitconfig-work .aws .kube .docker .cloudflared .npmrc .pki .atuin \
              .config/broker .config/gcloud .config/glab-cli .config/gh .config/plos-auth \
              .local/share/broker .local/share/keyrings .local/share/lego .local/state/broker; do
         args+=(--include "/$p")
@@ -157,7 +157,8 @@ do_secrets() {
     restore '' "$HOME" "${args[@]}" || return 1
     install -Dm600 "$RESTIC_PASSWORD_FILE" "$HOME/.config/home-backup/password"
     chmod 700 "$HOME/.ssh" "$HOME/.gnupg" "$HOME/.config/home-backup"
-    chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.git-credentials"
+    chmod 600 "$HOME/.ssh/id_ed25519"
+    [[ ! -e "$HOME/.gitconfig-work" ]] || chmod 600 "$HOME/.gitconfig-work"
 }
 
 do_sites() {
