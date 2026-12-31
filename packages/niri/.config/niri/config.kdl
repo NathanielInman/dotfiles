@@ -16,6 +16,12 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 // Do not set DISPLAY manually; niri manages it.
 xwayland-satellite {}
 
+// Pin rendering to the RTX 3080 so a boot_vga flip to the headless AMD iGPU
+// never triggers cross-GPU compositing. Falls back cleanly on other hosts.
+debug {
+    render-drm-device "/dev/dri/by-path/pci-0000:01:00.0-render"
+}
+
 // Session environment variables are synthesized by lamproom-session Stage 0
 // (hardware-aware NVIDIA detection and unified toolkit vars shared with
 // systemd --user and D-Bus).

@@ -8,6 +8,12 @@ hotkey-overlay {
     skip-at-startup
 }
 
+// Pin rendering to the RTX 3080 so a boot_vga flip to the headless AMD iGPU
+// never triggers cross-GPU compositing or flip timeouts at login.
+debug {
+    render-drm-device "/dev/dri/by-path/pci-0000:01:00.0-render"
+}
+
 environment {
     CLUTTER_BACKEND "wayland"
     GDK_BACKEND "wayland"
