@@ -64,3 +64,19 @@ catch_up = true
 timeout = "2m"
 notify = "never"
 errors = ["typescript", "generic"]
+
+# Push local studio catalog state (git activity, Waybill tasks, yard where deploy
+# freshness, and Rime audio provenance) to dashboard.twinspear.com/catalog/. Runs
+# on this desktop because the game checkouts, Waybill tasks, Switchyard state, and
+# Rime mount live here.
+[task.catalog-sync]
+label = "Catalog sync"
+description = "Push studio catalog state (git, Waybill, deploys, Rime audio) to dashboard.twinspear.com/catalog/"
+tags = ["scheduled"]
+dir = "~/Sites/twinspear-internal"
+steps = ["broker exec CLOUDFLARE_D1_TOKEN CLOUDFLARE_ACCOUNT_ID -- node scripts/catalog-push.ts"]
+schedule = "hourly"
+catch_up = true
+timeout = "2m"
+notify = "never"
+errors = ["typescript", "generic"]
