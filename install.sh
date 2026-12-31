@@ -593,6 +593,25 @@ setup_system() {
         fi
     fi
 
+    # Chrome default-browser policy: suppress the "isn't your default browser"
+    # infobar when lamproom-browser.desktop routes links across profiles.
+    # The --no-default-browser-check flag is stripped by Chrome's Profile Picker.
+    if command -v google-chrome-stable &> /dev/null; then
+        local chrome_pol_src="$DOTFILES_DIR/etc/opt/chrome/policies/managed/default-browser.json"
+        local chrome_pol_dst="/etc/opt/chrome/policies/managed/default-browser.json"
+        if [[ -f "$chrome_pol_dst" ]] && cmp -s "$chrome_pol_src" "$chrome_pol_dst"; then
+            echo -e "  ${GREEN}[configured]${NC} Chrome DefaultBrowserSettingEnabled=false policy"
+        else
+            echo -n -e "  ${YELLOW}[available]${NC} Install Chrome policy disabling default-browser check (for lamproom-browser)? [y/N] "
+            if confirm; then
+                sudo install -Dm644 "$chrome_pol_src" "$chrome_pol_dst"
+                echo -e "  ${GREEN}[configured]${NC} Chrome DefaultBrowserSettingEnabled=false policy"
+            else
+                echo -e "  ${YELLOW}[skipped]${NC} Chrome default-browser policy"
+            fi
+        fi
+    fi
+
     echo ""
     echo -e "${GREEN}System configuration complete!${NC}"
 }
