@@ -407,7 +407,7 @@ binds {
 
     // Window management
     Mod+Q repeat=false { close-window; }
-    Mod+Shift+Q hotkey-overlay-title="Force kill focused window" { spawn-sh "pid=$(niri msg -j focused-window | jq -r '.pid // empty') && [ -n \"$pid\" ] && kill -9 \"$pid\""; }
+    Mod+Shift+Q hotkey-overlay-title="Force kill focused window" { spawn-sh "pid=$(roadbed msg -j focused-window | jq -r '.pid // empty') && [ -n \"$pid\" ] && kill -9 \"$pid\""; }
     Mod+F { fullscreen-window; }
     Mod+Shift+Space { toggle-window-floating; }
 
@@ -479,5 +479,5 @@ binds {
     Mod+O hotkey-overlay-title="Symbols and emoji: concourse" { spawn "concourse" "symbols"; }
 
     // Session
-    Mod+Shift+E hotkey-overlay-title="Power menu: concourse" { spawn-sh "if command -v concourse >/dev/null 2>&1; then exec concourse power; elif [ -n \"${LAMPROOM_SESSION_ID:-}\" ] && [ -x /usr/bin/lamproom-session ]; then exec /usr/bin/lamproom-session stop --action logout; else exec niri msg action quit; fi"; }
+    Mod+Shift+E hotkey-overlay-title="Power menu: concourse" { spawn-sh "if command -v concourse >/dev/null 2>&1; then exec concourse power; elif [ -n \"${LAMPROOM_SESSION_ID:-}\" ] && [ -x /usr/bin/lamproom-session ]; then exec /usr/bin/lamproom-session stop --action logout; else exec roadbed msg action quit; fi"; }
 }

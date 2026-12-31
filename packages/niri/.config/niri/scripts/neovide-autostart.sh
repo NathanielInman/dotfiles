@@ -63,6 +63,13 @@ if [[ -n "$sock" ]]; then
   extra_args+=("--" "--listen" "$sock")
 fi
 
+ipc_bin=""
+if command -v roadbed >/dev/null 2>&1; then
+  ipc_bin="roadbed"
+elif command -v niri >/dev/null 2>&1; then
+  ipc_bin="niri"
+fi
+
 for ((attempt = 1; attempt <= attempts; attempt++)); do
   [[ -n "$sock" ]] && rm -f "$sock"
   neovide --no-fork "${extra_args[@]}" &
@@ -71,7 +78,7 @@ for ((attempt = 1; attempt <= attempts; attempt++)); do
   for ((i = 0; i < timeout * 2; i++)); do
     sleep 0.5
     kill -0 "$pid" 2>/dev/null || break
-    if niri msg -j windows | jq -e --argjson pid "$pid" 'any(.[]; .pid == $pid)' >/dev/null; then
+    if [[ -n "$ipc_bin" ]] && "$ipc_bin" msg -j windows | jq -e --argjson pid "$pid" 'any(.[]; .pid == $pid)' >/dev/null; then
       exit 0
     fi
   done

@@ -42,8 +42,9 @@ wait_for_boot() {
 
 # Pull both emulator windows onto the active workspace and focus the device.
 detect_compositor() {
-  local has_niri=0 has_sway=0 count=0
-  [ -n "${NIRI_SOCKET:-}" ] && { has_niri=1; count=$((count + 1)); }
+  local has_roadbed=0 has_niri=0 has_sway=0 count=0
+  [ -n "${ROADBED_SOCKET:-}" ] && { has_roadbed=1; count=$((count + 1)); }
+  [ -n "${NIRI_SOCKET:-}" ] && [ "${NIRI_SOCKET:-}" != "${ROADBED_SOCKET:-}" ] && { has_niri=1; count=$((count + 1)); }
   [ -n "${SWAYSOCK:-}" ] && { has_sway=1; count=$((count + 1)); }
 
   if [ "$count" -eq 0 ]; then
@@ -52,6 +53,9 @@ detect_compositor() {
   if [ "$count" -gt 1 ]; then
     local desk="${XDG_CURRENT_DESKTOP:-}"
     desk="${desk,,}"
+    if [ "$has_roadbed" -eq 1 ] && [[ "$desk" == *roadbed* ]]; then
+      echo "roadbed"; return 0
+    fi
     if [ "$has_niri" -eq 1 ] && [[ "$desk" == *niri* ]]; then
       echo "niri"; return 0
     fi
@@ -60,7 +64,9 @@ detect_compositor() {
     fi
   fi
 
-  if [ "$has_niri" -eq 1 ]; then
+  if [ "$has_roadbed" -eq 1 ]; then
+    echo "roadbed"
+  elif [ "$has_niri" -eq 1 ]; then
     echo "niri"
   else
     echo "sway"
@@ -84,17 +90,23 @@ focus_emulator() {
       swaymsg -q "[title=\"^Emulator\$\"] move container to workspace \"$ws_esc\"" >/dev/null 2>&1 || true
       swaymsg -q "[title=\"Android Emulator - $AVD\"] focus" >/dev/null 2>&1 || true
       ;;
-    niri)
-      command -v niri >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 0
+    roadbed|niri)
+      local ipc_bin=""
+      if command -v roadbed >/dev/null 2>&1; then
+        ipc_bin="roadbed"
+      elif command -v niri >/dev/null 2>&1; then
+        ipc_bin="niri"
+      fi
+      [ -n "$ipc_bin" ] && command -v jq >/dev/null 2>&1 || return 0
       local ws_ref windows device_id toolbar_id
-      ws_ref=$(niri msg --json workspaces 2>/dev/null | jq -r '.[] | select(.is_focused == true) | (.name // .idx) // empty' | head -1)
+      ws_ref=$("$ipc_bin" msg --json workspaces 2>/dev/null | jq -r '.[] | select(.is_focused == true) | (.name // .idx) // empty' | head -1)
       [ -z "$ws_ref" ] && return 0
-      windows=$(niri msg --json windows 2>/dev/null) || return 0
+      windows=$("$ipc_bin" msg --json windows 2>/dev/null) || return 0
       device_id=$(printf '%s' "$windows" | jq -r --arg pat "Android Emulator - $AVD" '.[] | select((.title // "") | contains($pat)) | .id // empty' | head -1)
       toolbar_id=$(printf '%s' "$windows" | jq -r '.[] | select((.title // "") == "Emulator") | .id // empty' | head -1)
-      [ -n "$device_id" ] && niri msg action move-window-to-workspace --window-id "$device_id" --focus false "$ws_ref" >/dev/null 2>&1 || true
-      [ -n "$toolbar_id" ] && niri msg action move-window-to-workspace --window-id "$toolbar_id" --focus false "$ws_ref" >/dev/null 2>&1 || true
-      [ -n "$device_id" ] && niri msg action focus-window --id "$device_id" >/dev/null 2>&1 || true
+      [ -n "$device_id" ] && "$ipc_bin" msg action move-window-to-workspace --window-id "$device_id" --focus false "$ws_ref" >/dev/null 2>&1 || true
+      [ -n "$toolbar_id" ] && "$ipc_bin" msg action move-window-to-workspace --window-id "$toolbar_id" --focus false "$ws_ref" >/dev/null 2>&1 || true
+      [ -n "$device_id" ] && "$ipc_bin" msg action focus-window --id "$device_id" >/dev/null 2>&1 || true
       ;;
   esac
 }

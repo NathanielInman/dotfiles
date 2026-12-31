@@ -19,14 +19,20 @@ export QT_QPA_PLATFORMTHEME=qt6ct
 export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 export XCURSOR_THEME=Adwaita
 export XCURSOR_SIZE=24
-export XDG_CURRENT_DESKTOP=niri
 export XDG_SESSION_TYPE=wayland
-export XDG_SESSION_DESKTOP=niri
 
-# -l: the login environment is already loaded. Without it niri-session starts
-# a login shell, which reads ~/.bash_profile on tty1 and launches Niri again,
-# without end.
-/usr/bin/niri-session -l || exit 1
-
-# niri-session exits 0 even when niri.service failed.
-! systemctl --user --quiet is-failed niri.service
+if [[ -x /usr/bin/roadbed-session ]]; then
+    export XDG_CURRENT_DESKTOP=roadbed:niri
+    export XDG_SESSION_DESKTOP=roadbed
+    # -l: the login environment is already loaded. Without it roadbed-session
+    # starts a login shell, which reads ~/.bash_profile on tty1 and loops.
+    /usr/bin/roadbed-session -l || exit 1
+    # roadbed-session exits 0 even when roadbed.service failed.
+    ! systemctl --user --quiet is-failed roadbed.service
+else
+    export XDG_CURRENT_DESKTOP=niri
+    export XDG_SESSION_DESKTOP=niri
+    /usr/bin/niri-session -l || exit 1
+    # niri-session exits 0 even when niri.service failed.
+    ! systemctl --user --quiet is-failed niri.service
+fi
