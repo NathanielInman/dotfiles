@@ -44,3 +44,5 @@ input = ["yeti"]
 
 [workspaces]
 muted = ["10"]
+muted_cgroups = ["*app-t3code-agents.slice*", "*switchyard-*"]
+mute_xvfb = true
