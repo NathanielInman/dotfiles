@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launch a command silently on a target workspace without stealing focus.
-# Works on Niri and Sway.
+# Works on Roadbed, Niri, and Sway.
 set -euo pipefail
 shopt -u patsub_replacement 2>/dev/null || true
 
@@ -17,6 +17,13 @@ Options:
   -h, --help   Show this help message and exit.
 
 Compositor backends (auto-detected):
+  Roadbed (ROADBED_SOCKET)
+    Queries `RoadbedInfo` for the Siding workspace (default 10). When targeting
+    the Siding workspace, mints a single-use `ROADBED_SIDING_TOKEN` via
+    `RoadbedSidingSpawn` and launches <cmd> directly with zero event-stream
+    watcher race and exact `--wait` exit-code forwarding (falling back to the
+    Niri-compatible IPC watcher if token minting fails). For non-Siding
+    workspaces, reuses the Niri-compatible IPC watcher over ROADBED_SOCKET.
   Sway (SWAYSOCK)
     Uses `swaymsg` with PID-scoped `assign` and `no_focus` rules plus a
     window event watcher for descendant windows and focus restoration.
@@ -41,12 +48,15 @@ Niri caveats:
 Environment:
   - Exports WSRUN_WORKSPACE=<workspace> so watchers know the launch came from
     wsrun.
+  - Exports ROADBED_SIDING_TOKEN=<token> when launching onto Roadbed's Siding
+    workspace.
   - Commands wrapped as `wsrun <ws> -- lowprio <cmd>` (or `env K=V ... lowprio`)
     are automatically inverted to `lowprio wsrun <ws> --wait -- <cmd>` with
     LOWPRIO_HERE=1 so Switchyard keeps the process inside wsrun's PID tree.
 
 When multiple compositor variables are set (for example, nested sessions),
-XDG_CURRENT_DESKTOP breaks the tie; otherwise niri wins over sway.
+XDG_CURRENT_DESKTOP breaks the tie; otherwise roadbed wins over niri, which
+wins over sway.
 EOF
 }
 
@@ -109,18 +119,29 @@ if [[ ${#CMD[@]} -eq 0 ]]; then
 fi
 
 detect_compositor() {
-  local has_niri=0 has_sway=0 count=0
+  local has_roadbed=0 has_niri=0 has_sway=0 count=0
+  [[ -n "${ROADBED_SOCKET:-}" ]] && { has_roadbed=1; count=$((count + 1)); }
   [[ -n "${NIRI_SOCKET:-}" ]] && { has_niri=1; count=$((count + 1)); }
   [[ -n "${SWAYSOCK:-}" ]] && { has_sway=1; count=$((count + 1)); }
 
+  # Roadbed exports NIRI_SOCKET pointing to its own socket for compatibility.
+  if [[ $has_roadbed -eq 1 && $has_niri -eq 1 && "${ROADBED_SOCKET}" == "${NIRI_SOCKET}" ]]; then
+    has_niri=0
+    count=$((count - 1))
+  fi
+
   if [[ $count -eq 0 ]]; then
-    echo "wsrun: no supported Wayland compositor detected (NIRI_SOCKET, SWAYSOCK unset)" >&2
+    echo "wsrun: no supported Wayland compositor detected (ROADBED_SOCKET, NIRI_SOCKET, SWAYSOCK unset)" >&2
     return 1
   fi
 
   if [[ $count -gt 1 ]]; then
     local desk="${XDG_CURRENT_DESKTOP:-}"
     desk="${desk,,}"
+    if [[ $has_roadbed -eq 1 && "$desk" == *roadbed* ]]; then
+      echo "roadbed"
+      return 0
+    fi
     if [[ $has_niri -eq 1 && "$desk" == *niri* ]]; then
       echo "niri"
       return 0
@@ -131,7 +152,9 @@ detect_compositor() {
     fi
   fi
 
-  if [[ $has_niri -eq 1 ]]; then
+  if [[ $has_roadbed -eq 1 ]]; then
+    echo "roadbed"
+  elif [[ $has_niri -eq 1 ]]; then
     echo "niri"
   else
     echo "sway"
@@ -222,15 +245,17 @@ PY
 # Moves niri window $1 to workspace $2 without focus (skipping if already on
 # that named workspace). A name wins over an index: `niri msg action` reads
 # "10" as the tenth workspace on the output, never as the one named "10", so
-# this speaks to the socket.
+# this speaks to the socket ($4 if given, otherwise $NIRI_SOCKET).
 niri_move_window() {
-  python3 - "$1" "$2" "${3:-}" <<'PY'
+  python3 - "$1" "$2" "${3:-}" "${4:-}" <<'PY'
 import json, os, socket, sys
+
+sock_path = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] else os.environ["NIRI_SOCKET"]
 
 def ask(request):
     with socket.socket(socket.AF_UNIX) as s:
         s.settimeout(3)
-        s.connect(os.environ["NIRI_SOCKET"])
+        s.connect(sock_path)
         s.sendall(json.dumps(request).encode() + b"\n")
         return json.loads(s.makefile().readline())
 
@@ -246,6 +271,60 @@ elif target.isdigit():
 else:
     to = {"Name": target}
 ask({"Action": {"MoveWindowToWorkspace": {"window_id": window, "reference": to, "focus": False}}})
+PY
+}
+
+roadbed_siding_workspace() {
+  local ws=""
+  ws="$(python3 - 2>/dev/null <<'PY' || true
+import json, os, socket
+
+sock_path = os.environ.get("ROADBED_SOCKET", "")
+if not sock_path:
+    raise SystemExit(1)
+with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+    s.settimeout(2)
+    s.connect(sock_path)
+    s.sendall(b'"RoadbedInfo"\n')
+    line = s.makefile("r").readline()
+data = json.loads(line)
+ws = data.get("Ok", {}).get("RoadbedInfo", {}).get("siding_workspace")
+if isinstance(ws, str) and ws:
+    print(ws)
+PY
+)"
+  if [[ -n "$ws" ]]; then
+    printf '%s\n' "$ws"
+  else
+    printf '10\n'
+  fi
+}
+
+roadbed_mint_siding_token() {
+  python3 - "$1" 2>/dev/null <<'PY'
+import json, os, socket, sys
+
+sock_path = os.environ.get("ROADBED_SOCKET", "")
+if not sock_path:
+    raise SystemExit(1)
+label = os.path.basename(sys.argv[1].rstrip("/")) or "wsrun"
+req = {"RoadbedSidingSpawn": {"label": label, "target_hz": 60, "muted": True, "ttl_secs": 30}}
+with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+    s.settimeout(2)
+    s.connect(sock_path)
+    s.sendall((json.dumps(req, separators=(",", ":")) + "\n").encode())
+    line = s.makefile("r").readline()
+data = json.loads(line)
+tok_obj = data.get("Ok", {}).get("RoadbedSidingToken")
+token = None
+if isinstance(tok_obj, dict):
+    token = tok_obj.get("value") or tok_obj.get("token")
+elif isinstance(tok_obj, str):
+    token = tok_obj
+if isinstance(token, str) and token:
+    print(token)
+else:
+    raise SystemExit(1)
 PY
 }
 
@@ -379,15 +458,26 @@ run_sway() {
   return 0
 }
 
-run_niri() {
-  if ! command -v niri >/dev/null 2>&1; then
-    echo "wsrun: niri not found" >&2
+_run_niri_ipc() {
+  local msg_bin="$1" ipc_sock="$2"
+  shift 2
+
+  if ! command -v "$msg_bin" >/dev/null 2>&1; then
+    echo "wsrun: $msg_bin not found" >&2
     return 1
   fi
   if ! command -v jq >/dev/null 2>&1; then
-    echo "wsrun: jq not found (required for Niri backend)" >&2
+    echo "wsrun: jq not found (required for $msg_bin backend)" >&2
     return 1
   fi
+
+  _ipc_msg() {
+    if [[ "$msg_bin" == "roadbed" ]]; then
+      ROADBED_SOCKET="$ipc_sock" roadbed msg "$@"
+    else
+      NIRI_SOCKET="$ipc_sock" "$msg_bin" msg "$@"
+    fi
+  }
 
   ensure_local_bin_path
 
@@ -395,8 +485,8 @@ run_niri() {
   # before first map. Watch event-stream for windows belonging to the spawned
   # PID tree, move them without focus, and restore prior focus if needed.
   local prev_win_id prev_ws tmpdir child_pid p1 p2 reader_pid rc
-  prev_win_id="$(niri msg --json focused-window 2>/dev/null | jq -r '.id // empty' || true)"
-  prev_ws="$(niri msg --json workspaces 2>/dev/null | jq -r '.[] | select(.is_focused == true) | (.name // .idx) // empty' | head -1 || true)"
+  prev_win_id="$(_ipc_msg --json focused-window 2>/dev/null | jq -r '.id // empty' || true)"
+  prev_ws="$(_ipc_msg --json workspaces 2>/dev/null | jq -r '.[] | select(.is_focused == true) | (.name // .idx) // empty' | head -1 || true)"
 
   tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/wsrun.XXXXXX")"
   mkfifo "$tmpdir/go" "$tmpdir/raw" "$tmpdir/parsed"
@@ -416,7 +506,11 @@ run_niri() {
   fi
 
   (
-    exec niri msg --json event-stream >"$tmpdir/raw" 2>/dev/null
+    if [[ "$msg_bin" == "roadbed" ]]; then
+      ROADBED_SOCKET="$ipc_sock" exec roadbed msg --json event-stream >"$tmpdir/raw" 2>/dev/null
+    else
+      NIRI_SOCKET="$ipc_sock" exec "$msg_bin" msg --json event-stream >"$tmpdir/raw" 2>/dev/null
+    fi
   ) </dev/null >/dev/null 2>&1 &
   p1=$!
 
@@ -477,12 +571,12 @@ run_niri() {
           if niri_window_in_tree "$win_pid" "$app_id" "$child_pid"; then
             seen["$wid"]=1
             moved["$wid"]=1
-            niri_move_window "$wid" "$WS" "$win_ws_id" >/dev/null 2>&1 || true
+            niri_move_window "$wid" "$WS" "$win_ws_id" "$ipc_sock" >/dev/null 2>&1 || true
             if [[ "$was_focused" == "true" ]]; then
               if [[ -n "$prev_win_id" && "$prev_win_id" != "$wid" ]]; then
-                niri msg action focus-window --id "$prev_win_id" >/dev/null 2>&1 || true
+                _ipc_msg action focus-window --id "$prev_win_id" >/dev/null 2>&1 || true
               elif [[ -n "$prev_ws" ]]; then
-                niri msg action focus-workspace "$prev_ws" >/dev/null 2>&1 || true
+                _ipc_msg action focus-workspace "$prev_ws" >/dev/null 2>&1 || true
               fi
             fi
           elif [[ -n "$app_id" ]]; then
@@ -537,6 +631,34 @@ run_niri() {
   return 0
 }
 
+run_niri() {
+  _run_niri_ipc niri "$NIRI_SOCKET" "$@"
+}
+
+run_roadbed() {
+  ensure_local_bin_path
+
+  local siding_ws token msg_bin
+  siding_ws="$(roadbed_siding_workspace)"
+  if [[ "$WS" == "$siding_ws" ]]; then
+    token="$(roadbed_mint_siding_token "$1" || true)"
+    if [[ -n "$token" ]]; then
+      if [[ $WAIT -eq 1 ]]; then
+        ROADBED_SIDING_TOKEN="$token" exec "$@"
+      fi
+      ROADBED_SIDING_TOKEN="$token" "$@" </dev/null >/dev/null 2>&1 &
+      return 0
+    fi
+  fi
+
+  if command -v roadbed >/dev/null 2>&1; then
+    msg_bin="roadbed"
+  else
+    msg_bin="niri"
+  fi
+  _run_niri_ipc "$msg_bin" "$ROADBED_SOCKET" "$@"
+}
+
 maybe_unwrap_lowprio() {
   local prefix=() i=0 lowprio_cmd=""
   if [[ ${#CMD[@]} -ge 2 && "${CMD[0]##*/}" == "lowprio" ]]; then
@@ -576,6 +698,7 @@ maybe_unwrap_lowprio || true
 
 compositor="$(detect_compositor)"
 case "$compositor" in
+  roadbed)  run_roadbed "${CMD[@]}" ;;
   sway)     run_sway "${CMD[@]}" ;;
   niri)     run_niri "${CMD[@]}" ;;
   *)
