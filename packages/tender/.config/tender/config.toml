@@ -82,15 +82,17 @@ url = "https://suno.com/"
 name = "Cloudflare Workers"
 category = "cloud"
 amount_usd = 5.0
-cadence = "metered"
+cadence = "monthly"
+monthly_cap_usd = 5.0
 poller = "cloudflare"
 url = "https://dash.cloudflare.com/"
 
 [subscriptions.linode]
 name = "Linode"
 category = "cloud"
-amount_usd = 0.0
-cadence = "metered"
+amount_usd = 5.0
+cadence = "monthly"
+monthly_cap_usd = 5.0
 poller = "linode"
 url = "https://cloud.linode.com/account/billing"
 
@@ -99,15 +101,19 @@ name = "Backblaze B2"
 category = "cloud"
 amount_usd = 0.0
 cadence = "metered"
+monthly_cap_usd = 10.0
 poller = "b2"
 url = "https://secure.backblaze.com/b2_buckets.htm"
 
 [subscriptions.github]
 name = "GitHub"
 category = "dev"
-amount_usd = 0.0
-cadence = "metered"
+amount_usd = 8.0
+cadence = "monthly"
+monthly_cap_usd = 8.0
+alert_on_usage = true
 poller = "github"
+orgs = ["TwinSpear-Games", "theoestudio", "Lamproom", "Deep-Cuts"]
 url = "https://github.com/settings/billing"
 
 [subscriptions.gemini_prepay]
