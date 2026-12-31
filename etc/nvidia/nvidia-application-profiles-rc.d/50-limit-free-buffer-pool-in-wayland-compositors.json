@@ -6,6 +6,13 @@
                 "matches": "niri"
             },
             "profile": "Limit Free Buffer Pool On Wayland Compositors"
+        },
+        {
+            "pattern": {
+                "feature": "procname",
+                "matches": "roadbed"
+            },
+            "profile": "Limit Free Buffer Pool On Wayland Compositors"
         }
     ],
     "profiles": [
