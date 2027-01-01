@@ -57,6 +57,7 @@ projects = [
   "merciful",
   "dxt",
   "escapement",
+  "saltspire",
   "homelab",
   "switchyard",
   "tannoy",
