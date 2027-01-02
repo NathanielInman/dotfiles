@@ -63,6 +63,13 @@ confirm = "hold"
 heavy = true
 errors = ["godot", "typescript", "generic"]
 
+[task.apocrypha-deck]
+label = "apocrypha → deck"
+description = "Steam Deck"
+dir = "~/Sites/idle-apocrypha"
+steps = ["tools/release.sh --export-only"]
+target = "deck"
+
 # Oakroot: tests, a web export and the Worker upload. The site stays
 # unlisted (UNLISTED in web/wrangler.jsonc) until Nate says to list it.
 [task.oakroot-web]
@@ -124,6 +131,17 @@ errors = ["godot", "typescript", "generic"]
 label = "coterie → web"
 description = "coterie.twinspear.com"
 dir = "~/Sites/coterie"
+steps = ["make deploy"]
+target = "web"
+confirm = "hold"
+heavy = true
+errors = ["godot", "typescript", "generic"]
+
+# Bubble & Breakfast: tests, a web export and the Worker upload.
+[task.bnb-web]
+label = "bnb → web"
+description = "bnb.twinspear.com"
+dir = "~/Sites/bubble-and-breakfast"
 steps = ["make deploy"]
 target = "web"
 confirm = "hold"
