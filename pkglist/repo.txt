@@ -150,6 +150,7 @@ ttf-droid
 ttf-fira-code
 ttf-jetbrains-mono
 ttf-jetbrains-mono-nerd
+unarchiver
 unzip
 usbutils
 uv
