@@ -20,10 +20,11 @@ Compositor backends (auto-detected):
   Roadbed (ROADBED_SOCKET)
     Queries `RoadbedInfo` for the Siding workspace (default 10). When targeting
     the Siding workspace, mints a single-use `ROADBED_SIDING_TOKEN` via
-    `RoadbedSidingSpawn` and launches <cmd> directly with zero event-stream
-    watcher race and exact `--wait` exit-code forwarding (falling back to the
-    Niri-compatible IPC watcher if token minting fails). For non-Siding
-    workspaces, reuses the Niri-compatible IPC watcher over ROADBED_SOCKET.
+    `RoadbedSidingSpawn` and passes it only to the launched child for zero-flash
+    Wayland placement, while still running the Roadbed IPC event-stream watcher
+    as a safety net for XWayland (`xwayland-satellite`), multi-window, and
+    slow-starting apps. For non-Siding workspaces, uses the Niri-compatible IPC
+    watcher over ROADBED_SOCKET.
   Sway (SWAYSOCK)
     Uses `swaymsg` with PID-scoped `assign` and `no_focus` rules plus a
     window event watcher for descendant windows and focus restoration.
@@ -264,6 +265,7 @@ spaces = ask("Workspaces")["Ok"]["Workspaces"]
 named = next((w["id"] for w in spaces if w["name"] == target), None)
 if named is not None:
     if current_ws and str(named) == current_ws:
+        print("already")
         sys.exit(0)
     to = {"Id": named}
 elif target.isdigit():
@@ -271,6 +273,7 @@ elif target.isdigit():
 else:
     to = {"Name": target}
 ask({"Action": {"MoveWindowToWorkspace": {"window_id": window, "reference": to, "focus": False}}})
+print("moved")
 PY
 }
 
@@ -459,7 +462,8 @@ run_sway() {
 }
 
 _run_niri_ipc() {
-  local msg_bin="$1" ipc_sock="$2"
+  local msg_bin="$1" ipc_sock="$2" siding_token="${WSRUN_SIDING_TOKEN:-}"
+  unset WSRUN_SIDING_TOKEN
   shift 2
 
   if ! command -v "$msg_bin" >/dev/null 2>&1; then
@@ -484,8 +488,9 @@ _run_niri_ipc() {
   # Niri has no per-spawn rule to map a window silently on another workspace
   # before first map. Watch event-stream for windows belonging to the spawned
   # PID tree, move them without focus, and restore prior focus if needed.
-  local prev_win_id prev_ws tmpdir child_pid p1 p2 reader_pid rc
+  local prev_win_id cur_win_id prev_ws tmpdir child_pid p1 p2 reader_pid rc
   prev_win_id="$(_ipc_msg --json focused-window 2>/dev/null | jq -r '.id // empty' || true)"
+  cur_win_id="$prev_win_id"
   prev_ws="$(_ipc_msg --json workspaces 2>/dev/null | jq -r '.[] | select(.is_focused == true) | (.name // .idx) // empty' | head -1 || true)"
 
   tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/wsrun.XXXXXX")"
@@ -494,13 +499,21 @@ _run_niri_ipc() {
   if [[ $WAIT -eq 1 ]]; then
     (
       read -r _ <"$tmpdir/go"
-      exec "$@"
+      if [[ -n "$siding_token" ]]; then
+        ROADBED_SIDING_TOKEN="$siding_token" exec "$@"
+      else
+        exec "$@"
+      fi
     ) &
     child_pid=$!
   else
     (
       read -r _ <"$tmpdir/go"
-      exec "$@"
+      if [[ -n "$siding_token" ]]; then
+        ROADBED_SIDING_TOKEN="$siding_token" exec "$@"
+      else
+        exec "$@"
+      fi
     ) </dev/null >/dev/null 2>&1 &
     child_pid=$!
   fi
@@ -550,8 +563,9 @@ _run_niri_ipc() {
           mark_ready
           ;;
         FOCUS)
-          if [[ -n "$a" && -z "${moved[$a]+x}" ]]; then
-            prev_win_id="$a"
+          if [[ -n "$a" && "$a" != "$cur_win_id" && -z "${moved[$a]+x}" ]]; then
+            prev_win_id="$cur_win_id"
+            cur_win_id="$a"
           fi
           ;;
         CLOSED)
@@ -571,10 +585,15 @@ _run_niri_ipc() {
           if niri_window_in_tree "$win_pid" "$app_id" "$child_pid"; then
             seen["$wid"]=1
             moved["$wid"]=1
-            niri_move_window "$wid" "$WS" "$win_ws_id" "$ipc_sock" >/dev/null 2>&1 || true
-            if [[ "$was_focused" == "true" ]]; then
-              if [[ -n "$prev_win_id" && "$prev_win_id" != "$wid" ]]; then
-                _ipc_msg action focus-window --id "$prev_win_id" >/dev/null 2>&1 || true
+            move_res="$(niri_move_window "$wid" "$WS" "$win_ws_id" "$ipc_sock" 2>/dev/null || true)"
+            if [[ "$move_res" == "moved" && ( "$was_focused" == "true" || "$cur_win_id" == "$wid" ) ]]; then
+              restore_id="$cur_win_id"
+              if [[ "$restore_id" == "$wid" ]]; then
+                restore_id="$prev_win_id"
+              fi
+              if [[ -n "$restore_id" && "$restore_id" != "$wid" ]]; then
+                _ipc_msg action focus-window --id "$restore_id" >/dev/null 2>&1 || true
+                cur_win_id="$restore_id"
               elif [[ -n "$prev_ws" ]]; then
                 _ipc_msg action focus-workspace "$prev_ws" >/dev/null 2>&1 || true
               fi
@@ -585,7 +604,7 @@ _run_niri_ipc() {
             if [[ "$comm" == xwayland-satel* ]]; then
               tries=$(( ${x11_tries[$wid]:-0} + 1 ))
               x11_tries["$wid"]=$tries
-              if [[ $tries -ge 2 ]]; then
+              if [[ $tries -ge 4 ]]; then
                 checked["$wid"]=1
               fi
             else
@@ -638,17 +657,10 @@ run_niri() {
 run_roadbed() {
   ensure_local_bin_path
 
-  local siding_ws token msg_bin
+  local siding_ws token="" msg_bin
   siding_ws="$(roadbed_siding_workspace)"
   if [[ "$WS" == "$siding_ws" ]]; then
     token="$(roadbed_mint_siding_token "$1" || true)"
-    if [[ -n "$token" ]]; then
-      if [[ $WAIT -eq 1 ]]; then
-        ROADBED_SIDING_TOKEN="$token" exec "$@"
-      fi
-      ROADBED_SIDING_TOKEN="$token" "$@" </dev/null >/dev/null 2>&1 &
-      return 0
-    fi
   fi
 
   if command -v roadbed >/dev/null 2>&1; then
@@ -656,7 +668,7 @@ run_roadbed() {
   else
     msg_bin="niri"
   fi
-  _run_niri_ipc "$msg_bin" "$ROADBED_SOCKET" "$@"
+  WSRUN_SIDING_TOKEN="$token" _run_niri_ipc "$msg_bin" "$ROADBED_SOCKET" "$@"
 }
 
 maybe_unwrap_lowprio() {
