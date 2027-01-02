@@ -15,4 +15,4 @@ eval "$(ssh-agent -s)" > /dev/null
 trap 'ssh-agent -k > /dev/null' EXIT
 printf '%s\n' "$key" | ssh-add -q -
 ssh -o UserKnownHostsFile="$HOME/.ssh/known_hosts_nas" -o StrictHostKeyChecking=yes \
-  -o BatchMode=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$@"
+  -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$@"
