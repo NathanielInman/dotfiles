@@ -137,6 +137,17 @@ confirm = "hold"
 heavy = true
 errors = ["godot", "typescript", "generic"]
 
+# Oddseed: tests, a web export, D1 migrations and the Worker upload.
+[task.oddseed-web]
+label = "oddseed → web"
+description = "oddseed.twinspear.com"
+dir = "~/Sites/oddseed"
+steps = ["make deploy"]
+target = "web"
+confirm = "hold"
+heavy = true
+errors = ["godot", "typescript", "generic"]
+
 # Bubble & Breakfast: tests, a web export and the Worker upload.
 [task.bnb-web]
 label = "bnb → web"
