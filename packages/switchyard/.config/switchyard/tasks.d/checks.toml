@@ -126,3 +126,13 @@ steps = ["scripts/check-advisories.sh"]
 schedule = "mon 06:30"
 catch_up = true
 errors = ["rust", "generic"]
+
+[task.etb-smoke-nightly]
+label = "ETB nightly smoke"
+description = "all 13 headless smoke suites"
+dir = "~/Sites/exploring-the-bleak"
+steps = ["make smoke"]
+schedule = "03:00"
+timeout = "45m"
+heavy = true
+errors = ["godot", "generic"]
