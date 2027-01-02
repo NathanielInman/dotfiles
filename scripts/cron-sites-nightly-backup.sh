@@ -45,6 +45,7 @@ shopt -s nullglob extglob
 # The scheduler gives almost no env, so be explicit about HOME and PATH (the
 # latter must reach git plus the gh/glab credential helpers).
 export HOME="${HOME:-/home/nate}"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export PATH="/usr/local/bin:/usr/bin:/bin:$HOME/.local/bin:$HOME/bin:$HOME/.cargo/bin:$HOME/.npm-global/bin"
 export GIT_TERMINAL_PROMPT=0
 
@@ -78,6 +79,11 @@ SECRET_TEXT='glpat-[A-Za-z0-9_-]{20}|glrt-[A-Za-z0-9_-]{20}|gh[pousr]_[A-Za-z0-9
 
 PUSH_TIMEOUT="${PUSH_TIMEOUT:-900}"
 DRY_RUN="${DRY_RUN:-0}"
+BUSY_MTIME_MINS="${BUSY_MTIME_MINS:-15}"
+WAYBILL_CLAIMS_DIR="${WAYBILL_CLAIMS_DIR:-$XDG_RUNTIME_DIR/waybill/claims}"
+YARD_CMD="${YARD_CMD:-yard}"
+BUSY_WAYBILL_DIRS=()
+BUSY_YARD_DIRS=()
 
 # --- logging -----------------------------------------------------------------
 LOG_DIR="${LOG_DIR:-$HOME/.local/state/sites-nightly-backup}"
@@ -458,9 +464,129 @@ commit_and_push() {
   fi
 }
 
+# Loads directories with an active Waybill claim (live PID) or an active
+# Switchyard job (building/running/queued, excluding this backup task).
+load_busy_dirs() {
+  local kind dir yard_out="$WORK/yard.json"
+  BUSY_WAYBILL_DIRS=()
+  BUSY_YARD_DIRS=()
+  : >"$yard_out"
+  if [[ -n "$YARD_CMD" && "$YARD_CMD" != "false" ]]; then
+    timeout 5 "$YARD_CMD" ls --json >"$yard_out" 2>/dev/null || : >"$yard_out"
+  fi
+  while IFS= read -r -d '' kind && IFS= read -r -d '' dir; do
+    [[ -n "$dir" ]] || continue
+    case "$kind" in
+      waybill) BUSY_WAYBILL_DIRS+=("$dir") ;;
+      yard) BUSY_YARD_DIRS+=("$dir") ;;
+    esac
+  done < <(python3 -I - "$WAYBILL_CLAIMS_DIR" "$yard_out" <<'PY' 2>/dev/null
+import glob, json, os, sys
+
+claims_dir, yard_path = sys.argv[1], sys.argv[2]
+
+def pid_alive(pid):
+    try:
+        os.kill(pid, 0)
+        return True
+    except PermissionError:
+        return True
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return False
+
+if claims_dir and os.path.isdir(claims_dir):
+    for path in sorted(glob.glob(os.path.join(claims_dir, "*.json"))):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except Exception:
+            continue
+        if not isinstance(data, dict):
+            continue
+        pid = data.get("pid")
+        cwd = data.get("cwd")
+        if isinstance(pid, int) and not isinstance(pid, bool) and pid > 0 and isinstance(cwd, str) and cwd:
+            if pid_alive(pid):
+                sys.stdout.write("waybill\0" + os.path.realpath(cwd) + "\0")
+
+if yard_path and os.path.isfile(yard_path) and os.path.getsize(yard_path) > 0:
+    try:
+        with open(yard_path, encoding="utf-8") as fh:
+            tasks = json.load(fh)
+    except Exception:
+        tasks = None
+    if isinstance(tasks, list):
+        for t in tasks:
+            if not isinstance(t, dict):
+                continue
+            if t.get("id") == "sites-nightly-backup":
+                continue
+            if t.get("phase") not in ("building", "running", "queued"):
+                continue
+            d = t.get("dir")
+            if isinstance(d, str) and d:
+                sys.stdout.write("yard\0" + os.path.realpath(d) + "\0")
+PY
+  )
+}
+
+# Prints a reason and returns 0 when an owned private repo is actively being
+# worked on, so the backup snapshots it instead of committing to its branch.
+busy_repo() {
+  local repo="$1" real d now cutoff entry xy path target mtime
+  real="$(realpath -- "$repo" 2>/dev/null || printf '%s' "$repo")"
+  if (( ${#BUSY_WAYBILL_DIRS[@]} )); then
+    for d in "${BUSY_WAYBILL_DIRS[@]}"; do
+      if [[ "$d" == "$real" || "$d" == "$real/"* ]]; then
+        printf 'busy (active Waybill claim)\n'
+        return 0
+      fi
+    done
+  fi
+  if (( ${#BUSY_YARD_DIRS[@]} )); then
+    for d in "${BUSY_YARD_DIRS[@]}"; do
+      if [[ "$d" == "$real" || "$d" == "$real/"* ]]; then
+        printf 'busy (active Switchyard job)\n'
+        return 0
+      fi
+    done
+  fi
+  if [[ "$BUSY_MTIME_MINS" =~ ^[0-9]+$ ]] && (( BUSY_MTIME_MINS > 0 )); then
+    now="$(date +%s)"
+    cutoff=$(( now - BUSY_MTIME_MINS * 60 ))
+    while IFS= read -r -d '' entry; do
+      xy="${entry:0:2}"
+      path="${entry:3}"
+      if [[ "${xy:0:1}" == [RC] || "${xy:1:1}" == [RC] ]]; then
+        IFS= read -r -d '' _ || true
+      fi
+      [[ -n "$path" ]] || continue
+      target="$repo/$path"
+      if [[ ! -e "$target" && ! -L "$target" ]]; then
+        target="$(dirname -- "$target")"
+      fi
+      if [[ -d "$target" && ! -L "$target" ]]; then
+        if [[ -n "$(find "$target" -mmin "-$BUSY_MTIME_MINS" -print -quit 2>/dev/null)" ]]; then
+          printf 'busy (modified < %dm ago)\n' "$BUSY_MTIME_MINS"
+          return 0
+        fi
+      else
+        mtime="$(stat -c %Y -- "$target" 2>/dev/null || echo 0)"
+        if (( mtime >= cutoff )); then
+          printf 'busy (modified < %dm ago)\n' "$BUSY_MTIME_MINS"
+          return 0
+        fi
+      fi
+    done < <(git -C "$repo" -c status.showUntrackedFiles=normal status --porcelain -z 2>/dev/null)
+  fi
+  return 1
+}
+
 # --- one repo ----------------------------------------------------------------
 backup_repo() {
-  local repo="$1" name="$2" branch owner state
+  local repo="$1" name="$2" branch owner state busy_reason
   if ! git -C "$repo" rev-parse -q --verify 'HEAD^{commit}' >/dev/null 2>&1; then
     # A brand new repo has nothing to push only while it is empty.
     if [[ -z "$(find "$repo" -mindepth 1 -maxdepth 1 ! -name .git -print -quit)" ]] \
@@ -549,6 +675,11 @@ backup_repo() {
   log "$name: dirty (owner=$owner branch=${branch:-<detached>})"
   scan "$repo" "$name" || return
   if in_list "$owner" "${OWNERS[@]}" && [[ -n "$branch" ]]; then
+    if busy_reason="$(busy_repo "$repo")"; then
+      log "  $busy_reason -> snapshot"
+      snapshot_and_push "$repo" "$branch" "$name" -A
+      return
+    fi
     commit_and_push "$repo" "$branch" "$name" -A
     return
   fi
@@ -557,6 +688,7 @@ backup_repo() {
 
 # --- main --------------------------------------------------------------------
 log "=== nightly ~/Sites backup ($TS) host=$HOST dry_run=$DRY_RUN ==="
+load_busy_dirs
 
 seen=0
 for dir in "$SITES_DIR"/*/; do

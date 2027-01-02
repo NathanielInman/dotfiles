@@ -11,12 +11,12 @@ That is one of two layers. Public repos, unpushed manual commits, stashes, linke
 
 | Repo | Action | Result in the morning |
 | --- | --- | --- |
-| Owned (`nathanielinman`, `theoestudio`, `ion-cloud`, `twinspear-games`) and private | Commit on the branch you're on, then `git push` | Your changes are a real commit on your branch, on the remote |
+| Owned (`nathanielinman`, `theoestudio`, `ion-cloud`, `twinspear-games`) and private | Commit on the branch you're on, then `git push` (or snapshot if busy) | Your changes are a real commit on your branch, on the remote (or on `backup/auto/<host>/<branch>` if actively busy) |
 | This repo (`dotfiles`) | Commit only the generated files in `COMMIT_ONLY` (`pkglist/`, `lazy-lock.json`) when nothing is staged and no manual commits are unpushed | Generated files go up; everything else waits for you |
 | Any other public repo | Left alone | Your work stays local and encrypted in the home backup |
 | Anything else (e.g. private work repos) | **Non-destructive snapshot** pushed to `backup/auto/<host>/<branch>` | Working tree untouched, and a copy is on the remote |
 
-Owner is matched case-insensitively against the first path segment of the push `origin` URL (the GitHub org or top-level GitLab group). Whether a repo is public is asked of its push host without credentials, and anything not proven private (404 on GitHub, 302 or 404 on GitLab) counts as public. A detached head, a merge or rebase in progress, and a failed `git add` (a stale `index.lock`, say) get the snapshot on private repos. A second clone of the same remote gets its own ref, `backup/auto/<host>/<branch>@<folder>`.
+Owner is matched case-insensitively against the first path segment of the push `origin` URL (the GitHub org or top-level GitLab group). Whether a repo is public is asked of its push host without credentials, and anything not proven private (404 on GitHub, 302 or 404 on GitLab) counts as public. A detached head, a merge or rebase in progress, an active session (see below), and a failed `git add` (a stale `index.lock`, say) get the snapshot on private repos. A second clone of the same remote gets its own ref, `backup/auto/<host>/<branch>@<folder>`.
 
 If a previous nightly backup commit failed to push and the repo is clean the next night, the job retries pushing that stranded `chore: nightly backup` commit instead of reporting clean.
 
@@ -83,6 +83,7 @@ so it's recoverable the same way.
   failed `git add` fails the run instead of reading as "clean". A push that hangs is
   killed after 15 minutes, and only one run goes at a time.
 - **Credentials and oversized files are held out.** A new file named like a credential (`SECRET_NAMES`), a new file larger than 50 MB (`MAX_FILE_BYTES`), or an added line that looks like a token or private key (`SECRET_TEXT`, including type-changed and binary/`-diff` files) is left out of every push, whether or not it is staged, and fails the run until you ignore it (`.gitignore`, or `.git/info/exclude` in a repo that is not yours) or commit it by hand. `ALLOW_RISKY=1` overrides `SECRET_NAMES`/`SECRET_TEXT` and size holds. The lists are a net with holes, so a secret still belongs in broker.
+- **Busy owned private repos are snapshotted, not mutated.** Before committing directly onto an owned private repo's branch, the backup checks for a live Waybill claim (`$WAYBILL_CLAIMS_DIR/*.json` with a live PID whose `cwd` is in the repo), an active or queued Switchyard job in the repo (excluding `sites-nightly-backup`), or dirty files modified within the last `BUSY_MTIME_MINS` minutes (default `15`; `0` disables). Any hit falls back to a non-destructive snapshot on `backup/auto/<host>/<branch>` so overnight or parallel agent sessions are not committed mid-edit.
 - **Unresolved index conflicts are never committed.** When a checkout has unmerged entries without a merge or rebase in progress (for example a conflicted `stash pop`), private repos take a non-destructive snapshot and fail the run so conflict markers never land on the branch.
 - **Public repos are left alone.** Other than `dot-files` (when nothing is staged and no manual commits are unpushed), dirty public repos are skipped and left to the encrypted home backup.
 - **`skip-worktree` and `assume-unchanged` files stay local.** Snapshots exclude paths flagged with either bit so local-only overrides are never pushed to a backup ref.

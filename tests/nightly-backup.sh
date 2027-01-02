@@ -42,7 +42,7 @@ repo() { # repo <name> [remote name]
     git -C "$R" push -qu origin master
   fi
 }
-run() { env OWNERS="$OWN" PUBLIC_REPOS="$PUB" "$@" bash "$script" >"$T/out" 2>&1; }
+run() { env OWNERS="$OWN" PUBLIC_REPOS="$PUB" BUSY_MTIME_MINS=0 WAYBILL_CLAIMS_DIR="$T/no-claims" YARD_CMD=false "$@" bash "$script" >"$T/out" 2>&1; }
 green() { run "$@"; }
 red() { ! run "$@"; }
 done_() { chmod -R u+rwX "$T"; rm -rf "$T"; }
@@ -304,5 +304,46 @@ check "  while the rest goes" has r master b; done_
 
 fresh; repo r; echo two >"$R/b"; check "dry run succeeds" green DRY_RUN=1
 hidden "  and pushes nothing" has r master b; done_
+
+# --- busy owned private repos fall back to snapshots -------------------------
+fresh; repo r; echo two >"$R/b"
+check "recently modified owned repo snapshots instead of committing" green BUSY_MTIME_MINS=15
+check "  onto the backup ref" has r "$snap" b
+hidden "  without committing to master" has r master b
+check "  leaving the checkout dirty" test "$(git -C "$R" status --porcelain)" = "?? b"
+check "  and logs why" says "busy (modified < 15m ago) -> snapshot"; done_
+
+fresh; repo r; echo two >"$R/b"; touch -d '30 minutes ago' "$R/b"
+check "idle owned repo past mtime cutoff commits directly" green BUSY_MTIME_MINS=15
+check "  onto master" has r master b; done_
+
+fresh; repo r; echo two >"$R/b"; mkdir -p "$T/claims"
+printf '{"pid":%d,"cwd":"%s"}\n' "$$" "$R" >"$T/claims/live.json"
+check "owned repo with live Waybill claim snapshots" green WAYBILL_CLAIMS_DIR="$T/claims"
+check "  onto the backup ref" has r "$snap" b
+hidden "  without committing to master" has r master b
+check "  leaving the checkout dirty" test "$(git -C "$R" status --porcelain)" = "?? b"
+check "  and logs why" says "busy (active Waybill claim) -> snapshot"; done_
+
+fresh; repo r; echo two >"$R/b"; mkdir -p "$T/claims"
+dead_pid="$(bash -c 'echo $$')"
+printf '{"pid":%d,"cwd":"%s"}\n' "$dead_pid" "$R" >"$T/claims/stale.json"
+check "owned repo with stale Waybill claim commits directly" green WAYBILL_CLAIMS_DIR="$T/claims"
+check "  onto master" has r master b; done_
+
+fresh; repo r; echo two >"$R/b"
+printf '#!/usr/bin/env bash\nprintf '\''[{"id":"exec.r.test","phase":"building","dir":"%%s"}]\\n'\'' "%s"\n' "$R" >"$T/fake-yard"
+chmod +x "$T/fake-yard"
+check "owned repo with active Switchyard job snapshots" green YARD_CMD="$T/fake-yard"
+check "  onto the backup ref" has r "$snap" b
+hidden "  without committing to master" has r master b
+check "  leaving the checkout dirty" test "$(git -C "$R" status --porcelain)" = "?? b"
+check "  and logs why" says "busy (active Switchyard job) -> snapshot"; done_
+
+fresh; repo r; echo two >"$R/b"
+printf '#!/usr/bin/env bash\nprintf '\''[{"id":"sites-nightly-backup","phase":"building","dir":"%%s"}]\\n'\'' "%s"\n' "$R" >"$T/fake-yard"
+chmod +x "$T/fake-yard"
+check "sites-nightly-backup itself does not mark repo busy" green YARD_CMD="$T/fake-yard"
+check "  and commits to master" has r master b; done_
 
 exit $bad
