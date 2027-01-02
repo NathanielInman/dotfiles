@@ -31,3 +31,18 @@ schedule = "03:00"
 timeout = "1h"
 errors = ["rust", "generic"]
 steps = ["cargo test --release --locked -p layover-hacks --lib every_hack_passes_the_wear_test -- --nocapture"]
+
+# Live GTK4 drawer regression test (focus, mutual exclusion, scan dropout,
+# filter, width fit and font floor across all 6 tabs) under Xvfb and an
+# isolated D-Bus session.
+[task.tablet-gtk-live]
+label = "tablet live GTK4 test"
+description = "tablet-board wifi_form_focus_and_dropout_live under Xvfb"
+dir = "~/Sites/tablet"
+tags = ["checks"]
+heavy = true
+schedule = "03:15"
+catch_up = true
+timeout = "15m"
+errors = ["rust", "generic"]
+steps = ["tools/test-gtk-live.sh"]
